@@ -15,6 +15,7 @@ export const metadata: Metadata = {
   description:
     "Frugal twin-transition platform for Accra commuters, Uber/Bolt/Yango drivers, EV charging & swap hubs, Ghana Rail, and civic regulators with Shor-resistant RSA-2048 + ML-KEM-768 security.",
   manifest: `${basePath}/manifest.json`,
+  referrer: "no-referrer",
 };
 
 export const viewport: Viewport = {

@@ -4,10 +4,34 @@ import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
 import {
   decryptHybridEnvelope,
   decryptWithSecrets,
+  unlockPrivateKeyVault,
 } from "./decrypt-envelope.mjs";
 
-const privateBundle = JSON.parse(
-  fs.readFileSync(path.resolve("secrets", "carboniq-private-keys.json"), "utf8")
+const encPath = path.resolve("secrets", "carboniq-private-keys.enc.json");
+const plainPath = path.resolve("secrets", "carboniq-private-keys.json");
+
+if (fs.existsSync(plainPath)) {
+  throw new Error("FAIL: Plaintext secrets/carboniq-private-keys.json still exists on disk!");
+}
+
+const pass = process.env.CARBONIQ_VAULT_PASSPHRASE || "";
+if (!pass) {
+  throw new Error("Set CARBONIQ_VAULT_PASSPHRASE to run self-test against encrypted vault.");
+}
+
+// TEST 1: Encrypted vault unlocks with valid passphrase and rejects wrong passphrase
+let wrongPassBlocked = false;
+try {
+  unlockPrivateKeyVault(pass + "_WRONG", encPath);
+} catch {
+  wrongPassBlocked = true;
+}
+if (!wrongPassBlocked) {
+  throw new Error("FAIL: Wrong passphrase unlocked private key vault!");
+}
+const privateBundle = unlockPrivateKeyVault(pass, encPath);
+console.log(
+  "[PASS 1/4] Vault At-Rest OK: scrypt (N=131072) + AES-256-GCM unlocked cleanly & rejected wrong passphrase."
 );
 
 function pemToDer(pem) {
@@ -91,16 +115,16 @@ const envelope = {
   aesCiphertextB64: Buffer.from(aesCipher).toString("base64"),
 };
 
-// TEST 1: Legitimate server decryption
+// TEST 2: Hybrid round-trip
 const recovered = decryptHybridEnvelope(envelope, privateBundle);
 if (recovered.a !== samplePayload.a || recovered.p !== samplePayload.p) {
   throw new Error("FAIL: Legitimate hybrid round-trip mismatch!");
 }
 console.log(
-  `[PASS 1/3] Hybrid Round-Trip OK: RSA-2048 (${rsaWrapped.length}B) + ML-KEM-768 (${mlKemCiphertext.length}B) + AES-256-GCM`
+  `[PASS 2/4] Hybrid Round-Trip OK: RSA-2048 (${rsaWrapped.length}B) + ML-KEM-768 (${mlKemCiphertext.length}B) + AES-256-GCM`
 );
 
-// TEST 2: Simulated Shor's Algorithm Attack (RSA-2048 100% broken, ML-KEM-768 intact)
+// TEST 3: Simulated Shor's Algorithm Attack (RSA-2048 100% broken)
 const attackerMlKem = ml_kem768.keygen();
 const wrongMlKemSecret = ml_kem768.decapsulate(
   mlKemCiphertext,
@@ -116,10 +140,10 @@ if (!shorBlocked) {
   throw new Error("FAIL: Simulated Shor attack was not blocked!");
 }
 console.log(
-  "[PASS 2/3] Shor Attack Simulation BLOCKED: Full RSA-2048 compromise still failed AES-256-GCM auth without ML-KEM-768 key."
+  "[PASS 3/4] Shor Attack Simulation BLOCKED: Full RSA-2048 compromise failed AES-256-GCM without ML-KEM-768 key."
 );
 
-// TEST 3: Header/AAD Tamper Rejection
+// TEST 4: Header/AAD Tamper Rejection
 const tampered = { ...envelope, mlKemKeyFingerprint: "0000000000000000" };
 let tamperBlocked = false;
 try {
@@ -131,5 +155,5 @@ if (!tamperBlocked) {
   throw new Error("FAIL: Tampered AAD header was not rejected!");
 }
 console.log(
-  "[PASS 3/3] Tamper Proof OK: Modified header fingerprint rejected by AES-256-GCM authentication tag."
+  "[PASS 4/4] Tamper Proof OK: Modified header fingerprint rejected by AES-256-GCM tag."
 );
