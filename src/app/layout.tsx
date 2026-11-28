@@ -1,0 +1,34 @@
+import type { Metadata, Viewport } from "next";
+import { Noto_Sans } from "next/font/google";
+import "./globals.css";
+
+const notoSans = Noto_Sans({
+  subsets: ["latin"],
+  weight: ["400", "600", "700"],
+  variable: "--font-noto",
+});
+
+const basePath = process.env.NEXT_PUBLIC_BASE_PATH || "";
+
+export const metadata: Metadata = {
+  title: "CarbonIQ | Multipurpose Mobility, EV, Rail & PQC Civic OS",
+  description:
+    "Frugal twin-transition platform for Accra commuters, Uber/Bolt/Yango drivers, EV charging & swap hubs, Ghana Rail, and civic regulators with Shor-resistant RSA-2048 + ML-KEM-768 security.",
+  manifest: `${basePath}/manifest.json`,
+};
+
+export const viewport: Viewport = {
+  themeColor: "#193B33",
+  width: "device-width",
+  initialScale: 1,
+};
+
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
+  return (
+    <html lang="en" className={notoSans.variable}>
+      <body>{children}</body>
+    </html>
+  );
+}

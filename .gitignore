@@ -1,0 +1,13 @@
+node_modules/
+.next/
+out/
+.env.local
+.env*.local
+android/
+ios/
+*.ps1
+.vercel
+secrets/
+*.pem
+*.key
+test.json

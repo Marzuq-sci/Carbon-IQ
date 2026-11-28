@@ -1,0 +1,26 @@
+{
+  "name": "carboniq-app",
+  "version": "2.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "keys:gen": "node scripts/generate-keys.mjs",
+    "test:pqc": "node scripts/self-test-pqc.mjs"
+  },
+  "dependencies": {
+    "@capacitor/core": "^7.0.0",
+    "@noble/post-quantum": "^0.7.0",
+    "next": "15.2.4",
+    "react": "19.0.0",
+    "react-dom": "19.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "typescript": "^5.7.0"
+  }
+}

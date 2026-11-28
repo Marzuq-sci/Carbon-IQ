@@ -1,0 +1,12 @@
+{
+  "appId": "com.carboniq.app",
+  "appName": "CarbonIQ",
+  "webDir": "out",
+  "backgroundColor": "#193B33",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "backgroundColor": "#193B33"
+  }
+}
