@@ -21,10 +21,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enforce SHA-pinned GitHub Actions (supply-chain gate)
+      - name: Verify SHA-pinned actions
         run: |
           if grep -rEn 'uses:[[:space:]]+[^[:space:]]+@(v[0-9]|main|master)' .github/workflows; then
-            echo "ERROR: Floating action reference detected!"
+            echo "Floating action tag detected"
             exit 1
           fi
 
@@ -33,21 +33,19 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Setup GitHub Pages
-        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+      - uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
 
-      - name: Install locked dependencies (no install scripts)
+      - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      - name: Build static site & inject hash-locked CSP
+      - name: Build static site and inject CSP hashes
         env:
           NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
         run: |
           npm run build
           touch out/.nojekyll
 
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: ./out
 

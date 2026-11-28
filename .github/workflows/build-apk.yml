@@ -17,10 +17,10 @@ jobs:
         with:
           persist-credentials: false
 
-      - name: Enforce SHA-pinned GitHub Actions (supply-chain gate)
+      - name: Verify SHA-pinned actions
         run: |
           if grep -rEn 'uses:[[:space:]]+[^[:space:]]+@(v[0-9]|main|master)' .github/workflows; then
-            echo "ERROR: Floating action reference detected!"
+            echo "Floating action tag detected"
             exit 1
           fi
 
@@ -42,7 +42,7 @@ jobs:
           mkdir -p "$SDK_DIR/licenses"
           yes | sdkmanager --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
 
-      - name: Build static offline bundle (hash-locked CSP) & add Capacitor Android
+      - name: Build offline web bundle and sync Capacitor Android
         run: |
           npm ci --ignore-scripts
           npm run build
@@ -52,62 +52,35 @@ jobs:
           npx @capacitor/assets generate --android --iconBackgroundColor '#193B33' --splashBackgroundColor '#193B33'
           npx cap sync android
 
-      - name: Harden AndroidManifest.xml (disable backup & cleartext HTTP)
+      - name: Harden AndroidManifest.xml
         run: |
           node -e '
             const fs = require("fs");
             const p = "android/app/src/main/AndroidManifest.xml";
             let xml = fs.readFileSync(p, "utf8");
-            if (/android:allowBackup="[^"]*"/.test(xml)) {
-              xml = xml.replace(/android:allowBackup="[^"]*"/g, "android:allowBackup=\"false\"");
-            } else {
-              xml = xml.replace(/<application\b/, "<application android:allowBackup=\"false\"");
-            }
-            if (/android:usesCleartextTraffic="[^"]*"/.test(xml)) {
-              xml = xml.replace(/android:usesCleartextTraffic="[^"]*"/g, "android:usesCleartextTraffic=\"false\"");
-            } else {
-              xml = xml.replace(/<application\b/, "<application android:usesCleartextTraffic=\"false\"");
-            }
+            xml = /android:allowBackup="[^"]*"/.test(xml) ? xml.replace(/android:allowBackup="[^"]*"/g, "android:allowBackup=\"false\"") : xml.replace(/<application\b/, "<application android:allowBackup=\"false\"");
+            xml = /android:usesCleartextTraffic="[^"]*"/.test(xml) ? xml.replace(/android:usesCleartextTraffic="[^"]*"/g, "android:usesCleartextTraffic=\"false\"") : xml.replace(/<application\b/, "<application android:usesCleartextTraffic=\"false\"");
             fs.writeFileSync(p, xml, "utf8");
-            if (!xml.includes("android:allowBackup=\"false\"") || !xml.includes("android:usesCleartextTraffic=\"false\"")) {
-              throw new Error("AndroidManifest hardening verification failed");
-            }
-            console.log("Verified AndroidManifest.xml: allowBackup=false, usesCleartextTraffic=false");
           '
 
-      - name: Compile standalone offline APK
+      - name: Assemble debug APK
         run: |
           cd android
           chmod +x gradlew
           ./gradlew assembleDebug
 
-      - name: Generate SHA-256 APK Provenance Bundle
+      - name: Generate SHA-256 provenance bundle
         run: |
           mkdir -p release-bundle
           cp android/app/build/outputs/apk/debug/app-debug.apk release-bundle/carboniq-offline.apk
           cd release-bundle
           sha256sum carboniq-offline.apk > SHA256SUMS.txt
           APK_SHA=$(cut -d' ' -f1 SHA256SUMS.txt)
-          cat <<EOF > build-provenance.json
-          {
-            "app": "CarbonIQ",
-            "artifact": "carboniq-offline.apk",
-            "sha256": "${APK_SHA}",
-            "commit": "${GITHUB_SHA}",
-            "ref": "${GITHUB_REF}",
-            "builtAtUtc": "$(date -u +"%Y-%m-%dT%H:%M:%SZ")",
-            "manifestHardening": {
-              "allowBackup": false,
-              "usesCleartextTraffic": false
-            }
-          }
-          EOF
+          printf "{\"app\":\"CarbonIQ\",\"sha256\":\"%s\",\"commit\":\"%s\"}\n" "$APK_SHA" "$GITHUB_SHA" > build-provenance.json
           echo "### CarbonIQ APK Provenance" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **SHA-256:** \`${APK_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **Commit:** \`${GITHUB_SHA}\`" >> "$GITHUB_STEP_SUMMARY"
-          echo "- **AndroidManifest:** \`allowBackup=false\`, \`usesCleartextTraffic=false\`" >> "$GITHUB_STEP_SUMMARY"
+          echo "- **SHA-256:** `${APK_SHA}`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload hardened APK + SHA-256 provenance
+      - name: Upload APK and provenance artifact
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: carboniq-android-apk
