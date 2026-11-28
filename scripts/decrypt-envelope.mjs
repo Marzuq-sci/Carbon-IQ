@@ -103,19 +103,42 @@ export function decryptHybridEnvelope(envelope, privateBundle) {
 
 function promptHidden(question) {
   return new Promise((resolve) => {
-    const rl = readline.createInterface({
-      input: process.stdin,
-      output: process.stdout,
-    });
-    const origWrite = rl._writeToOutput;
-    rl._writeToOutput = function (str) {
-      if (str.includes(question)) origWrite.call(rl, str);
+    process.stdout.write(question);
+    const stdin = process.stdin;
+    if (!stdin.isTTY) {
+      let buf = "";
+      stdin.setEncoding("utf8");
+      stdin.on("data", (d) => (buf += d));
+      stdin.on("end", () => resolve(buf.trim()));
+      return;
+    }
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding("utf8");
+    let pass = "";
+    const onData = (chunk) => {
+      for (const ch of chunk) {
+        if (ch === "\r" || ch === "\n" || ch === "\u0004") {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.removeListener("data", onData);
+          process.stdout.write("\n");
+          resolve(pass);
+          return;
+        }
+        if (ch === "\u0003") {
+          stdin.setRawMode(false);
+          process.stdout.write("\n");
+          process.exit(130);
+        }
+        if (ch === "\u0008" || ch === "\u007f") {
+          pass = pass.slice(0, -1);
+        } else {
+          pass += ch;
+        }
+      }
     };
-    rl.question(question, (answer) => {
-      rl.close();
-      process.stdout.write("\n");
-      resolve(answer);
-    });
+    stdin.on("data", onData);
   });
 }
 
