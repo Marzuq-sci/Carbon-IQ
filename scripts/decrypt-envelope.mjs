@@ -52,7 +52,6 @@ export function decryptHybridEnvelope(envelope, privateBundle) {
     Buffer.from(privateBundle.mlKemSecretKeyB64, "base64")
   );
 
-  // 1. Unwrap classical RSA-2048 OAEP secret
   const rsaSecret = crypto.privateDecrypt(
     {
       key: privateBundle.rsaPrivateKeyPem,
@@ -62,7 +61,6 @@ export function decryptHybridEnvelope(envelope, privateBundle) {
     rsaWrappedBytes
   );
 
-  // 2. Decapsulate post-quantum ML-KEM-768 secret (Shor-resistant)
   const mlKemSecret = ml_kem768.decapsulate(mlKemCiphertext, mlKemSecretKey);
 
   try {

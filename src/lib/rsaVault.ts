@@ -100,7 +100,6 @@ export async function encryptAccountHybrid(input: {
   const rsaPubKey = await getPinnedRsaPublicKey();
   const mlKemPubBytes = fromBase64(PINNED_SERVER_KEYS.mlKemPublicKeyB64);
 
-  // 1. Classical channel: 32-byte secret wrapped under pinned server RSA-2048 OAEP key
   const rsaSecret = window.crypto.getRandomValues(new Uint8Array(32));
   const rsaWrappedBuf = await window.crypto.subtle.encrypt(
     { name: "RSA-OAEP" },
@@ -109,11 +108,9 @@ export async function encryptAccountHybrid(input: {
   );
   const rsaWrappedBytes = new Uint8Array(rsaWrappedBuf);
 
-  // 2. Post-quantum channel: NIST FIPS 203 ML-KEM-768 encapsulation (Shor-resistant)
   const { cipherText: mlKemCiphertext, sharedSecret: mlKemSecret } =
     ml_kem768.encapsulate(mlKemPubBytes);
 
-  // 3. Ciphertext-bound HKDF-SHA-256 hybrid combiner -> AES-256-GCM key
   const ikm = concatBytes(rsaSecret, mlKemSecret);
   const ctConcat = concatBytes(rsaWrappedBytes, mlKemCiphertext);
   const saltBuf = await window.crypto.subtle.digest(
@@ -143,7 +140,6 @@ export async function encryptAccountHybrid(input: {
     ["encrypt"]
   );
 
-  // 4. Encrypt settlement destination with AES-256-GCM + authenticated header (AAD)
   const payload = JSON.stringify({
     r: input.railType,
     p: input.provider,
@@ -168,7 +164,6 @@ export async function encryptAccountHybrid(input: {
     toArrayBuffer(plaintextBytes)
   );
 
-  // Zeroize ephemeral secrets from browser RAM immediately
   rsaSecret.fill(0);
   mlKemSecret.fill(0);
   ikm.fill(0);

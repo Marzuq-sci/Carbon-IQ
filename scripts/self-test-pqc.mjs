@@ -1,4 +1,3 @@
-import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { ml_kem768 } from "@noble/post-quantum/ml-kem.js";
@@ -36,7 +35,6 @@ const samplePayload = {
   t: Math.floor(Date.now() / 1000),
 };
 
-// Client-side hybrid encryption (identical to browser src/lib/rsaVault.ts)
 const rsaSecret = globalThis.crypto.getRandomValues(new Uint8Array(32));
 const rsaWrapped = new Uint8Array(
   await subtle.encrypt({ name: "RSA-OAEP" }, rsaPub, rsaSecret)
@@ -93,7 +91,7 @@ const envelope = {
   aesCiphertextB64: Buffer.from(aesCipher).toString("base64"),
 };
 
-// TEST 1: Legitimate server decrypts with BOTH RSA-2048 + ML-KEM-768 private keys
+// TEST 1: Legitimate server decryption
 const recovered = decryptHybridEnvelope(envelope, privateBundle);
 if (recovered.a !== samplePayload.a || recovered.p !== samplePayload.p) {
   throw new Error("FAIL: Legitimate hybrid round-trip mismatch!");
@@ -103,8 +101,6 @@ console.log(
 );
 
 // TEST 2: Simulated Shor's Algorithm Attack (RSA-2048 100% broken, ML-KEM-768 intact)
-// Even if a fault-tolerant quantum computer factors N=pq and steals the exact rsaSecret,
-// decapsulating with an attacker's key yields the wrong ML-KEM secret -> AES-GCM must reject.
 const attackerMlKem = ml_kem768.keygen();
 const wrongMlKemSecret = ml_kem768.decapsulate(
   mlKemCiphertext,
@@ -123,7 +119,7 @@ console.log(
   "[PASS 2/3] Shor Attack Simulation BLOCKED: Full RSA-2048 compromise still failed AES-256-GCM auth without ML-KEM-768 key."
 );
 
-// TEST 3: Ciphertext / Header Tamper Rejection (IND-CCA2 + AAD binding)
+// TEST 3: Header/AAD Tamper Rejection
 const tampered = { ...envelope, mlKemKeyFingerprint: "0000000000000000" };
 let tamperBlocked = false;
 try {
