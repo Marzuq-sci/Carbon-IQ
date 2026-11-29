@@ -44,10 +44,8 @@ jobs:
 
       - name: Build offline web bundle and sync Capacitor Android
         run: |
-          npm ci --ignore-scripts
+          npm ci --ignore-scripts --legacy-peer-deps
           npm run build
-          npm install --no-save --legacy-peer-deps @capacitor/android
-          npm install --no-save --legacy-peer-deps -D @capacitor/assets
           if [ ! -d android ]; then npx cap add android; fi
           npx @capacitor/assets generate --android --iconBackgroundColor '#003399' --splashBackgroundColor '#003399' || true || true
           npx cap sync android
