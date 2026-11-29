@@ -5,100 +5,76 @@ import React, { useState } from "react";
 export interface FulfillmentItem {
   id: string;
   title: string;
-  category: "RESEARCH_10K_PASS" | "RH_SPECTRAL_BUNDLE" | "GREEN_CORRIDOR_DISPATCH" | "BSF_WASTE_VOUCHER";
+  category:
+    | "RESEARCH_10K_PASS"
+    | "ZENODO_RH_GUIDE"
+    | "GREEN_CORRIDOR_DISPATCH"
+    | "BSF_WASTE_VOUCHER";
   amountGhs: number;
   fulfillmentSummary: string;
   unlocksUnits?: number;
+  resourceUrl?: string;
 }
 
 export interface IssuedReceipt {
   receiptId: string;
   timestampUtc: string;
+  payeeName: string;
+  payeeMomo: string;
+  payerName: string;
   provider: string;
   phoneMasked: string;
+  transactionRef?: string;
   itemTitle: string;
   amountGhs: number;
   status: "LOCAL_UNVERIFIED_FULFILLED";
   fulfillmentDelivered: string;
-}
-
-function RepositoryEmblemStrip() {
-  return (
-    <div
-      aria-label="Zenodo repository ecosystem badges: CERN, OpenAIRE, EU emblem, Lean 4 and MIT license"
-      style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 8 }}
-    >
-      <span className="ciq-badge-locked" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <circle cx="12" cy="12" r="9" />
-          <path d="M4 12h16" />
-          <ellipse cx="12" cy="12" rx="4.5" ry="9" />
-        </svg>
-        <span>CERN</span>
-      </span>
-      <span className="ciq-badge-locked" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-          <circle cx="11" cy="13" r="6" />
-          <path d="M18 5v6M15 8h6" />
-        </svg>
-        <span>OpenAIRE</span>
-      </span>
-      <span className="ciq-badge-locked" style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
-        <svg width="16" height="14" viewBox="0 0 28 20" fill="none" stroke="currentColor" strokeWidth="1.5" aria-hidden="true">
-          <rect x="1.5" y="1.5" width="25" height="17" rx="1.5" />
-          <circle cx="14" cy="10" r="5" strokeDasharray="1.6 2.6" />
-        </svg>
-        <span>EU Repository</span>
-      </span>
-      <span className="ciq-badge-locked">Lean 4</span>
-      <span className="ciq-badge-locked">MIT License</span>
-    </div>
-  );
+  resourceUrl?: string;
 }
 
 const ORG_MOMO_PAYEE = {
   payeeName: "MARZUQ YUSSIF ETSIE ADAM",
   momoNumber: "0597212322",
+  defaultNetwork: "MTN MoMo Ghana",
   settlementCurrency: "GHS",
 };
 
+const ZENODO_RH_GUIDE_URL = "https://zenodo.org/records/24608640";
+
 const CATALOG: FulfillmentItem[] = [
-  {
-  id: "res-1m-batch",
-  title: "Researcher 1,000,000-Unit Planetary / N>10^6 Batch & Export Pass",
-  category: "RESEARCH_10K_PASS",
-  amountGhs: 120.0,
-  fulfillmentSummary: "Unlocks 1,000,000-unit global optimization runs + multi-scale export bundle.",
-  unlocksUnits: 1000000,
-},
-    {
-  id: "rh-readable-spectral-pass",
-  title: "Readable RH Proof-Architecture Guide & Berry-Keating Spectral Lab (Zenodo)",
-  category: "RH_SPECTRAL_BUNDLE",
-  amountGhs: 60.0,
-  fulfillmentSummary: "Unlocks Zenodo Readable RH Guide (https://zenodo.org/records/24608640) with Lean 4 notes, MIT code license, and Berry-Keating lab.",
-},
   {
     id: "res-10k-batch",
     title: "Researcher 10,000-Unit Global Compute Pass (Batch + Export)",
     category: "RESEARCH_10K_PASS",
     amountGhs: 45.0,
-    fulfillmentSummary: "Unlocks 10,000-unit global VNA/SA researcher batch runs + JSON/CSV/Python export bundle.",
+    fulfillmentSummary:
+      "Unlocks 5 local 10,000-unit global VNA/SA researcher batch runs + JSON/CSV/Python export bundle.",
     unlocksUnits: 10000,
+  },
+  {
+    id: "zenodo-rh-guide",
+    title: "Readable RH Proof-Architecture & Berry-Keating Spectral Lab Guide (Zenodo)",
+    category: "ZENODO_RH_GUIDE",
+    amountGhs: 25.0,
+    fulfillmentSummary:
+      "Unlocks direct access to the Zenodo Riemann Hypothesis record (CERN/OpenAIRE, Lean 4 reduction notes, MIT License).",
+    resourceUrl: ZENODO_RH_GUIDE_URL,
   },
   {
     id: "accra-green-ride",
     title: "Accra Low-Emission Corridor Dispatch Pass (Madina -> BSF Hub)",
     category: "GREEN_CORRIDOR_DISPATCH",
     amountGhs: 18.0,
-    fulfillmentSummary: "Issues verified low-idling corridor dispatch token & live Google Maps route link.",
+    fulfillmentSummary:
+      "Issues local low-idling corridor dispatch token & route reference.",
   },
   {
     id: "bsf-pickup-credit",
     title: "EcoCycle Segregated Waste Pickup & BSF Hub Weighbridge Pass",
     category: "BSF_WASTE_VOUCHER",
     amountGhs: 12.0,
-    fulfillmentSummary: "Generates two-stage USSD + BSF weighbridge verification voucher for collector pickup.",
+    fulfillmentSummary:
+      "Generates local USSD + BSF weighbridge verification voucher reference for collector pickup.",
   },
 ];
 
@@ -108,60 +84,77 @@ export default function MomoCheckoutFulfillment({
   onResearchPassUnlocked?: (runsGranted: number) => void;
 }) {
   const [selectedId, setSelectedId] = useState<string>(CATALOG[0].id);
-  const [provider, setProvider] = useState<string>("MTN MoMo Ghana");
   const [payerName, setPayerName] = useState<string>("");
+  const [provider, setProvider] = useState<string>(ORG_MOMO_PAYEE.defaultNetwork);
   const [phone, setPhone] = useState<string>("");
-  const [momoPin, setMomoPin] = useState<string>("");
+  const [localRefCode, setLocalRefCode] = useState<string>("");
   const [carrierTxRef, setCarrierTxRef] = useState<string>("");
   const [bankRef, setBankRef] = useState<string>("");
-  const [stepState, setStepState] = useState<"IDLE" | "AWAITING_PIN_CONFIRM" | "FULFILLED">("IDLE");
+  const [stepState, setStepState] = useState<"IDLE" | "AWAITING_CONFIRM" | "FULFILLED">("IDLE");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [receipt, setReceipt] = useState<IssuedReceipt | null>(null);
   const [history, setHistory] = useState<IssuedReceipt[]>([]);
   const [copiedReceiptId, setCopiedReceiptId] = useState<string>("");
-  const [rhGuideUnlocked, setRhGuideUnlocked] = useState<boolean>(false);
 
   const selectedItem = CATALOG.find((c) => c.id === selectedId) || CATALOG[0];
+  const isBankTransfer = provider === "Bank Transfer (GHS)";
 
   const handleInitiatePayment = (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg("");
-    const digitsOnly = phone.replace(/\D/g, "");
-    if (digitsOnly.length < 9) {
-      setErrorMsg("Enter a valid Mobile Money phone number (at least 9 digits).");
-      return;
+
+    if (!isBankTransfer) {
+      const digitsOnly = phone.replace(/\D/g, "");
+      if (digitsOnly.length < 9) {
+        setErrorMsg("Enter a valid Mobile Money phone number (at least 9 digits), or switch to Bank Transfer (GHS).");
+        return;
+      }
     }
-    setStepState("AWAITING_PIN_CONFIRM");
+
+    setStepState("AWAITING_CONFIRM");
   };
 
-  const handleConfirmPinAndFulfill = () => {
+  const handleConfirmAndLogLocalPass = () => {
     setErrorMsg("");
-    const cleanPin = momoPin.trim();
-    if (!/^\d{4,6}$/.test(cleanPin)) {
-      setErrorMsg("Enter a 4-to-6 digit test/carrier MoMo confirmation code to authorize settlement.");
+    const cleanCode = localRefCode.trim();
+    const combinedTxRef = (isBankTransfer ? bankRef : carrierTxRef || bankRef).trim();
+
+    if (!combinedTxRef && !/^\d{4,6}$/.test(cleanCode)) {
+      setErrorMsg(
+        "Enter an MTN MoMo / Bank Transfer Reference ID, or a 4-to-6 digit local demo code to log an unverified local pass."
+      );
       return;
     }
 
     const nowIso = new Date().toISOString();
-    const codePart = Math.abs(nowIso.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)) % 900000 + 100000;
+    const codePart =
+      (Math.abs(nowIso.split("").reduce((acc, ch) => acc * 31 + ch.charCodeAt(0), 7)) % 900000) +
+      100000;
+    const trimmedPhone = phone.trim();
     const masked =
-      phone.trim().length > 4
-        ? "***" + phone.trim().slice(-4)
-        : "***0000";
+      trimmedPhone.length > 4
+        ? "***" + trimmedPhone.slice(-4)
+        : isBankTransfer
+          ? "BANK-REF"
+          : "***0000";
 
     const newReceipt: IssuedReceipt = {
-      receiptId: carrierTxRef.trim() ? carrierTxRef.trim() : "CIQ-MOMO-" + codePart,
+      receiptId: "CIQ-MOMO-" + codePart,
       timestampUtc: nowIso,
+      payeeName: ORG_MOMO_PAYEE.payeeName,
+      payeeMomo: ORG_MOMO_PAYEE.momoNumber,
+      payerName: payerName.trim() || "Researcher / Payer",
       provider,
       phoneMasked: masked,
+      transactionRef: combinedTxRef || undefined,
       itemTitle: selectedItem.title,
       amountGhs: selectedItem.amountGhs,
       status: "LOCAL_UNVERIFIED_FULFILLED",
       fulfillmentDelivered: selectedItem.fulfillmentSummary,
+      resourceUrl: selectedItem.resourceUrl,
     };
 
-    // Clear sensitive input immediately after issuing receipt
-    setMomoPin("");
+    setLocalRefCode("");
     setCarrierTxRef("");
     setBankRef("");
     setReceipt(newReceipt);
@@ -176,13 +169,19 @@ export default function MomoCheckoutFulfillment({
   return (
     <div className="ciq-tile ciq-tile-cbam" style={{ marginTop: 14 }}>
       <div className="ciq-kicker" style={{ color: "#003399" }}>
-        Organization MoMo Checkout, Receipt &amp; Service Fulfillment
+        Organization MoMo &amp; Bank Transfer Checkout (Unverified Local Receipt Flow)
       </div>
       <p className="ciq-note" style={{ marginBottom: 6 }}>
-          <strong>Payee:</strong> {ORG_MOMO_PAYEE.payeeName} · <strong>MoMo Number:</strong> <span className="ciq-mono-id">{ORG_MOMO_PAYEE.momoNumber}</span> ({ORG_MOMO_PAYEE.settlementCurrency})
-        </p>
-        <p className="ciq-note" style={{ marginBottom: 10 }}>
-        Select a service or researcher 10,000-unit compute pass, enter your MoMo details and confirmation code, receive a verifiable receipt, and immediately unlock the item. (Never enter a real bank/MoMo PIN in unverified apps; production uses carrier/merchant-approved USSD/MoMo prompts.)
+        <strong>Payee:</strong> {ORG_MOMO_PAYEE.payeeName} ·{" "}
+        <strong>MTN MoMo Ghana:</strong>{" "}
+        <span className="ciq-mono-id">{ORG_MOMO_PAYEE.momoNumber}</span> (
+        {ORG_MOMO_PAYEE.settlementCurrency})
+      </p>
+      <p className="ciq-note" style={{ marginBottom: 10 }}>
+        Static web builds cannot read carrier wallets or bank accounts directly. For manual MTN
+        MoMo payment, dial <code>*170#</code> on your handset and confirm directly on your phone.
+        Institutional bank account details are shared out-of-band on request; never type a wallet
+        PIN, banking credential, or card number into a web form.
       </p>
 
       <form onSubmit={handleInitiatePayment} className="ciq-form-grid">
@@ -223,16 +222,17 @@ export default function MomoCheckoutFulfillment({
 
         <div className="ciq-field">
           <label htmlFor="ciq-momo-provider" className="ciq-label">
-            MoMo Network &amp; Wallet Number
+            Payment Channel &amp; Payer Number
           </label>
           <div style={{ display: "flex", gap: 8 }}>
             <select
-              aria-label="Mobile Money Provider"
+              id="ciq-momo-provider"
+              aria-label="Payment Channel"
               className="ciq-select"
               value={provider}
               onChange={(e) => setProvider(e.target.value)}
             >
-              <option value="MTN MoMo Ghana">MTN MoMo</option>
+              <option value="MTN MoMo Ghana">MTN MoMo Ghana</option>
               <option value="Telecel Cash">Telecel Cash</option>
               <option value="AT Money">AT Money</option>
               <option value="Bank Transfer (GHS)">Bank Transfer (GHS)</option>
@@ -243,69 +243,67 @@ export default function MomoCheckoutFulfillment({
               className="ciq-input"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              placeholder="024 XXX XXXX"
+              placeholder={isBankTransfer ? "Optional contact phone" : "024 XXX XXXX"}
             />
           </div>
         </div>
 
         <div className="ciq-field" style={{ display: "flex", alignItems: "flex-end" }}>
           <button type="submit" className="ciq-btn-primary" style={{ width: "100%" }}>
-            <span>Prompt MoMo Payment (GHS {selectedItem.amountGhs.toFixed(2)})</span>
+            <span>
+              {isBankTransfer
+                ? `Open Bank Transfer Reference (GHS ${selectedItem.amountGhs.toFixed(2)})`
+                : `Prompt MoMo Payment (GHS ${selectedItem.amountGhs.toFixed(2)})`}
+            </span>
           </button>
         </div>
       </form>
 
-      {stepState === "AWAITING_PIN_CONFIRM" && (
+      {stepState === "AWAITING_CONFIRM" && (
         <div className="ciq-reg-subbox" style={{ marginTop: 12 }}>
           <div className="ciq-kicker" style={{ color: "#003399" }}>
-            MoMo Payment Prompt — Amount: GHS {selectedItem.amountGhs.toFixed(2)} · Institution: MARZUQ YUSSIF ETSIE ADAM (MTN MOMO GHANA · 0597212322) · Payer Name: {payerName.trim() || "Researcher / Payer"}
+            Payment Details — Amount: GHS {selectedItem.amountGhs.toFixed(2)} · Payee:{" "}
+            {ORG_MOMO_PAYEE.payeeName} ({ORG_MOMO_PAYEE.momoNumber}) · Payer:{" "}
+            {payerName.trim() || "Researcher / Payer"}
           </div>
           <p className="ciq-note" style={{ marginTop: 4 }}>
             <strong>Price / Amount:</strong> GHS {selectedItem.amountGhs.toFixed(2)} ·{" "}
-            <strong>Institution / Payee:</strong> MARZUQ YUSSIF ETSIE ADAM (0597212322 · {provider}) ·{" "}
-            <strong>Payer Name:</strong> {payerName.trim() || "Researcher / Payer"} ({phone || "Wallet pending"})
+            <strong>Channel:</strong> {provider} ·{" "}
+            <strong>Payer:</strong> {payerName.trim() || "Researcher / Payer"} (
+            {phone.trim() || (isBankTransfer ? "Bank transfer payer" : "Wallet pending")})
           </p>
           <p className="ciq-note" style={{ marginTop: 6 }}>
-            <strong>Automatic Settlement Check:</strong> Static web builds cannot read your MTN MoMo wallet (<code>0597212322</code>) directly. True automatic settlement verification requires a backend payment gateway / merchant webhook (e.g., Paystack, Hubtel, or Flutterwave)—never a personal API key in browser code. Never enter your real MoMo PIN in a web form; for manual payment, dial <code>*170#</code> on MTN Ghana and confirm your PIN on your handset.
+            <strong>Verification Status:</strong> Local browser clicks do not verify live wallet or
+            bank settlement. Automatic confirmation requires a backend merchant webhook (such as
+            Paystack, Hubtel, or Flutterwave) rather than client-side keys.
           </p>
-          <div className="ciq-reg-subbox" style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}>
+
+          <div
+            className="ciq-reg-subbox"
+            style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}
+          >
             <div className="ciq-kicker" style={{ color: "#003399" }}>
-              Manual MTN Ghana USSD (*170#) + Transaction ID
+              Option A: Manual MTN Ghana USSD (*170#) + Transaction ID
             </div>
             <p className="ciq-note" style={{ marginTop: 4 }}>
-              1. Dial <code>*170#</code> on MTN Ghana and select Transfer / MoMo User.<br />
-              2. Pay <strong>GHS {selectedItem.amountGhs.toFixed(2)}</strong> to <strong>0597212322</strong> (<strong>MARZUQ YUSSIF ETSIE ADAM</strong>) and enter your PIN on your phone.<br />
-              3. Paste your MTN MoMo Transaction ID below (optional) to attach it to your local receipt.
+              1. Dial <code>*170#</code> on MTN Ghana and select Transfer / MoMo User.
+              <br />
+              2. Pay <strong>GHS {selectedItem.amountGhs.toFixed(2)}</strong> to{" "}
+              <strong>{ORG_MOMO_PAYEE.momoNumber}</strong> (
+              <strong>{ORG_MOMO_PAYEE.payeeName}</strong>) and approve directly on your handset.
+              <br />
+              3. Paste the carrier Transaction ID below (optional) to attach it to your local
+              receipt.
             </p>
-  
-          <div className="ciq-reg-subbox" style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}>
-            <div className="ciq-kicker" style={{ color: "#003399" }}>
-              Bank Payment / Transfer Reference (Zero Password or Card Storage)
-            </div>
-            <p className="ciq-note" style={{ marginTop: 4 }}>
-              Payee Account Name: <strong>MARZUQ YUSSIF ETSIE ADAM</strong> · MoMo Settlement Line: <strong>0597212322</strong> · Currency: <strong>GHS</strong>. Never enter banking passwords or card numbers in the app. Enter your bank transfer/settlement reference below (optional) to attach it to your local receipt; live bank settlement verification requires backend/gateway confirmation.
-            </p>
-            <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
-              <label htmlFor="ciq-bank-ref" className="ciq-note" style={{ fontWeight: 700 }}>
-                Bank Transfer / Reference ID:
-              </label>
-              <input
-                id="ciq-bank-ref"
-                type="text"
-                className="ciq-input"
-                style={{ maxWidth: 220 }}
-                value={bankRef}
-                onChange={(e) => {
-                  setBankRef(e.target.value);
-                  if (e.target.value.trim()) {
-                    setCarrierTxRef(e.target.value.trim());
-                  }
-                }}
-                placeholder="e.g. BANK-REF-2026-001"
-              />
-            </div>
-          </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                marginTop: 8,
+                flexWrap: "wrap",
+                alignItems: "center",
+              }}
+            >
               <label htmlFor="ciq-momo-tx-id" className="ciq-note" style={{ fontWeight: 700 }}>
                 MTN MoMo Transaction ID:
               </label>
@@ -320,30 +318,81 @@ export default function MomoCheckoutFulfillment({
               />
             </div>
           </div>
-          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
+
+          <div
+            className="ciq-reg-subbox"
+            style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}
+          >
+            <div className="ciq-kicker" style={{ color: "#003399" }}>
+              Option B: Bank Transfer (GHS) Settlement Reference (Zero Credential Storage)
+            </div>
+            <p className="ciq-note" style={{ marginTop: 4 }}>
+              Payee Name: <strong>{ORG_MOMO_PAYEE.payeeName}</strong> · Currency:{" "}
+              <strong>GHS</strong>. Bank account numbers are provided out-of-band on request and
+              are not stored in this static build. Paste your transfer reference below to record it
+              on your local receipt.
+            </p>
+            <div
+              style={{
+                display: "flex",
+                gap: 8,
+                marginTop: 8,
+                flexWrap: "wrap",
+                alignItems: "center",
+              }}
+            >
+              <label htmlFor="ciq-bank-ref" className="ciq-note" style={{ fontWeight: 700 }}>
+                Bank Transfer Reference ID:
+              </label>
+              <input
+                id="ciq-bank-ref"
+                type="text"
+                className="ciq-input"
+                style={{ maxWidth: 220 }}
+                value={bankRef}
+                onChange={(e) => setBankRef(e.target.value)}
+                placeholder="e.g. BANK-REF-2026-001"
+              />
+            </div>
+          </div>
+
+          <div
+            style={{
+              display: "flex",
+              gap: 8,
+              marginTop: 10,
+              flexWrap: "wrap",
+              alignItems: "center",
+            }}
+          >
             <label htmlFor="ciq-momo-pin" className="ciq-note" style={{ fontWeight: 700 }}>
-              Optional Local Demo / Carrier Ref (4-6 digits, unverified without backend webhook):
+              Optional Local Demo Code (4-6 digits, unverified locally):
             </label>
             <input
               id="ciq-momo-pin"
-              type="password"
+              type="text"
               inputMode="numeric"
               maxLength={6}
               className="ciq-input"
-              style={{ maxWidth: 160 }}
-              value={momoPin}
-              onChange={(e) => setMomoPin(e.target.value.replace(/\D/g, ""))}
-              placeholder="••••"
+              style={{ maxWidth: 140 }}
+              value={localRefCode}
+              onChange={(e) => setLocalRefCode(e.target.value.replace(/\D/g, ""))}
+              placeholder="1234"
             />
-            <button type="button" className="ciq-btn-primary" onClick={handleConfirmPinAndFulfill}>
+            <button
+              type="button"
+              className="ciq-btn-primary"
+              onClick={handleConfirmAndLogLocalPass}
+            >
               <span>Log Unverified Local Pass (No Live Wallet Check)</span>
             </button>
             <button
               type="button"
               className="ciq-btn-outline"
               onClick={() => {
-                setMomoPin("");
+                setLocalRefCode("");
                 setCarrierTxRef("");
+                setBankRef("");
                 setStepState("IDLE");
               }}
             >
@@ -359,43 +408,86 @@ export default function MomoCheckoutFulfillment({
         </p>
       )}
 
-      
-               {rhGuideUnlocked && (
-        <div className="ciq-reg-subbox" style={{ marginTop: 12 }}>
-          <div className="ciq-batch-top">
-            <span className="ciq-kicker" style={{ color: "#003399" }}>
-              Unlocked Readable RH Proof-Architecture Guide · Lean 4 &amp; MIT License
-            </span>
-            <span className="ciq-badge-locked">ZENODO ACCESS ACTIVE</span>
-          </div>
-          <p className="ciq-note" style={{ marginTop: 6 }}>
-            Open your Zenodo readable synthesis, pure-ASCII Lean 4 contradiction reductions, and Berry-Keating spectral lab (code under <strong>MIT License</strong>):{" "}
-            <a
-              href="https://zenodo.org/records/24608640"
-              target="_blank"
-              rel="noopener noreferrer"
-              style={{ fontWeight: 700, color: "#003399", textDecoration: "underline" }}
-            >
-              https://zenodo.org/records/24608640
-            </a>
-          </p>
-          <RepositoryEmblemStrip />
-        </div>
-      )}
-
-         {receipt && (
+      {receipt && (
         <div className="ciq-reg-subbox" style={{ marginTop: 12 }}>
           <div className="ciq-batch-top">
             <span className="ciq-mono-id">Receipt: {receipt.receiptId}</span>
             <span className="ciq-badge-locked">{receipt.status}</span>
           </div>
           <p className="ciq-note" style={{ marginTop: 6 }}>
-            <strong>Paid:</strong> GHS {receipt.amountGhs.toFixed(2)} via {receipt.provider} ({receipt.phoneMasked}) ·{" "}
-            <strong>Item:</strong> {receipt.itemTitle}
+            <strong>Amount:</strong> GHS {receipt.amountGhs.toFixed(2)} via {receipt.provider} (
+            {receipt.phoneMasked}) · <strong>Payer:</strong> {receipt.payerName} ·{" "}
+            <strong>Payee:</strong> {receipt.payeeName} ({receipt.payeeMomo})
           </p>
+          {receipt.transactionRef && (
+            <p className="ciq-note" style={{ marginTop: 4 }}>
+              <strong>Attached Transfer / Carrier Reference:</strong>{" "}
+              <span className="ciq-mono-id">{receipt.transactionRef}</span>
+            </p>
+          )}
           <p className="ciq-note" style={{ marginTop: 4, color: "#0F766E", fontWeight: 700 }}>
-            Fulfilled: {receipt.fulfillmentDelivered}
+            Local Access Logged: {receipt.fulfillmentDelivered}
           </p>
+          {receipt.resourceUrl && (
+            <p className="ciq-note" style={{ marginTop: 6 }}>
+              <a
+                href={receipt.resourceUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: "#003399", fontWeight: 700, textDecoration: "underline" }}
+              >
+                Open Zenodo RH Guide ({receipt.resourceUrl})
+              </a>
+            </p>
+          )}
+          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
+            <button
+              type="button"
+              className="ciq-btn-outline"
+              onClick={() => {
+                const text = JSON.stringify(receipt, null, 2);
+                if (typeof navigator !== "undefined" && navigator.clipboard) {
+                  navigator.clipboard.writeText(text).catch(() => {});
+                }
+                setCopiedReceiptId(receipt.receiptId);
+              }}
+            >
+              <span>
+                {copiedReceiptId === receipt.receiptId
+                  ? "Copied Receipt JSON"
+                  : "Copy Receipt JSON"}
+              </span>
+            </button>
+            <button
+              type="button"
+              className="ciq-btn-outline"
+              onClick={() => {
+                const blob = new Blob([JSON.stringify(receipt, null, 2)], {
+                  type: "application/json",
+                });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = receipt.receiptId + ".json";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+            >
+              <span>Download Receipt (.json)</span>
+            </button>
+            {history.length > 0 && (
+              <button
+                type="button"
+                className="ciq-btn-outline"
+                onClick={() => {
+                  setHistory([]);
+                  setReceipt(null);
+                }}
+              >
+                <span>Clear Receipts</span>
+              </button>
+            )}
+          </div>
         </div>
       )}
 
