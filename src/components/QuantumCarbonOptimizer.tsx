@@ -1,34 +1,33 @@
-"use client";
-
 import React, { useMemo, useState } from "react";
 import {
   ACCRA_EDGES,
   autoTuneAccraQaoa,
-  buildHardwareBqmExportJson,
-  computeLambdaPhaseSweep,
-  generateExactOpenQasm3,
-  generateFqkitPythonRunner,
   runAccraRoutingQaoa,
+  computeLambdaPhaseSweep,
   runVpp30QubitAnnealing,
-  } from "@/lib/quantumQubo";,
-  import {,
+  generateExactOpenQasm3,
+  buildHardwareBqmExportJson,
+  generateFqkitPythonRunner,
+} from "@/lib/quantumQubo";
+import {
   VnaMode,
-  generatePytorchVnaScript,
   runVariationalNeuralAnnealing,
+  generatePytorchVnaScript,
   runVpp30QubitVca,
-  } from "@/lib/variationalNeuralAnnealing";,
-  type ChunkedMcState,
+} from "@/lib/variationalNeuralAnnealing";
+import {
+  runGamaTelemetryMonteCarlo,
+  runParallelTemperingMcmc,
+  runMrvCbamMonteCarlo,
   exportGamaMonteCarloCsv,
   generatePythonMonteCarloScript,
-  runGamaTelemetryMonteCarlo,
-  runMrvCbamMonteCarlo,
-  runParallelTemperingMcmc,
+  ChunkedMcState,
   createInitialTrillionMcState,
   runAntitheticMonteCarloChunk,
-  estimateTrillionScaleMonteCarlo,
   generateTrillionWorkerPythonScript,
   exportSimulationBundleJson,
   exportGlobalRegionsCsv,
+  estimateTrillionScaleMonteCarlo,
 } from "@/lib/monteCarloEngine";
 import {
   Global10kSolverMode,
