@@ -113,6 +113,7 @@ export default function MomoCheckoutFulfillment({
   const [phone, setPhone] = useState<string>("");
   const [momoPin, setMomoPin] = useState<string>("");
   const [carrierTxRef, setCarrierTxRef] = useState<string>("");
+  const [bankRef, setBankRef] = useState<string>("");
   const [stepState, setStepState] = useState<"IDLE" | "AWAITING_PIN_CONFIRM" | "FULFILLED">("IDLE");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [receipt, setReceipt] = useState<IssuedReceipt | null>(null);
@@ -162,6 +163,7 @@ export default function MomoCheckoutFulfillment({
     // Clear sensitive input immediately after issuing receipt
     setMomoPin("");
     setCarrierTxRef("");
+    setBankRef("");
     setReceipt(newReceipt);
     setHistory((prev) => [newReceipt, ...prev.slice(0, 4)]);
     setStepState("FULFILLED");
@@ -233,6 +235,7 @@ export default function MomoCheckoutFulfillment({
               <option value="MTN MoMo Ghana">MTN MoMo</option>
               <option value="Telecel Cash">Telecel Cash</option>
               <option value="AT Money">AT Money</option>
+              <option value="Bank Transfer (GHS)">Bank Transfer (GHS)</option>
             </select>
             <input
               id="ciq-momo-phone"
@@ -274,7 +277,35 @@ export default function MomoCheckoutFulfillment({
               2. Pay <strong>GHS {selectedItem.amountGhs.toFixed(2)}</strong> to <strong>0597212322</strong> (<strong>MARZUQ YUSSIF ETSIE ADAM</strong>) and enter your PIN on your phone.<br />
               3. Paste your MTN MoMo Transaction ID below (optional) to attach it to your local receipt.
             </p>
+  
+          <div className="ciq-reg-subbox" style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}>
+            <div className="ciq-kicker" style={{ color: "#003399" }}>
+              Bank Payment / Transfer Reference (Zero Password or Card Storage)
+            </div>
+            <p className="ciq-note" style={{ marginTop: 4 }}>
+              Payee Account Name: <strong>MARZUQ YUSSIF ETSIE ADAM</strong> · MoMo Settlement Line: <strong>0597212322</strong> · Currency: <strong>GHS</strong>. Never enter banking passwords or card numbers in the app. Enter your bank transfer/settlement reference below (optional) to attach it to your local receipt; live bank settlement verification requires backend/gateway confirmation.
+            </p>
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <label htmlFor="ciq-bank-ref" className="ciq-note" style={{ fontWeight: 700 }}>
+                Bank Transfer / Reference ID:
+              </label>
+              <input
+                id="ciq-bank-ref"
+                type="text"
+                className="ciq-input"
+                style={{ maxWidth: 220 }}
+                value={bankRef}
+                onChange={(e) => {
+                  setBankRef(e.target.value);
+                  if (e.target.value.trim()) {
+                    setCarrierTxRef(e.target.value.trim());
+                  }
+                }}
+                placeholder="e.g. BANK-REF-2026-001"
+              />
+            </div>
+          </div>
+          <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}
               <label htmlFor="ciq-momo-tx-id" className="ciq-note" style={{ fontWeight: 700 }}>
                 MTN MoMo Transaction ID:
               </label>
