@@ -11,6 +11,7 @@ import QuantumCarbonOptimizer from "@/components/QuantumCarbonOptimizer";
 import NewUserOnboarding from "@/components/NewUserOnboarding";
 import ExecutiveImpactBrief from "@/components/ExecutiveImpactBrief";
 import ClimateResearchExperiments from "@/components/ClimateResearchExperiments";
+import RsaShorResearchLab from "@/components/RsaShorResearchLab";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -44,6 +45,9 @@ export default function RootLayout({
           <TopQuickToolbar/>
           <RegistryFaultBoundary moduleName="Features & Compliance Hub"><RegistryFaultBoundary moduleName="Quantum Carbon Optimizer"><QuantumCarbonOptimizer /></RegistryFaultBoundary>
           <NewUserOnboarding />
+          <div className="mb-6">
+            <RsaShorResearchLab />
+          </div>
           <div className="mb-6">
             <ClimateResearchExperiments />
           </div>
