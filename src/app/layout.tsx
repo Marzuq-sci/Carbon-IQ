@@ -3,6 +3,7 @@ import { Noto_Sans } from "next/font/google";
 import "./globals.css";
 import GlobalCorridorPortability from "@/components/GlobalCorridorPortability";
 import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
+import FeaturesComplianceHub from "@/components/FeaturesComplianceHub";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -33,6 +34,7 @@ export default function RootLayout({
     <html lang="en" className={notoSans.variable}>
       <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased">{children}
         <div data-ciq-eu-global-shell="true" className="mx-auto max-w-6xl space-y-6 px-4 pb-10 pt-2">
+          <FeaturesComplianceHub />
           <GlobalCorridorPortability />
           <EuCbamProvenancePanel />
         </div></body>
