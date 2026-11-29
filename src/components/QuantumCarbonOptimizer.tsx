@@ -2,6 +2,9 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  exportGlobalRegionsCsv,
+  exportSimulationBundleJson,
+  generateTrillionWorkerPythonScript,
   estimateTrillionScaleMonteCarlo,
   ACCRA_EDGES,
   autoTuneAccraQaoa,
