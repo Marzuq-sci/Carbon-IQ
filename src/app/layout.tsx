@@ -6,9 +6,6 @@ import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
 import FeaturesComplianceHub from "@/components/FeaturesComplianceHub";
 import RegistryFaultBoundary from "@/components/RegistryFaultBoundary";
 import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor";
-import { ActionIcon } from "@/components/ActionIcons";
-import TapToSpeakToggle from "@/components/TapToSpeakToggle";
-import ChronicHospitalUber from "@/components/ChronicHospitalUber";
 import TopQuickToolbar from "@/components/TopQuickToolbar";
 
 const notoSans = Noto_Sans({
