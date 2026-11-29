@@ -8,7 +8,8 @@
     "start": "next start",
     "keys:gen": "node scripts/generate-keys.mjs",
     "test:pqc": "node scripts/self-test-pqc.mjs",
-    "vault:seal": "node scripts/seal-private-keys.mjs"
+    "vault:seal": "node scripts/seal-private-keys.mjs",
+    "verify:ci": "npm ci --ignore-scripts && npm run build"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.3",
