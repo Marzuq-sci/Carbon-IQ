@@ -117,6 +117,7 @@ export default function MomoCheckoutFulfillment({
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [receipt, setReceipt] = useState<IssuedReceipt | null>(null);
   const [history, setHistory] = useState<IssuedReceipt[]>([]);
+  const [copiedReceiptId, setCopiedReceiptId] = useState<string>("");
   const [rhGuideUnlocked, setRhGuideUnlocked] = useState<boolean>(false);
 
   const selectedItem = CATALOG.find((c) => c.id === selectedId) || CATALOG[0];

@@ -302,6 +302,9 @@ export default function QuantumCarbonOptimizer() {
   return (
     <section className="ciq-card" aria-labelledby="ciq-quantum-heading">
       <div className="ciq-header">
+      <div className="ciq-dual-notice" style={{ marginBottom: 12 }}>
+        <strong>Compute Realism &amp; Scope:</strong> Exact statevector evaluation covers 2^8 = 256 Accra routing states; 30-qubit VPP, 10k-1M global units, and chunked antithetic Welford Monte Carlo toward 10^12 draws run via classical annealing, MCMC, and variational approximations rather than physical quantum hardware.
+      </div>
         <div className="ciq-header-row" style={{ alignItems: "center" }}>
           <div>
             <div className="ciq-pills-row">
