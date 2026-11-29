@@ -9,6 +9,7 @@ import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor"
 import { ActionIcon } from "@/components/ActionIcons";
 import TapToSpeakToggle from "@/components/TapToSpeakToggle";
 import ChronicHospitalUber from "@/components/ChronicHospitalUber";
+import TopQuickToolbar from "@/components/TopQuickToolbar";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -39,34 +40,7 @@ export default function RootLayout({
     <html lang="en" className={notoSans.variable}>
       <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased"><RegistryFaultBoundary moduleName="CarbonIQ Main Workspace">{children}</RegistryFaultBoundary>
         <div data-ciq-eu-global-shell="true" className="ciq-shell">
-          <div className="ciq-toolbar" role="region" aria-label="CarbonIQ Quick Controls">
-            <div className="ciq-toolbar-brand">
-              <span className="ciq-badge-locked">★ CarbonIQ EU–Ghana Suite</span>
-              <span className="ciq-note">Zero-Custody · Offline Ready</span>
-            </div>
-            <div className="ciq-toolbar-actions">`n                  <RegistryFaultBoundary moduleName="Nearest Hospital Uber" storageKeysToClear={["carboniq_chronic_care_tag_v1", "carboniq_chronic_care_logs_v1"]}><ChronicHospitalUber /></RegistryFaultBoundary>`n                  <TapToSpeakToggle />
-              <button
-                type="button"
-                className="ciq-btn-sos-quiet"
-                onClick={() => {
-                  const btn = document.querySelector('[aria-label*="One-tap safety save"]') as HTMLButtonElement | null;
-                  if (btn) btn.click();
-                }}
-              >
-                <ActionIcon name="SOS" /> SOS Save Me
-              </button>
-              <button
-                type="button"
-                className="ciq-btn-outline"
-                onClick={() => {
-                  const el = document.getElementById("ciq-features-compliance-card");
-                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-                }}
-              >
-                <ActionIcon name="COMPLIANCE" /> Features &amp; Regulations <ActionIcon name="SCROLL_DOWN" />
-              </button>
-            </div>
-          </div>
+          <TopQuickToolbar/>
           <RegistryFaultBoundary moduleName="Features & Compliance Hub"><FeaturesComplianceHub /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="Global Corridor Switcher" storageKeysToClear={["carboniq_active_corridor_v1", "carboniq_active_currency_v1"]}><GlobalCorridorPortability /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="EU CBAM Provenance Ledger" storageKeysToClear={["carboniq_eu_cbam_batches_v1"]}><EuCbamProvenancePanel /></RegistryFaultBoundary>

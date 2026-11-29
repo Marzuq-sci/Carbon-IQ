@@ -1489,8 +1489,7 @@ html[data-ciq-motion="reduced"] *,
   }
 }
 /* === CIQ_GOVUK_EU_STYLE_END === */
-
-$startMarker
+/* === CIQ_ACTION_ICONS_CSS_START === */
 .ciq-ic {
   width: 16px;
   height: 16px;
@@ -1521,8 +1520,7 @@ $startMarker
 .ciq-btn-primary {
   width: auto;
 }
-$endMarker
-
+/* === CIQ_ACTION_ICONS_CSS_END === */
 /* === CIQ_TAP_TO_SPEAK_CSS_START === */
 .ciq-btn-speak-active {
   background: #003399 !important;
