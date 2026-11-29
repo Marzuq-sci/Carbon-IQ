@@ -433,3 +433,40 @@ body {
   text-align: center;
   box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
 }
+/* CarbonIQ Nordic Civic & EU-Ready Design Tokens */
+:root {
+  --ciq-deep-forest: #193B33;
+  --ciq-eco-emerald: #306D52;
+  --ciq-fresh-mint: #AEEDCB;
+  --ciq-canvas-tint: #F4F7F5;
+  --ciq-surface-card: #FFFFFF;
+  --ciq-soft-border: #D6E3DC;
+  --ciq-ink-dark: #122621;
+  --ciq-muted-text: #4A635C;
+  --ciq-coral-alert: #E06D53;
+  --ciq-warm-amber: #D48A29;
+}
+
+.ciq-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+.ciq-nordic-card {
+  background: var(--ciq-surface-card);
+  border: 1px solid var(--ciq-soft-border);
+  border-radius: 10px;
+  box-shadow: none;
+}
+
+.ciq-badge-scope {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 1px solid var(--ciq-soft-border);
+  background: var(--ciq-canvas-tint);
+  color: var(--ciq-deep-forest);
+  border-radius: 9999px;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+}

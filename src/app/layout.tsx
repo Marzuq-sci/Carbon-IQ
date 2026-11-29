@@ -29,7 +29,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={notoSans.variable}>
-      <body>{children}</body>
+      <body className="bg-[#F4F7F5] text-[#122621] antialiased">{children}</body>
     </html>
   );
 }
