@@ -46,9 +46,9 @@ jobs:
         run: |
           npm ci --ignore-scripts --legacy-peer-deps
           npm run build
-          if [ ! -d android ]; then npx cap add android; fi
+          if [ ! -d android ]; then npx --no-install cap add android; fi
           npx @capacitor/assets generate --android --iconBackgroundColor '#003399' --splashBackgroundColor '#003399' || true || true
-          npx cap sync android
+          npx --no-install cap sync android
 
       - name: Harden AndroidManifest.xml
         run: |
