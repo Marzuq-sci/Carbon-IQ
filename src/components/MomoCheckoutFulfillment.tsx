@@ -109,7 +109,7 @@ export default function MomoCheckoutFulfillment({
 }) {
   const [selectedId, setSelectedId] = useState<string>(CATALOG[0].id);
   const [provider, setProvider] = useState<string>("MTN MoMo Ghana");
-  const [phone, setPhone] = useState<string>("024 555 0194");
+  const [phone, setPhone] = useState<string>("0597212322");
   const [momoPin, setMomoPin] = useState<string>("");
   const [stepState, setStepState] = useState<"IDLE" | "AWAITING_PIN_CONFIRM" | "FULFILLED">("IDLE");
   const [errorMsg, setErrorMsg] = useState<string>("");
