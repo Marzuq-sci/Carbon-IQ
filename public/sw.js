@@ -1,9 +1,8 @@
-const CACHE_NAME = "carboniq-offline-v3";
-const CORE_ASSETS = ["./", "./manifest.json", "./icon-512.png"];
+const CACHE_NAME = "carboniq-registry-v1";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
+    caches.open(CACHE_NAME).then((cache) => cache.addAll([self.registration.scope]))
   );
   self.skipWaiting();
 });
@@ -18,14 +17,28 @@ self.addEventListener("activate", (event) => {
 });
 
 self.addEventListener("fetch", (event) => {
-  if (event.request.method !== "GET") return;
+  const req = event.request;
+  if (req.method !== "GET") return;
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+
   event.respondWith(
-    fetch(event.request)
-      .then((res) => {
-        const clone = res.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, clone));
-        return res;
-      })
-      .catch(() => caches.match(event.request).then((hit) => hit || caches.match("./")))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      const cached = await cache.match(req);
+      const networkPromise = fetch(req)
+        .then((res) => {
+          if (res && res.status === 200 && res.type === "basic") {
+            cache.put(req, res.clone());
+          }
+          return res;
+        })
+        .catch(() => null);
+
+      if (req.mode === "navigate") {
+        const fresh = await networkPromise;
+        return fresh || cached || (await cache.match(self.registration.scope));
+      }
+      return cached || (await networkPromise);
+    })
   );
 });

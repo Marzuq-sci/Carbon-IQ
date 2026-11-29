@@ -4,6 +4,8 @@ import "./globals.css";
 import GlobalCorridorPortability from "@/components/GlobalCorridorPortability";
 import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
 import FeaturesComplianceHub from "@/components/FeaturesComplianceHub";
+import RegistryFaultBoundary from "@/components/RegistryFaultBoundary";
+import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -32,11 +34,12 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={notoSans.variable}>
-      <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased">{children}
+      <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased"><RegistryFaultBoundary moduleName="CarbonIQ Main Workspace">{children}</RegistryFaultBoundary>
         <div data-ciq-eu-global-shell="true" className="ciq-shell">
-          <FeaturesComplianceHub />
-          <GlobalCorridorPortability />
-          <EuCbamProvenancePanel />
+          <RegistryFaultBoundary moduleName="Features & Compliance Hub"><FeaturesComplianceHub /></RegistryFaultBoundary>
+          <RegistryFaultBoundary moduleName="Global Corridor Switcher" storageKeysToClear={["carboniq_active_corridor_v1", "carboniq_active_currency_v1"]}><GlobalCorridorPortability /></RegistryFaultBoundary>
+          <RegistryFaultBoundary moduleName="EU CBAM Provenance Ledger" storageKeysToClear={["carboniq_eu_cbam_batches_v1"]}><EuCbamProvenancePanel /></RegistryFaultBoundary>
+          <RegistryFaultBoundary moduleName="Bulletproof Registry Monitor"><BulletproofRegistryMonitor /></RegistryFaultBoundary>
         </div></body>
     </html>
   );
