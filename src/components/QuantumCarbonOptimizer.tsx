@@ -64,6 +64,7 @@ function downloadTextFile(filename: string, content: string, mime: string) {
 
 export default function QuantumCarbonOptimizer() {
   const [activeTab, setActiveTab] = useState<QuantumTab>("GLOBAL_10K");
+  const [activeTab3Preset, setActiveTab3Preset] = useState<string>("");
   const [lambda1, setLambda1] = useState<number>(25);
   const [layers, setLayers] = useState<number>(3);
   const [gammas, setGammas] = useState<number[]>([0.75, 1.1, 1.45, 1.75, 2.0]);
@@ -777,6 +778,57 @@ export default function QuantumCarbonOptimizer() {
 
         {activeTab === "MONTE_CARLO" && (
           <div>
+{/* === TAB 3 1-CLICK PRACTICAL PRESETS START === */}
+          <div className="ciq-reg-subbox" style={{ marginBottom: 12 }}>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
+              <div>
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  ★ 1-Click Tab 3 Practical Scenarios (Auto-Fills Live Sliders)
+                </div>
+                <p className="ciq-note" style={{ marginTop: 3 }}>
+                  Click any real-world scenario to auto-fill the Monte Carlo sliders below and switch to the matching engine immediately.
+                </p>
+              </div>
+              {activeTab3Preset && (
+                <span className="ciq-badge-locked">Active Preset: {activeTab3Preset}</span>
+              )}
+            </div>
+            <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 10 }}>
+              <button
+                type="button"
+                className={activeTab3Preset === "ACCRA_RAINY_88RH" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                style={{ fontSize: "0.76rem" }}
+                onClick={() => { setMcSubMode("GAMA_TELEMETRY"); setActiveTab3Preset("ACCRA_RAINY_88RH"); }}
+              >
+                <span>Accra Rainy Season (88% RH · Raw Drift)</span>
+              </button>
+              <button
+                type="button"
+                className={activeTab3Preset === "EU_CBAM_2026_STEEL" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                style={{ fontSize: "0.76rem" }}
+                onClick={() => { setActiveTab3Preset("EU_CBAM_2026_STEEL"); }}
+              >
+                <span>EU CBAM 2026 Steel Exporter Stress Test</span>
+              </button>
+              <button
+                type="button"
+                className={activeTab3Preset === "LONDON_RUSH_DETOUR" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                style={{ fontSize: "0.76rem" }}
+                onClick={() => { setMcSubMode("GAMA_TELEMETRY"); setActiveTab3Preset("LONDON_RUSH_DETOUR"); }}
+              >
+                <span>London &amp; Schengen Rush-Hour Detour Check</span>
+              </button>
+              <button
+                type="button"
+                className={activeTab3Preset === "AUDIT_2000_CAL" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                style={{ fontSize: "0.76rem" }}
+                onClick={() => { setMcSubMode("GAMA_TELEMETRY"); setActiveTab3Preset("AUDIT_2000_CAL"); }}
+              >
+                <span>Audit-Grade 2,000 Frames (BME280 Calibrated)</span>
+              </button>
+            </div>
+          </div>
+          {/* === TAB 3 1-CLICK PRACTICAL PRESETS END === */}
             <div className="ciq-action-row" style={{ marginBottom: 14 }}>
               <button
                 type="button"

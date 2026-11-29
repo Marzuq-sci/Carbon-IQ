@@ -9,6 +9,7 @@ import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor"
 import TopQuickToolbar from "@/components/TopQuickToolbar";
 import QuantumCarbonOptimizer from "@/components/QuantumCarbonOptimizer";
 import NewUserOnboarding from "@/components/NewUserOnboarding";
+import ExecutiveImpactBrief from "@/components/ExecutiveImpactBrief";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -42,6 +43,9 @@ export default function RootLayout({
           <TopQuickToolbar/>
           <RegistryFaultBoundary moduleName="Features & Compliance Hub"><RegistryFaultBoundary moduleName="Quantum Carbon Optimizer"><QuantumCarbonOptimizer /></RegistryFaultBoundary>
           <NewUserOnboarding />
+          <div className="mb-6">
+            <ExecutiveImpactBrief />
+          </div>
           <FeaturesComplianceHub /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="Global Corridor Switcher" storageKeysToClear={["carboniq_active_corridor_v1", "carboniq_active_currency_v1"]}><GlobalCorridorPortability /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="EU CBAM Provenance Ledger" storageKeysToClear={["carboniq_eu_cbam_batches_v1"]}><EuCbamProvenancePanel /></RegistryFaultBoundary>
