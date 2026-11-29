@@ -74,6 +74,7 @@ export default function QuantumCarbonOptimizer() {
   const [mcRhPct, setMcRhPct] = useState<number>(82);
   const [mcBmeCal, setMcBmeCal] = useState<boolean>(true);
   const [mcSeed, setMcSeed] = useState<number>(42);
+  const [trillionChunkState, setTrillionChunkState] = useState<ChunkedMcState>(() => createInitialTrillionMcState(42, 1e12, 0.38));
   const [ptSweeps, setPtSweeps] = useState<number>(350);
   const [cbamPriceEur, setCbamPriceEur] = useState<number>(75);
   const [bsfPassProb, setBsfPassProb] = useState<number>(0.92);
@@ -214,6 +215,25 @@ export default function QuantumCarbonOptimizer() {
     );
   };
 
+
+  const handleRunNextChunk = (pairsToRun = 20000) => {
+    setTrillionChunkState((prev) =>
+      runAntitheticMonteCarloChunk(prev, pairsToRun, mcSigma, mcRhPct, mcBmeCal)
+    );
+  };
+
+  const handleResetTrillionChunks = () => {
+    setTrillionChunkState(createInitialTrillionMcState(mcSeed, 1e12, 0.38));
+  };
+
+  const handleDownloadTrillionPy = () => {
+    downloadTextFile(
+      "carboniq-trillion-1e12-antithetic-welford.py",
+      generateTrillionWorkerPythonScript(mcSigma, mcRhPct, mcBmeCal, mcSeed),
+      "text/x-python;charset=utf-8"
+    );
+  };
+
   const handleDownloadMcPy = () => {
     downloadTextFile(
       "carboniq-gama-monte-carlo-N" + mcFrames + ".py",
@@ -349,7 +369,48 @@ export default function QuantumCarbonOptimizer() {
 
         {activeTab === "ROUTING_QAOA" && (
           <div>
-            <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
+            
+                <div className="ciq-reg-subbox" style={{ marginBottom: 14 }}>
+                  <div className="ciq-batch-top">
+                    <span className="ciq-kicker" style={{ color: "#003399" }}>
+                      Chunked Antithetic Runner Toward 1,000,000,000,000 (10^12) Draws
+                    </span>
+                    <span className="ciq-badge-locked">
+                      Chunks Run: {trillionChunkState.processedDraws.toLocaleString()} / 1,000,000,000,000
+                    </span>
+                  </div>
+                  <p className="ciq-note" style={{ marginTop: 4 }}>
+                    {trillionChunkState.processedDraws > 0
+                      ? "Chunked Welford Mean: " +
+                        trillionChunkState.meanPct.toFixed(4) +
+                        "% · Last Chunk: " +
+                        trillionChunkState.lastChunkMs +
+                        " ms · Projected 10^12 95% CI: +/-" +
+                        trillionEst.projectedCi95Pct.toFixed(6) +
+                        "% (" +
+                        trillionEst.recommendedWorkers +
+                        " workers, ~" +
+                        trillionEst.estimatedChunkSeconds +
+                        "s/batch)."
+                      : "Click a chunk button below to execute real antithetic (+/-z) Welford pairs in your browser without freezing the UI, or export the multi-worker Python script for 10^12 batch runs."}
+                  </p>
+                  <div className="ciq-action-row" style={{ marginTop: 8 }}>
+                    <button type="button" className="ciq-mini-btn-primary" onClick={() => handleRunNextChunk(20000)}>
+                      Run 20k Antithetic Chunk
+                    </button>
+                    <button type="button" className="ciq-mini-btn" onClick={() => handleRunNextChunk(100000)}>
+                      Run 100k Antithetic Chunk
+                    </button>
+                    <button type="button" className="ciq-mini-btn" onClick={handleDownloadTrillionPy}>
+                      Export 10^12 Python Runner (.py)
+                    </button>
+                    <button type="button" className="ciq-mini-btn" onClick={handleResetTrillionChunks}>
+                      Reset Chunks
+                    </button>
+                  </div>
+                </div>
+
+                <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
               <div className="ciq-tile">
                 <div className="ciq-kicker">Shortest GPS (Okponglo–Shiashie)</div>
                 <div className="ciq-value-lg">{routing.gpsCost.toFixed(3)} cost · {routing.gpsDistanceKm.toFixed(1)} km</div>
