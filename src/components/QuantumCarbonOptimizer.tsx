@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import {
+  estimateTrillionScaleMonteCarlo,
   ACCRA_EDGES,
   autoTuneAccraQaoa,
   buildHardwareBqmExportJson,
@@ -29,6 +30,7 @@ import {
   Global10kSolverMode,
   runGlobal10kCarbonSolver,
 } from "@/lib/global10kCarbon";
+import MomoCheckoutFulfillment from "@/components/MomoCheckoutFulfillment";
 
 type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "MONTE_CARLO" | "VNA_RNN" | "GLOBAL_10K";
 type McSubMode = "GAMA_TELEMETRY" | "PT_MCMC" | "MRV_CBAM";
@@ -124,6 +126,10 @@ export default function QuantumCarbonOptimizer() {
   );
 
   const gamaMc = useMemo(() => runGamaTelemetryMonteCarlo(gamaConfig), [gamaConfig]);
+  const trillionEst = useMemo(
+    () => estimateTrillionScaleMonteCarlo(gamaMc.meanReductionPct, gamaMc.stdPct, gamaMc.config.frames),
+    [gamaMc]
+  );
   const ptMcmc = useMemo(
     () => runParallelTemperingMcmc(lambda1, ptSweeps, mcSeed),
     [lambda1, ptSweeps, mcSeed]
@@ -1497,7 +1503,7 @@ export default function QuantumCarbonOptimizer() {
             </div>
 
             <MomoCheckoutFulfillment
-              onResearchPassUnlocked={(granted) => setResearcherPassesRemaining((p) => p + granted)}
+              onResearchPassUnlocked={(granted: number) => setResearcherPassesRemaining((p) => p + granted)}
             />
               </div>
             </div>
