@@ -978,6 +978,35 @@ export default function RsaShorResearchLab() {
             <span>{copiedPy ? "Copied Python Lab Script ✓" : "Copy Python Lab Script"}</span>
           </button>
         </div>
+      
+        {/* Bank of Ghana & Commercial Banks Pitching Brief */}
+        <div
+          id="ciq-bank-pitch-brief"
+          className="ciq-reg-subbox"
+          style={{ marginTop: 14 }}
+        >
+          <div className="ciq-kicker" style={{ color: "#003399" }}>
+            Bank of Ghana &amp; Commercial Banks Pitching Points
+          </div>
+          <ul className="ciq-note" style={{ marginTop: 6, paddingLeft: 18, listStyleType: "disc" }}>
+            <li>
+              <strong>Zero-Custody &amp; Act 987 Boundary:</strong> CarbonIQ does not hold customer
+              deposits or replace central clearing rails; it operates as a telemetry, MRV, and
+              optimization layer alongside licensed banks and PSPs.
+            </li>
+            <li>
+              <strong>Zero-PIN Hygiene &amp; Offline Vault:</strong> Never collects PINs, passwords, or
+              OTPs; private keys stay offline in an encrypted vault outside client bundles and Git.
+            </li>
+            <li>
+              <strong>Rail Disruptions vs. Crypto Integrity:</strong> App slowdowns, maintenance, or
+              temporary limits are channel/operational events—not cryptographic breaks—while
+              idempotent event keys and Dual-PQC (ML-KEM-768 + QCSD-3328 + HKDF-SHA-512 +
+              AES-256-GCM) protect payloads.
+            </li>
+          </ul>
+        </div>
+
       </div>
     </section>
   );
