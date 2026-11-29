@@ -36,6 +36,34 @@ export default function RootLayout({
     <html lang="en" className={notoSans.variable}>
       <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased"><RegistryFaultBoundary moduleName="CarbonIQ Main Workspace">{children}</RegistryFaultBoundary>
         <div data-ciq-eu-global-shell="true" className="ciq-shell">
+          <div className="ciq-toolbar" role="region" aria-label="CarbonIQ Quick Controls">
+            <div className="ciq-toolbar-brand">
+              <span className="ciq-badge-locked">★ CarbonIQ EU–Ghana Suite</span>
+              <span className="ciq-note">Zero-Custody · Offline Ready</span>
+            </div>
+            <div className="ciq-toolbar-actions">
+              <button
+                type="button"
+                className="ciq-btn-sos-quiet"
+                onClick={() => {
+                  const btn = document.querySelector('[aria-label*="One-tap safety save"]') as HTMLButtonElement | null;
+                  if (btn) btn.click();
+                }}
+              >
+                ! SOS Save Me
+              </button>
+              <button
+                type="button"
+                className="ciq-btn-outline"
+                onClick={() => {
+                  const el = document.getElementById("ciq-features-compliance-card");
+                  if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+              >
+                Features &amp; Regulations ↓
+              </button>
+            </div>
+          </div>
           <RegistryFaultBoundary moduleName="Features & Compliance Hub"><FeaturesComplianceHub /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="Global Corridor Switcher" storageKeysToClear={["carboniq_active_corridor_v1", "carboniq_active_currency_v1"]}><GlobalCorridorPortability /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="EU CBAM Provenance Ledger" storageKeysToClear={["carboniq_eu_cbam_batches_v1"]}><EuCbamProvenancePanel /></RegistryFaultBoundary>

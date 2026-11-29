@@ -252,7 +252,7 @@ export default function FeaturesComplianceHub() {
   return (
     <>
       {/* Sleek Compact Compliance Card (Keeps Mobile Home Screen Uncluttered) */}
-      <section className="ciq-card">
+      <section id="ciq-features-compliance-card" className="ciq-card">
         <div className="ciq-header">
           <div className="ciq-header-row" style={{ alignItems: "center" }}>
             <div>
@@ -296,17 +296,6 @@ export default function FeaturesComplianceHub() {
           </div>
         </div>
       </section>
-
-      {/* Floating Quick-Access Button */}
-      <button
-        type="button"
-        onClick={() => openWithTab("REGULATIONS")}
-        className="ciq-fab"
-        aria-label="Open App Features and Regulatory Alignment Window"
-      >
-        <span style={{ color: "#FFCC00" }} aria-hidden="true">★</span>
-        <span>Features &amp; Regulations</span>
-      </button>
 
       {/* Full Tabbed Pop-Out Window */}
       {modalOpen && (
