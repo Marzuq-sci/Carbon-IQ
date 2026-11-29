@@ -24,8 +24,12 @@ import {
   runMrvCbamMonteCarlo,
   runParallelTemperingMcmc,
 } from "@/lib/monteCarloEngine";
+import {
+  Global10kSolverMode,
+  runGlobal10kCarbonSolver,
+} from "@/lib/global10kCarbon";
 
-type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "MONTE_CARLO" | "VNA_RNN";
+type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "MONTE_CARLO" | "VNA_RNN" | "GLOBAL_10K";
 type McSubMode = "GAMA_TELEMETRY" | "PT_MCMC" | "MRV_CBAM";
 
 function QuantumOrbitalIcon() {
@@ -51,7 +55,7 @@ function downloadTextFile(filename: string, content: string, mime: string) {
 }
 
 export default function QuantumCarbonOptimizer() {
-  const [activeTab, setActiveTab] = useState<QuantumTab>("VPP_30Q");
+  const [activeTab, setActiveTab] = useState<QuantumTab>("GLOBAL_10K");
   const [lambda1, setLambda1] = useState<number>(25);
   const [layers, setLayers] = useState<number>(3);
   const [gammas, setGammas] = useState<number[]>([0.75, 1.1, 1.45, 1.75, 2.0]);
@@ -81,6 +85,12 @@ export default function QuantumCarbonOptimizer() {
   const [vnaHidden, setVnaHidden] = useState<number>(8);
   const [vnaSteps, setVnaSteps] = useState<number>(40);
   const [vnaSeed, setVnaSeed] = useState<number>(42);
+
+  // 10,000-Unit Global Network state
+  const [g10kMode, setG10kMode] = useState<Global10kSolverMode>("VNA_ANNEAL");
+  const [g10kBudgetRatio, setG10kBudgetRatio] = useState<number>(0.38);
+  const [g10kSteps, setG10kSteps] = useState<number>(180);
+  const [g10kSeed, setG10kSeed] = useState<number>(42);
 
   const routing = useMemo(
     () => runAccraRoutingQaoa(lambda1, layers, gammas, betas),
@@ -144,6 +154,11 @@ export default function QuantumCarbonOptimizer() {
   );
 
   const vnaResult = useMemo(() => runVariationalNeuralAnnealing(vnaConfig), [vnaConfig]);
+
+  const global10k = useMemo(
+    () => runGlobal10kCarbonSolver(g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed),
+    [g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed]
+  );
 
   const handleAutoTune = () => {
     const tuned = autoTuneAccraQaoa(lambda1, layers);
@@ -248,6 +263,7 @@ export default function QuantumCarbonOptimizer() {
   const maxHistPct = Math.max(...gamaMc.histogram.map((b) => b.pct), 1);
   const maxMrvHistPct = Math.max(...mrvRisk.histogram.map((b) => b.pct), 1);
   const maxCv = Math.max(...ptMcmc.replicas.map((r) => r.heatCapacity), 1);
+  const maxRegionAbated = Math.max(...global10k.regionBreakdown.map((r) => r.abatedTonnes), 1);
 
   return (
     <section className="ciq-card" aria-labelledby="ciq-quantum-heading">
@@ -255,29 +271,29 @@ export default function QuantumCarbonOptimizer() {
         <div className="ciq-header-row" style={{ alignItems: "center" }}>
           <div>
             <div className="ciq-pills-row">
-              <span className="ciq-pill-gold">★ Tier-3 Quantum, Monte Carlo &amp; Neural QUBO Engine</span>
+              <span className="ciq-pill-gold">★ Tier-3 Quantum, 10k Global &amp; Neural Engine</span>
               <span className="ciq-pill-glass">8-Qubit QAOA + FQkit</span>
               <span className="ciq-pill-glass">30-Qubit SA vs. VCA</span>
-              <span className="ciq-pill-glass">GAMA MC &amp; PT-MCMC</span>
+              <span className="ciq-pill-glass">10,000-Unit Global QUBO</span>
             </div>
             <h2 id="ciq-quantum-heading" className="ciq-title">
-              CarbonIQ Quantum, Monte Carlo &amp; Variational Annealing Lab
+              CarbonIQ Quantum, Global 10k-Unit &amp; Neural Annealing Lab
             </h2>
             <p className="ciq-subtitle">
-              Hardware-independent coded qubits (8-qubit Accra QAOA + FQkit/OpenQASM 3.0 export), 30-qubit VPP Simulated Annealing vs. Binary VCA head-to-head, GAMA coastal-humidity Monte Carlo &amp; PT-MCMC, and autoregressive RNN Variational Neural Annealing.
+              Coded 8-qubit Accra QAOA + FQkit/OpenQASM 3.0 export, 30-qubit VPP SA vs. Binary VCA, GAMA Monte Carlo &amp; PT-MCMC, Variational Neural Annealing, and 10,000-unit global corridor &amp; grid optimization.
             </p>
           </div>
           <div className="ciq-stat-box">
-            <div className="ciq-stat-label">SA / VCA Peak Shave</div>
+            <div className="ciq-stat-label">10k Global Cost / Peak</div>
             <div className="ciq-stat-value">
-              -{vpp.peakShavingPct.toFixed(1)}% / -{vppVca.peakShavingPct.toFixed(1)}%
+              -{global10k.costReductionPct.toFixed(1)}% / -{global10k.peakReductionPct.toFixed(1)}%
             </div>
           </div>
         </div>
       </div>
 
       <div className="ciq-body">
-        <div className="ciq-tabs" role="tablist" aria-label="Quantum and Monte Carlo Optimization Modules">
+        <div className="ciq-tabs" role="tablist" aria-label="Quantum and Global Optimization Modules">
           <button
             type="button"
             role="tab"
@@ -285,7 +301,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "ROUTING_QAOA" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("ROUTING_QAOA")}
           >
-            1. 8-Qubit Accra QAOA + FQkit
+            1. 8-Qubit QAOA + FQkit
           </button>
           <button
             type="button"
@@ -294,7 +310,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VPP_30Q" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VPP_30Q")}
           >
-            2. 30-Qubit VPP: SA vs. VCA
+            2. 30-Qubit SA vs. VCA
           </button>
           <button
             type="button"
@@ -303,7 +319,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "MONTE_CARLO" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("MONTE_CARLO")}
           >
-            3. Monte Carlo &amp; MCMC Lab
+            3. Monte Carlo &amp; MCMC
           </button>
           <button
             type="button"
@@ -312,12 +328,21 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VNA_RNN" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VNA_RNN")}
           >
-            4. Accra Neural Annealing
+            4. Neural Annealing
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "GLOBAL_10K"}
+            className={activeTab === "GLOBAL_10K" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
+            onClick={() => setActiveTab("GLOBAL_10K")}
+          >
+            5. 10,000-Unit Global
           </button>
         </div>
 
         <div className="ciq-dual-notice" style={{ marginBottom: 14 }}>
-          <strong>Zero QPU Dependency:</strong> All four tabs run offline in pure TypeScript on your device—coded 8-qubit statevectors ($2^8 = 256$), 30-qubit SA &amp; Binary VCA neural annealing, and GAMA Monte Carlo. Export <strong>FQkit (.py)</strong>, <strong>OpenQASM 3.0</strong>, <strong>BQM JSON</strong>, or <strong>PyTorch (.py)</strong> whenever you want to benchmark locally in Python or dispatch to IBM Quantum / Amazon Braket.
+          <strong>Scale Architecture:</strong> Exact qubit statevectors ($2^n$) are used where tractable (8-qubit Accra routing QAOA), while 30-qubit VPP and 10,000-unit global optimization use polynomial-scaling Simulated Annealing and Variational Neural Annealing offline with zero QPU dependency.
         </div>
 
         {activeTab === "ROUTING_QAOA" && (
@@ -415,7 +440,7 @@ export default function QuantumCarbonOptimizer() {
                 <span>Export FQkit Runner (.py)</span>
               </button>
               <button type="button" className="ciq-btn-outline" onClick={handleDownloadQasm}>
-                <span>Export OpenQASM 3.0 (.qasm)</span>
+                <span>Export Exact OpenQASM 3.0 (.qasm)</span>
               </button>
               <button type="button" className="ciq-btn-outline" onClick={handleDownloadBqm}>
                 <span>Export QUBO / Ising BQM (.json)</span>
@@ -1196,6 +1221,144 @@ export default function QuantumCarbonOptimizer() {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "GLOBAL_10K" && (
+          <div>
+            <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
+              <div className="ciq-tile ciq-tile-cbam">
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  10,000-Unit Global Objective ({g10kMode === "VNA_ANNEAL" ? "VNA + Adam" : "Simulated Annealing"})
+                </div>
+                <div className="ciq-value-lg">
+                  -{global10k.costReductionPct.toFixed(2)}% Cost · -{global10k.peakReductionPct.toFixed(2)}% Peak
+                </div>
+                <p className="ciq-note">
+                  Active Units: {global10k.activeUnits}/{global10k.totalUnits} · Solved in {global10k.elapsedMs} ms offline.
+                </p>
+              </div>
+              <div className="ciq-tile">
+                <div className="ciq-kicker">Global CO2 Abatement Footprint</div>
+                <div className="ciq-value-lg">{global10k.co2AbatedTonnes.toFixed(0)} tCO2e / cycle</div>
+                <p className="ciq-note">
+                  Mirrors Accra's ST-GNN idling &amp; VPP peak-shaving logic across 6 planetary corridor hubs.
+                </p>
+              </div>
+              <div className="ciq-tile">
+                <div className="ciq-kicker">Global Coupling &amp; Peak Penalty</div>
+                <div className="ciq-value-lg">
+                  Peak {global10k.peakLoadIndexBase.toFixed(0)} &rarr; {global10k.peakLoadIndexOpt.toFixed(0)}
+                </div>
+                <p className="ciq-note">
+                  Quadratic load-coupling energy: {global10k.couplingPenaltyEnergy.toFixed(1)} across 20 time slots.
+                </p>
+              </div>
+            </div>
+
+            <div className="ciq-form-grid">
+              <div className="ciq-field">
+                <label htmlFor="ciq-g10k-mode" className="ciq-label">
+                  10,000-Unit Solver Engine
+                </label>
+                <select
+                  id="ciq-g10k-mode"
+                  className="ciq-select"
+                  value={g10kMode}
+                  onChange={(e) => setG10kMode(e.target.value as Global10kSolverMode)}
+                >
+                  <option value="VNA_ANNEAL">Variational Neural Annealing (Adam Schedule)</option>
+                  <option value="GREEDY_SA">Simulated Annealing (Cardinality-Preserving Swaps)</option>
+                </select>
+              </div>
+
+              <div className="ciq-field">
+                <label htmlFor="ciq-g10k-budget" className="ciq-label">
+                  Global Dispatch Budget ({Math.round(g10kBudgetRatio * 10000)} / 10,000 units)
+                </label>
+                <input
+                  id="ciq-g10k-budget"
+                  type="range"
+                  min="0.15"
+                  max="0.75"
+                  step="0.03"
+                  value={g10kBudgetRatio}
+                  onChange={(e) => setG10kBudgetRatio(Number(e.target.value))}
+                  style={{ width: "100%", minHeight: 44 }}
+                />
+              </div>
+
+              <div className="ciq-field">
+                <label htmlFor="ciq-g10k-steps" className="ciq-label">
+                  Annealing Iterations ({g10kSteps} steps)
+                </label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <input
+                    id="ciq-g10k-steps"
+                    type="range"
+                    min="60"
+                    max="400"
+                    step="20"
+                    value={g10kSteps}
+                    onChange={(e) => setG10kSteps(Number(e.target.value))}
+                    style={{ flex: 1, minHeight: 44 }}
+                  />
+                  <button
+                    type="button"
+                    className="ciq-mini-btn-primary"
+                    onClick={() => setG10kSeed((s) => s + 31)}
+                  >
+                    Reseed
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="ciq-grid-2" style={{ marginTop: 14 }}>
+              <div className="ciq-tile">
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  Abatement Contribution Across 6 Global Corridor Hubs (tCO2e)
+                </div>
+                <svg viewBox="0 0 420 190" width="100%" role="img" aria-label="Bar chart of carbon abatement across six global corridor regions in the 10,000-unit model">
+                  {global10k.regionBreakdown.map((reg, idx) => {
+                    const x = 24 + idx * 63;
+                    const h = (reg.abatedTonnes / maxRegionAbated) * 122;
+                    return (
+                      <g key={reg.id}>
+                        <rect x={x} y={148 - h} width="36" height={h} fill="#003399" rx="2" />
+                        <text x={x + 18} y={142 - h} fontSize="8.5" textAnchor="middle" fill="#003399" fontWeight="700">
+                          {reg.abatedTonnes.toFixed(0)}
+                        </text>
+                        <text x={x + 18} y="164" fontSize="8.5" textAnchor="middle" fill="#0B1324" fontWeight="700">
+                          {reg.id}
+                        </text>
+                      </g>
+                    );
+                  })}
+                  <text x="210" y="182" fontSize="9.5" textAnchor="middle" fill="#2B3B55">
+                    10,000 Units Partitioned Across Accra, EU, Africa, Indo-Pacific &amp; Americas
+                  </text>
+                </svg>
+              </div>
+
+              <div className="ciq-tile ciq-tile-cbam">
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  Regional Breakdown (10,000 Total Units)
+                </div>
+                <ul className="ciq-list">
+                  {global10k.regionBreakdown.map((reg) => (
+                    <li key={reg.id}>
+                      <span className="ciq-badge-locked">
+                        {reg.active}/{reg.capacity}
+                      </span>
+                      <span>
+                        <strong>{reg.name}</strong> ({reg.hub}) — {reg.abatedTonnes.toFixed(0)} tCO2e
+                      </span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             </div>
           </div>
