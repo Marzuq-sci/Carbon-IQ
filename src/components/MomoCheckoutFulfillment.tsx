@@ -5,7 +5,7 @@ import React, { useState } from "react";
 export interface FulfillmentItem {
   id: string;
   title: string;
-  category: "RESEARCH_10K_PASS" | "GREEN_CORRIDOR_DISPATCH" | "BSF_WASTE_VOUCHER";
+  category: "RESEARCH_10K_PASS" | "RH_SPECTRAL_BUNDLE" | "GREEN_CORRIDOR_DISPATCH" | "BSF_WASTE_VOUCHER";
   amountGhs: number;
   fulfillmentSummary: string;
   unlocksUnits?: number;
@@ -23,6 +23,13 @@ export interface IssuedReceipt {
 }
 
 const CATALOG: FulfillmentItem[] = [
+  {
+    id: "rh-readable-spectral-pass",
+    title: "Readable RH Proof-Architecture Guide & Berry-Keating Spectral Lab",
+    category: "RH_SPECTRAL_BUNDLE",
+    amountGhs: 60.0,
+    fulfillmentSummary: "Unlocks readable 6-stage RH proof synthesis notes, Lean 4 reduction templates, and Berry-Keating spectral lab parameters.",
+  },
   {
     id: "res-10k-batch",
     title: "Researcher 10,000-Unit Global Compute Pass (Batch + Export)",
