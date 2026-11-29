@@ -802,3 +802,63 @@ export function buildHardwareBqmExportJson(routing: RoutingQaoaResult, vpp: VppA
   };
   return JSON.stringify(payload, null, 2);
 }
+
+export function generateFqkitPythonRunner(result: RoutingQaoaResult): string {
+  const NL = String.fromCharCode(10);
+  const { ising, gammas, betas, layers, lambda1 } = result;
+  const scale = Math.max(1e-9, ising.energyScale);
+  const lines: string[] = [
+    "#!/usr/bin/env python3",
+    "# CarbonIQ 8-Qubit Greater Accra QAOA Runner using FQkit (Pure Python + NumPy)",
+    "# Local simulator: pip install fqkit",
+    '# Optional QPU hardware: pip install "fqkit[ibm]"  OR  pip install "fqkit[braket]"',
+    "import numpy as np",
+    "from fqkit import QuantumCircuit, Hadamard, CNOT, RX, RZ, run, measure_all",
+    "",
+    "def build_accra_qaoa_circuit() -> QuantumCircuit:",
+    "    qc = QuantumCircuit(8)",
+    "    # Uniform superposition |+>^{\\otimes 8}",
+    "    for q in range(8):",
+    "        qc.add_gate(Hadamard(), [q])",
+  ];
+
+  for (let p = 0; p < layers; p++) {
+    const g = gammas[p] / scale;
+    const b2 = (2 * betas[p]).toFixed(5);
+    lines.push("", "    # QAOA Layer " + (p + 1) + " (lambda_1 = " + lambda1.toFixed(1) + ")");
+    for (let i = 0; i < 8; i++) {
+      const theta = 2 * g * ising.h[i];
+      if (Math.abs(theta) > 1e-6) {
+        lines.push("    qc.add_gate(RZ(" + theta.toFixed(5) + "), [" + i + "])");
+      }
+    }
+    for (const c of ising.couplings) {
+      const phi = 2 * g * c.J;
+      if (Math.abs(phi) > 1e-6) {
+        lines.push("    qc.add_gate(CNOT(), [" + c.i + ", " + c.j + "])");
+        lines.push("    qc.add_gate(RZ(" + phi.toFixed(5) + "), [" + c.j + "])");
+        lines.push("    qc.add_gate(CNOT(), [" + c.i + ", " + c.j + "])");
+      }
+    }
+    for (let i = 0; i < 8; i++) {
+      lines.push("    qc.add_gate(RX(" + b2 + "), [" + i + "])");
+    }
+  }
+
+  lines.push(
+    "    return qc",
+    "",
+    'if __name__ == "__main__":',
+    "    qc = build_accra_qaoa_circuit()",
+    "    state = run(qc)",
+    "    counts = measure_all(state, shots=2048)",
+    "    top5 = sorted(counts.items(), key=lambda kv: kv[1], reverse=True)[:5]",
+    '    print("CarbonIQ Accra 8-Qubit QAOA (FQkit Local Statevector, 2048 shots):")',
+    "    for bitstr, shots in top5:",
+    '        print(f"  |{bitstr}> : {shots} shots ({shots / 2048 * 100:.2f}%)")',
+    '    # Reference Haatso-Achimota green bypass: e3=1, e4=1, e5=1 (cost 17.586 vs GPS 66.825)',
+    "    # To run on physical IBM Quantum or Amazon Braket hardware, export OpenQASM from CarbonIQ",
+    '    # or use FQkit hardware extras: pip install "fqkit[ibm]" / "fqkit[braket]".'
+  );
+  return lines.join(NL) + NL;
+}

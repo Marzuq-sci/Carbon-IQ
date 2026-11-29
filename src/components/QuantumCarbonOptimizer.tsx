@@ -7,6 +7,7 @@ import {
   buildHardwareBqmExportJson,
   computeLambdaPhaseSweep,
   generateExactOpenQasm3,
+  generateFqkitPythonRunner,
   runAccraRoutingQaoa,
   runVpp30QubitAnnealing,
 } from "@/lib/quantumQubo";
@@ -14,6 +15,7 @@ import {
   VnaMode,
   generatePytorchVnaScript,
   runVariationalNeuralAnnealing,
+  runVpp30QubitVca,
 } from "@/lib/variationalNeuralAnnealing";
 import {
   exportGamaMonteCarloCsv,
@@ -49,13 +51,17 @@ function downloadTextFile(filename: string, content: string, mime: string) {
 }
 
 export default function QuantumCarbonOptimizer() {
-  const [activeTab, setActiveTab] = useState<QuantumTab>("MONTE_CARLO");
+  const [activeTab, setActiveTab] = useState<QuantumTab>("VPP_30Q");
   const [lambda1, setLambda1] = useState<number>(25);
   const [layers, setLayers] = useState<number>(3);
   const [gammas, setGammas] = useState<number[]>([0.75, 1.1, 1.45, 1.75, 2.0]);
   const [betas, setBetas] = useState<number[]>([0.72, 0.48, 0.25, 0.18, 0.12]);
   const [showQasm, setShowQasm] = useState<boolean>(false);
+
+  // 30-Qubit VPP: SA vs Binary VCA state
   const [annealSweeps, setAnnealSweeps] = useState<number>(120);
+  const [vppVcaSteps, setVppVcaSteps] = useState<number>(40);
+  const [vppSeed, setVppSeed] = useState<number>(42);
 
   // Monte Carlo Suite state
   const [mcSubMode, setMcSubMode] = useState<McSubMode>("GAMA_TELEMETRY");
@@ -68,7 +74,7 @@ export default function QuantumCarbonOptimizer() {
   const [cbamPriceEur, setCbamPriceEur] = useState<number>(75);
   const [bsfPassProb, setBsfPassProb] = useState<number>(0.92);
 
-  // Variational Neural Annealing (VCA / VQA / RVQA) state
+  // Variational Neural Annealing (8-Qubit Accra) state
   const [vnaMode, setVnaMode] = useState<VnaMode>("RVQA");
   const [vnaT0, setVnaT0] = useState<number>(1.5);
   const [vnaGamma0, setVnaGamma0] = useState<number>(1.2);
@@ -82,7 +88,14 @@ export default function QuantumCarbonOptimizer() {
   );
 
   const lambdaSweep = useMemo(() => computeLambdaPhaseSweep(), []);
-  const vpp = useMemo(() => runVpp30QubitAnnealing(30, annealSweeps, 42), [annealSweeps]);
+  const vpp = useMemo(
+    () => runVpp30QubitAnnealing(30, annealSweeps, vppSeed),
+    [annealSweeps, vppSeed]
+  );
+  const vppVca = useMemo(
+    () => runVpp30QubitVca({ t0: 1.4, annealingSteps: vppVcaSteps, hiddenDim: 8, seed: vppSeed }),
+    [vppVcaSteps, vppSeed]
+  );
   const qasmText = useMemo(() => generateExactOpenQasm3(routing), [routing]);
 
   const gamaConfig = useMemo(
@@ -152,6 +165,14 @@ export default function QuantumCarbonOptimizer() {
     );
   };
 
+  const handleDownloadFqkit = () => {
+    downloadTextFile(
+      "carboniq-accra-8qubit-fqkit-p" + layers + ".py",
+      generateFqkitPythonRunner(routing),
+      "text/x-python;charset=utf-8"
+    );
+  };
+
   const handleDownloadBqm = () => {
     downloadTextFile(
       "carboniq-qubo-ising-bqm-pack.json",
@@ -184,9 +205,8 @@ export default function QuantumCarbonOptimizer() {
     );
   };
 
-  const maxVppKw = Math.max(...vpp.loadUncoordinated, ...vpp.loadQuboVpp, 150);
+  const maxVppKw = Math.max(...vpp.loadUncoordinated, ...vpp.loadQuboVpp, ...vppVca.loadVcaVpp, 150);
 
-  // Build SVG coordinates for GAMA Monte Carlo O(N^-1/2) convergence curve
   const gamaSvg = useMemo(() => {
     const pts = gamaMc.convergenceCurve;
     if (pts.length < 2) return { meanPath: "", upperPath: "", lowerPath: "", minY: 60, maxY: 75 };
@@ -206,7 +226,6 @@ export default function QuantumCarbonOptimizer() {
     };
   }, [gamaMc]);
 
-  // Build SVG polyline coordinates for VNA trajectory
   const vnaTrajectorySvg = useMemo(() => {
     const pts = vnaResult.trajectory;
     if (pts.length < 2) return { energyPath: "", freePath: "", entropyPath: "" };
@@ -237,21 +256,21 @@ export default function QuantumCarbonOptimizer() {
           <div>
             <div className="ciq-pills-row">
               <span className="ciq-pill-gold">★ Tier-3 Quantum, Monte Carlo &amp; Neural QUBO Engine</span>
-              <span className="ciq-pill-glass">8-Qubit QAOA</span>
-              <span className="ciq-pill-glass">PT-MCMC &amp; GAMA MC</span>
-              <span className="ciq-pill-glass">Variational Neural Annealing</span>
+              <span className="ciq-pill-glass">8-Qubit QAOA + FQkit</span>
+              <span className="ciq-pill-glass">30-Qubit SA vs. VCA</span>
+              <span className="ciq-pill-glass">GAMA MC &amp; PT-MCMC</span>
             </div>
             <h2 id="ciq-quantum-heading" className="ciq-title">
               CarbonIQ Quantum, Monte Carlo &amp; Variational Annealing Lab
             </h2>
             <p className="ciq-subtitle">
-              Ising-mapped 8-qubit QAOA, 30-qubit VPP annealing, GAMA coastal-humidity Monte Carlo &amp; Parallel Tempering MCMC, and autoregressive RNN Variational Neural Annealing (VCA/VQA/RVQA).
+              Hardware-independent coded qubits (8-qubit Accra QAOA + FQkit/OpenQASM 3.0 export), 30-qubit VPP Simulated Annealing vs. Binary VCA head-to-head, GAMA coastal-humidity Monte Carlo &amp; PT-MCMC, and autoregressive RNN Variational Neural Annealing.
             </p>
           </div>
           <div className="ciq-stat-box">
-            <div className="ciq-stat-label">GAMA MC / VPP Peak</div>
+            <div className="ciq-stat-label">SA / VCA Peak Shave</div>
             <div className="ciq-stat-value">
-              -{gamaMc.meanReductionPct.toFixed(2)}% / -{vpp.peakShavingPct.toFixed(2)}%
+              -{vpp.peakShavingPct.toFixed(1)}% / -{vppVca.peakShavingPct.toFixed(1)}%
             </div>
           </div>
         </div>
@@ -266,7 +285,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "ROUTING_QAOA" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("ROUTING_QAOA")}
           >
-            1. 8-Qubit Accra QAOA
+            1. 8-Qubit Accra QAOA + FQkit
           </button>
           <button
             type="button"
@@ -275,7 +294,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VPP_30Q" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VPP_30Q")}
           >
-            2. 30-Qubit VPP Annealing
+            2. 30-Qubit VPP: SA vs. VCA
           </button>
           <button
             type="button"
@@ -293,12 +312,12 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VNA_RNN" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VNA_RNN")}
           >
-            4. Variational Neural Annealing
+            4. Accra Neural Annealing
           </button>
         </div>
 
         <div className="ciq-dual-notice" style={{ marginBottom: 14 }}>
-          <strong>Execution Honesty:</strong> All four engines execute exact local numerical simulation offline in your browser (256-amplitude statevectors, 6-replica Parallel Tempering MCMC, GAMA stochastic calibration, and autoregressive RNN BPTT + Adam). Export <strong>OpenQASM 3.0</strong>, <strong>CSV</strong>, <strong>BQM JSON</strong>, or <strong>Python/PyTorch</strong> scripts for hardware QPU or HPC runs.
+          <strong>Zero QPU Dependency:</strong> All four tabs run offline in pure TypeScript on your device—coded 8-qubit statevectors ($2^8 = 256$), 30-qubit SA &amp; Binary VCA neural annealing, and GAMA Monte Carlo. Export <strong>FQkit (.py)</strong>, <strong>OpenQASM 3.0</strong>, <strong>BQM JSON</strong>, or <strong>PyTorch (.py)</strong> whenever you want to benchmark locally in Python or dispatch to IBM Quantum / Amazon Braket.
         </div>
 
         {activeTab === "ROUTING_QAOA" && (
@@ -392,8 +411,11 @@ export default function QuantumCarbonOptimizer() {
                 <QuantumOrbitalIcon />
                 <span>Auto-Tune Multi-Layer QAOA</span>
               </button>
+              <button type="button" className="ciq-btn-outline" onClick={handleDownloadFqkit}>
+                <span>Export FQkit Runner (.py)</span>
+              </button>
               <button type="button" className="ciq-btn-outline" onClick={handleDownloadQasm}>
-                <span>Export Exact OpenQASM 3.0 (.qasm)</span>
+                <span>Export OpenQASM 3.0 (.qasm)</span>
               </button>
               <button type="button" className="ciq-btn-outline" onClick={handleDownloadBqm}>
                 <span>Export QUBO / Ising BQM (.json)</span>
@@ -461,92 +483,128 @@ export default function QuantumCarbonOptimizer() {
           <div>
             <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>20:00 GMT Evening Peak Shaved</div>
+                <div className="ciq-kicker" style={{ color: "#003399" }}>Simulated Annealing (30-Qubit Q_grid)</div>
                 <div className="ciq-value-lg">
-                  {vpp.peakUncoordKw.toFixed(0)} kW &rarr; {vpp.peakVppKw.toFixed(0)} kW (-{vpp.peakShavingPct.toFixed(2)}%)
-                </div>
-                <p className="ciq-note">Flexible EV &amp; thermal clusters shifted into the 11:00–14:00 solar trough and 23:00 off-peak.</p>
-              </div>
-              <div className="ciq-tile">
-                <div className="ciq-kicker">30-Qubit Annealing Convergence</div>
-                <div className="ciq-value-lg">
-                  {vpp.groundFidelityPct.toFixed(0)}% Ground Fidelity ({vpp.sweeps} sweeps)
+                  {vpp.peakUncoordKw.toFixed(0)} &rarr; {vpp.peakVppKw.toFixed(0)} kW (-{vpp.peakShavingPct.toFixed(2)}%)
                 </div>
                 <p className="ciq-note">
-                  Final Energy Residual: {vpp.finalResidual.toFixed(4)} · Matrix Non-Zeros: {vpp.nonZeroQEntries}
+                  Ground Fidelity: {vpp.groundFidelityPct.toFixed(0)}% ({vpp.sweeps} sweeps) · Residual: {vpp.finalResidual.toFixed(2)} · CO2: -{vpp.emissionsReductionPct.toFixed(2)}%
+                </p>
+              </div>
+              <div className="ciq-tile ciq-tile-cbam">
+                <div className="ciq-kicker" style={{ color: "#0F766E" }}>Binary VCA Autoregressive RNN (30-Qubit)</div>
+                <div className="ciq-value-lg">
+                  {vppVca.peakUncoordKw.toFixed(0)} &rarr; {vppVca.peakVcaKw.toFixed(0)} kW (-{vppVca.peakShavingPct.toFixed(2)}%)
+                </div>
+                <p className="ciq-note">
+                  Ground Fidelity: {vppVca.groundFidelityPct.toFixed(0)}% ({vppVca.totalAdamSteps} Adam steps, {vppVca.elapsedMs} ms) · CO2: -{vppVca.emissionsReductionPct.toFixed(2)}%
                 </p>
               </div>
               <div className="ciq-tile">
-                <div className="ciq-kicker">Grid Carbon Emissions</div>
-                <div className="ciq-value-lg">
-                  {vpp.emissionsBase.toFixed(1)} &rarr; {vpp.emissionsOpt.toFixed(1)} kg CO2
-                </div>
-                <p className="ciq-note">-{vpp.emissionsReductionPct.toFixed(2)}% daily feeder emissions across 30 ensembles.</p>
+                <div className="ciq-kicker">Why 30-Qubit Solvers Beat Statevectors</div>
+                <div className="ciq-value-lg">2^30 = 1.07B States · {vpp.nonZeroQEntries} Q-Terms</div>
+                <p className="ciq-note">
+                  Exact qubit simulation needs ~16 GB RAM; SA and Binary VCA scale polynomially offline on phones and browsers.
+                </p>
               </div>
             </div>
 
-            <div className="ciq-field" style={{ maxWidth: 360, marginBottom: 14 }}>
-              <label htmlFor="ciq-vpp-sweeps" className="ciq-label">
-                Simulated Annealing Sweeps (Geometric Cooling: {annealSweeps} sweeps)
-              </label>
-              <input
-                id="ciq-vpp-sweeps"
-                type="range"
-                min="20"
-                max="150"
-                step="10"
-                value={annealSweeps}
-                onChange={(e) => setAnnealSweeps(Number(e.target.value))}
-                style={{ width: "100%", minHeight: 44 }}
-              />
+            <div className="ciq-form-grid">
+              <div className="ciq-field">
+                <label htmlFor="ciq-vpp-sweeps" className="ciq-label">
+                  SA Cooling Schedule ({annealSweeps} Metropolis sweeps)
+                </label>
+                <input
+                  id="ciq-vpp-sweeps"
+                  type="range"
+                  min="20"
+                  max="150"
+                  step="10"
+                  value={annealSweeps}
+                  onChange={(e) => setAnnealSweeps(Number(e.target.value))}
+                  style={{ width: "100%", minHeight: 44 }}
+                />
+              </div>
+
+              <div className="ciq-field">
+                <label htmlFor="ciq-vpp-vca-steps" className="ciq-label">
+                  Binary VCA Neural Schedule ({vppVcaSteps} annealing steps)
+                </label>
+                <input
+                  id="ciq-vpp-vca-steps"
+                  type="range"
+                  min="15"
+                  max="75"
+                  step="5"
+                  value={vppVcaSteps}
+                  onChange={(e) => setVppVcaSteps(Number(e.target.value))}
+                  style={{ width: "100%", minHeight: 44 }}
+                />
+              </div>
+
+              <div className="ciq-field" style={{ display: "flex", alignItems: "flex-end" }}>
+                <button
+                  type="button"
+                  className="ciq-btn-primary"
+                  onClick={() => setVppSeed((s) => s + 19)}
+                >
+                  <QuantumOrbitalIcon />
+                  <span>Re-Run SA vs. VCA Head-to-Head (Seed #{vppSeed})</span>
+                </button>
+              </div>
             </div>
 
-            <div className="ciq-grid-2">
+            <div className="ciq-grid-2" style={{ marginTop: 14 }}>
               <div className="ciq-tile">
                 <div className="ciq-kicker" style={{ color: "#003399" }}>
-                  Uncoordinated vs. QUBO VPP Load Profile (kW by Time Slot)
+                  3-Way Feeder Load Comparison: Uncoordinated vs. SA vs. Binary VCA (kW)
                 </div>
-                <svg viewBox="0 0 420 190" width="100%" role="img" aria-label="Bar chart comparing uncoordinated grid load against QUBO VPP load across six time slots">
+                <svg viewBox="0 0 420 195" width="100%" role="img" aria-label="Grouped bar chart comparing uncoordinated load, Simulated Annealing, and Binary VCA across six time slots">
                   {vpp.hours.map((hr, idx) => {
-                    const xBase = 24 + idx * 64;
-                    const hUnc = (vpp.loadUncoordinated[idx] / maxVppKw) * 130;
-                    const hOpt = (vpp.loadQuboVpp[idx] / maxVppKw) * 130;
+                    const xBase = 20 + idx * 65;
+                    const hUnc = (vpp.loadUncoordinated[idx] / maxVppKw) * 128;
+                    const hSa = (vpp.loadQuboVpp[idx] / maxVppKw) * 128;
+                    const hVca = (vppVca.loadVcaVpp[idx] / maxVppKw) * 128;
                     return (
                       <g key={hr}>
-                        <rect x={xBase} y={150 - hUnc} width="20" height={hUnc} fill="#94A3B8" rx="2" />
-                        <rect x={xBase + 23} y={150 - hOpt} width="20" height={hOpt} fill="#003399" rx="2" />
-                        <text x={xBase + 21} y="168" fontSize="10" textAnchor="middle" fill="#0B1324" fontWeight="700">
+                        <rect x={xBase} y={150 - hUnc} width="16" height={hUnc} fill="#94A3B8" rx="2" />
+                        <rect x={xBase + 18} y={150 - hSa} width="16" height={hSa} fill="#003399" rx="2" />
+                        <rect x={xBase + 36} y={150 - hVca} width="16" height={hVca} fill="#0F766E" rx="2" />
+                        <text x={xBase + 26} y="167" fontSize="9.5" textAnchor="middle" fill="#0B1324" fontWeight="700">
                           {hr}
-                        </text>
-                        <text x={xBase + 10} y={145 - hUnc} fontSize="9" textAnchor="middle" fill="#2B3B55">
-                          {vpp.loadUncoordinated[idx]}
-                        </text>
-                        <text x={xBase + 33} y={145 - hOpt} fontSize="9" textAnchor="middle" fill="#003399" fontWeight="700">
-                          {vpp.loadQuboVpp[idx]}
                         </text>
                       </g>
                     );
                   })}
-                  <rect x="24" y="176" width="10" height="8" fill="#94A3B8" />
-                  <text x="38" y="184" fontSize="10" fill="#0B1324">Uncoordinated (kW)</text>
-                  <rect x="165" y="176" width="10" height="8" fill="#003399" />
-                  <text x="179" y="184" fontSize="10" fill="#003399" fontWeight="700">30-Qubit QUBO VPP (kW)</text>
+                  <rect x="20" y="177" width="10" height="8" fill="#94A3B8" />
+                  <text x="34" y="185" fontSize="9.5" fill="#0B1324">Uncoordinated</text>
+                  <rect x="128" y="177" width="10" height="8" fill="#003399" />
+                  <text x="142" y="185" fontSize="9.5" fill="#003399" fontWeight="700">SA (30-Qubit)</text>
+                  <rect x="242" y="177" width="10" height="8" fill="#0F766E" />
+                  <text x="256" y="185" fontSize="9.5" fill="#0F766E" fontWeight="700">Binary VCA (RNN)</text>
                 </svg>
               </div>
 
               <div className="ciq-tile">
                 <div className="ciq-kicker" style={{ color: "#003399" }}>
-                  Optimal 30-Qubit Appliance Dispatch Matrix
+                  Head-to-Head Appliance Dispatch (SA vs. Binary VCA)
                 </div>
                 <ul className="ciq-list">
-                  {vpp.applianceNames.map((name, idx) => (
-                    <li key={name}>
-                      <span className="ciq-badge-locked">{vpp.hours[vpp.optimalSlots[idx]]}</span>
-                      <span>
-                        <strong>{name}</strong> (grid intensity {vpp.kappaGrid[vpp.optimalSlots[idx]]} kg/kWh)
-                      </span>
-                    </li>
-                  ))}
+                  {vpp.applianceNames.map((name, idx) => {
+                    const saSlot = vpp.hours[vpp.optimalSlots[idx]];
+                    const vcaSlot = vppVca.hours[vppVca.bestSlots[idx]];
+                    const match = saSlot === vcaSlot;
+                    return (
+                      <li key={name}>
+                        <span className={match ? "ciq-badge-locked" : "ciq-badge-alert"}>
+                          SA: {saSlot} · VCA: {vcaSlot}
+                        </span>
+                        <span>
+                          <strong>{name}</strong>
+                        </span>
+                      </li>
+                    );
+                  })}
                 </ul>
               </div>
             </div>
