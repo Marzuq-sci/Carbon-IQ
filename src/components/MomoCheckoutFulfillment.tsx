@@ -112,6 +112,7 @@ export default function MomoCheckoutFulfillment({
   const [payerName, setPayerName] = useState<string>("");
   const [phone, setPhone] = useState<string>("");
   const [momoPin, setMomoPin] = useState<string>("");
+  const [carrierTxRef, setCarrierTxRef] = useState<string>("");
   const [stepState, setStepState] = useState<"IDLE" | "AWAITING_PIN_CONFIRM" | "FULFILLED">("IDLE");
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [receipt, setReceipt] = useState<IssuedReceipt | null>(null);
@@ -147,7 +148,7 @@ export default function MomoCheckoutFulfillment({
         : "***0000";
 
     const newReceipt: IssuedReceipt = {
-      receiptId: "CIQ-MOMO-" + codePart,
+      receiptId: carrierTxRef.trim() ? carrierTxRef.trim() : "CIQ-MOMO-" + codePart,
       timestampUtc: nowIso,
       provider,
       phoneMasked: masked,
@@ -159,6 +160,7 @@ export default function MomoCheckoutFulfillment({
 
     // Clear sensitive input immediately after issuing receipt
     setMomoPin("");
+    setCarrierTxRef("");
     setReceipt(newReceipt);
     setHistory((prev) => [newReceipt, ...prev.slice(0, 4)]);
     setStepState("FULFILLED");
@@ -262,6 +264,31 @@ export default function MomoCheckoutFulfillment({
           <p className="ciq-note" style={{ marginTop: 6 }}>
             <strong>Live USSD / Gateway Note:</strong> Never enter your real MTN MoMo PIN in a browser form. For real settlement to <strong>MARZUQ YUSSIF ETSIE ADAM (0597212322)</strong>, either complete payment via a backend payment gateway USSD prompt or dial <code>*170#</code> on MTN Ghana and confirm your PIN on your handset.
           </p>
+
+          <div className="ciq-reg-subbox" style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}>
+            <div className="ciq-kicker" style={{ color: "#003399" }}>
+              Option B — Manual MTN Ghana USSD (*170#) + Transaction ID
+            </div>
+            <p className="ciq-note" style={{ marginTop: 4 }}>
+              1. Dial <code>*170#</code> on MTN Ghana and select Transfer / MoMo User.<br />
+              2. Pay <strong>GHS {selectedItem.amountGhs.toFixed(2)}</strong> to <strong>0597212322</strong> (<strong>MARZUQ YUSSIF ETSIE ADAM</strong>) and enter your PIN on your phone.<br />
+              3. Paste your MTN MoMo Transaction ID below (optional when using a 4–6 digit test code) to attach it to your receipt.
+            </p>
+            <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
+              <label htmlFor="ciq-momo-tx-id" className="ciq-note" style={{ fontWeight: 700 }}>
+                MTN MoMo Transaction ID:
+              </label>
+              <input
+                id="ciq-momo-tx-id"
+                type="text"
+                className="ciq-input"
+                style={{ maxWidth: 220 }}
+                value={carrierTxRef}
+                onChange={(e) => setCarrierTxRef(e.target.value)}
+                placeholder="e.g. TXN-984312045"
+              />
+            </div>
+          </div>
           <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
             <label htmlFor="ciq-momo-pin" className="ciq-note" style={{ fontWeight: 700 }}>
               Test / Reference Code (4-6 digits):
