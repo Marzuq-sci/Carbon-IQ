@@ -7,6 +7,7 @@ import FeaturesComplianceHub from "@/components/FeaturesComplianceHub";
 import RegistryFaultBoundary from "@/components/RegistryFaultBoundary";
 import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor";
 import { ActionIcon } from "@/components/ActionIcons";
+import TapToSpeakToggle from "@/components/TapToSpeakToggle";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -42,7 +43,7 @@ export default function RootLayout({
               <span className="ciq-badge-locked">★ CarbonIQ EU–Ghana Suite</span>
               <span className="ciq-note">Zero-Custody · Offline Ready</span>
             </div>
-            <div className="ciq-toolbar-actions">
+            <div className="ciq-toolbar-actions">`n                  <TapToSpeakToggle />
               <button
                 type="button"
                 className="ciq-btn-sos-quiet"

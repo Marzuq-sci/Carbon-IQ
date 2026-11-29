@@ -22,7 +22,7 @@ export type ActionIconName =
   | "PARKING"
   | "PLANE"
   | "RAIL"
-  | "REFRESH";
+  | "REFRESH"`n  | "SPEAKER";
 
 export function ActionIcon({
   name,

@@ -1522,3 +1522,11 @@ $startMarker
   width: auto;
 }
 $endMarker
+
+/* === CIQ_TAP_TO_SPEAK_CSS_START === */
+.ciq-btn-speak-active {
+  background: #003399 !important;
+  color: #FFCC00 !important;
+  border-color: #003399 !important;
+}
+/* === CIQ_TAP_TO_SPEAK_CSS_END === */
