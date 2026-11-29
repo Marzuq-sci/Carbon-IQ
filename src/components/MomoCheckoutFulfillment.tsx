@@ -18,7 +18,7 @@ export interface IssuedReceipt {
   phoneMasked: string;
   itemTitle: string;
   amountGhs: number;
-  status: "SETTLED_AND_FULFILLED";
+  status: "LOCAL_UNVERIFIED_FULFILLED";
   fulfillmentDelivered: string;
 }
 
@@ -154,7 +154,7 @@ export default function MomoCheckoutFulfillment({
       phoneMasked: masked,
       itemTitle: selectedItem.title,
       amountGhs: selectedItem.amountGhs,
-      status: "SETTLED_AND_FULFILLED",
+      status: "LOCAL_UNVERIFIED_FULFILLED",
       fulfillmentDelivered: selectedItem.fulfillmentSummary,
     };
 
@@ -254,7 +254,7 @@ export default function MomoCheckoutFulfillment({
       {stepState === "AWAITING_PIN_CONFIRM" && (
         <div className="ciq-reg-subbox" style={{ marginTop: 12 }}>
           <div className="ciq-kicker" style={{ color: "#003399" }}>
-            MoMo Payment Prompt — Amount: GHS {selectedItem.amountGhs.toFixed(2)} · Institution: MARZUQ YUSSIF ETSIE ADAM ({provider} · 0597212322) · Payer Name: {payerName.trim() || "Researcher / Payer"}
+            MoMo Payment Prompt — Amount: GHS {selectedItem.amountGhs.toFixed(2)} · Institution: MARZUQ YUSSIF ETSIE ADAM (MTN MOMO GHANA · 0597212322) · Payer Name: {payerName.trim() || "Researcher / Payer"}
           </div>
           <p className="ciq-note" style={{ marginTop: 4 }}>
             <strong>Price / Amount:</strong> GHS {selectedItem.amountGhs.toFixed(2)} ·{" "}
@@ -262,17 +262,16 @@ export default function MomoCheckoutFulfillment({
             <strong>Payer Name:</strong> {payerName.trim() || "Researcher / Payer"} ({phone || "Wallet pending"})
           </p>
           <p className="ciq-note" style={{ marginTop: 6 }}>
-            <strong>Live USSD / Gateway Note:</strong> Never enter your real MTN MoMo PIN in a browser form. For real settlement to <strong>MARZUQ YUSSIF ETSIE ADAM (0597212322)</strong>, either complete payment via a backend payment gateway USSD prompt or dial <code>*170#</code> on MTN Ghana and confirm your PIN on your handset.
+            <strong>Automatic Settlement Check:</strong> Static web builds cannot read your MTN MoMo wallet (<code>0597212322</code>) directly. True automatic settlement verification requires a backend payment gateway / merchant webhook (e.g., Paystack, Hubtel, or Flutterwave)—never a personal API key in browser code. Never enter your real MoMo PIN in a web form; for manual payment, dial <code>*170#</code> on MTN Ghana and confirm your PIN on your handset.
           </p>
-
           <div className="ciq-reg-subbox" style={{ marginTop: 10, background: "rgba(255,255,255,0.72)" }}>
             <div className="ciq-kicker" style={{ color: "#003399" }}>
-              Option B — Manual MTN Ghana USSD (*170#) + Transaction ID
+              Manual MTN Ghana USSD (*170#) + Transaction ID
             </div>
             <p className="ciq-note" style={{ marginTop: 4 }}>
               1. Dial <code>*170#</code> on MTN Ghana and select Transfer / MoMo User.<br />
               2. Pay <strong>GHS {selectedItem.amountGhs.toFixed(2)}</strong> to <strong>0597212322</strong> (<strong>MARZUQ YUSSIF ETSIE ADAM</strong>) and enter your PIN on your phone.<br />
-              3. Paste your MTN MoMo Transaction ID below (optional when using a 4–6 digit test code) to attach it to your receipt.
+              3. Paste your MTN MoMo Transaction ID below (optional) to attach it to your local receipt.
             </p>
             <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
               <label htmlFor="ciq-momo-tx-id" className="ciq-note" style={{ fontWeight: 700 }}>
@@ -291,7 +290,7 @@ export default function MomoCheckoutFulfillment({
           </div>
           <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap", alignItems: "center" }}>
             <label htmlFor="ciq-momo-pin" className="ciq-note" style={{ fontWeight: 700 }}>
-              Test / Reference Code (4-6 digits):
+              Optional Local Demo / Carrier Ref (4-6 digits, unverified without backend webhook):
             </label>
             <input
               id="ciq-momo-pin"
@@ -305,13 +304,14 @@ export default function MomoCheckoutFulfillment({
               placeholder="••••"
             />
             <button type="button" className="ciq-btn-primary" onClick={handleConfirmPinAndFulfill}>
-              <span>Record Test/Ref &amp; Fulfill Local Pass</span>
+              <span>Log Unverified Local Pass (No Live Wallet Check)</span>
             </button>
             <button
               type="button"
               className="ciq-btn-outline"
               onClick={() => {
                 setMomoPin("");
+                setCarrierTxRef("");
                 setStepState("IDLE");
               }}
             >
