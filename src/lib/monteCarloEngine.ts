@@ -728,3 +728,39 @@ export function generateTrillionWorkerPythonScript(
   ];
   return lines.join(NL) + NL;
 }
+
+export function exportSimulationBundleJson(bundle: {
+  exportedAtUtc: string;
+  ciNote: string;
+  routingSummary: unknown;
+  vppComparison: unknown;
+  monteCarlo: unknown;
+  globalScale: unknown;
+}): string {
+  return JSON.stringify(bundle, null, 2);
+}
+
+export function exportGlobalRegionsCsv(
+  regions: Array<{
+    id: string;
+    name: string;
+    hub: string;
+    active: number;
+    capacity: number;
+    abatedTonnes: number;
+  }>
+): string {
+  const NL = String.fromCharCode(10);
+  const header = "region_id,region_name,hub,active_units,capacity_units,abated_tco2e";
+  const lines = regions.map((r) =>
+    [
+      r.id,
+      '"' + r.name.replace(/"/g, '""') + '"',
+      '"' + r.hub.replace(/"/g, '""') + '"',
+      r.active,
+      r.capacity,
+      r.abatedTonnes.toFixed(2),
+    ].join(",")
+  );
+  return [header, ...lines].join(NL) + NL;
+}

@@ -315,6 +315,67 @@ export default function QuantumCarbonOptimizer() {
       </div>
 
       <div className="ciq-body">
+        
+        <div className="ciq-action-row" style={{ marginBottom: 14 }}>
+          <button
+            type="button"
+            className="ciq-btn-outline"
+            onClick={() =>
+              downloadTextFile(
+                "carboniq-results-bundle.json",
+                exportSimulationBundleJson({
+                  exportedAtUtc: new Date().toISOString(),
+                  ciNote: "Local pre-push check only; verify remote GitHub Actions runs independently.",
+                  routingSummary: {
+                    lambda1: routing.lambda1,
+                    gpsCost: routing.gpsCost,
+                    quboOptimalCost: routing.quboOptimalCost,
+                    costReductionPct: routing.costReductionPct,
+                  },
+                  vppComparison: {
+                    saPeakShavingPct: vpp.peakShavingPct,
+                    vcaPeakShavingPct: vppVca.peakShavingPct,
+                  },
+                  monteCarlo: {
+                    frames: gamaMc.config.frames,
+                    meanReductionPct: gamaMc.meanReductionPct,
+                    ci95Pct: gamaMc.ci95Pct,
+                    chunkedDrawsProcessed: trillionChunkState.processedDraws,
+                  },
+                  globalScale: {
+                    scaleUnits: g10kScaleUnits,
+                    mode: global10k.solverMode,
+                    costReductionPct: global10k.costReductionPct,
+                    co2AbatedTonnes: global10k.co2AbatedTonnes,
+                  },
+                }),
+                "application/json;charset=utf-8"
+              )
+            }
+          >
+            <span>Export Full Results (.json)</span>
+          </button>
+          <button
+            type="button"
+            className="ciq-btn-outline"
+            onClick={() =>
+              downloadTextFile(
+                "carboniq-global-" + g10kScaleUnits + "-regions.csv",
+                exportGlobalRegionsCsv(global10k.regionBreakdown),
+                "text/csv;charset=utf-8"
+              )
+            }
+          >
+            <span>Export Global Table (.csv)</span>
+          </button>
+          <button type="button" className="ciq-btn-outline" onClick={handleDownloadFqkit}>
+            <span>Export FQkit (.py)</span>
+          </button>
+          <button type="button" className="ciq-btn-outline" onClick={handleDownloadQasm}>
+            <span>Export OpenQASM 3.0 (.qasm)</span>
+          </button>
+        </div>
+
         <div className="ciq-tabs" role="tablist" aria-label="Quantum and Global Optimization Modules">
           <button
             type="button"
@@ -364,7 +425,7 @@ export default function QuantumCarbonOptimizer() {
         </div>
 
         <div className="ciq-dual-notice" style={{ marginBottom: 14 }}>
-          <strong>Scale Architecture:</strong> Exact qubit statevectors ($2^n$) are used where tractable (8-qubit Accra routing QAOA), while 30-qubit VPP and 10,000-unit global optimization use polynomial-scaling Simulated Annealing and Variational Neural Annealing offline with zero QPU dependency.
+          <strong>Local Check vs. Remote CI &amp; Scale:</strong> Local builds/audits only verify your local workspace—remote GitHub Actions logs determine whether cloud CI passes. Exact statevectors ($2^n$) run for small registers (8-qubit QAOA + FQkit/OpenQASM export), while 30-qubit VPP, 10k–1M global units, and chunked Monte Carlo scale via annealing, neural annealing, and variance-reduced sampling.
         </div>
 
         {activeTab === "ROUTING_QAOA" && (
