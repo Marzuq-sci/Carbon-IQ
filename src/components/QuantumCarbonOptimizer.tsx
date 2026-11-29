@@ -91,6 +91,7 @@ export default function QuantumCarbonOptimizer() {
   const [g10kBudgetRatio, setG10kBudgetRatio] = useState<number>(0.38);
   const [g10kSteps, setG10kSteps] = useState<number>(180);
   const [g10kSeed, setG10kSeed] = useState<number>(42);
+  const [researcherPassesRemaining, setResearcherPassesRemaining] = useState<number>(1);
 
   const routing = useMemo(
     () => runAccraRoutingQaoa(lambda1, layers, gammas, betas),
@@ -337,7 +338,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "GLOBAL_10K" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("GLOBAL_10K")}
           >
-            5. 10,000-Unit Global
+            5. Global Calc (10,000 Units)
           </button>
         </div>
 
@@ -1359,6 +1360,14 @@ export default function QuantumCarbonOptimizer() {
                     </li>
                   ))}
                 </ul>
+
+            <div className="ciq-dual-notice" style={{ marginTop: 14 }}>
+              <strong>Global Calculation + Google Maps + Plugin Sync Note:</strong> This tab performs a <strong>planetary/global 10,000-unit optimization</strong> (scaling Greater Accra's routing + idling + VPP model globally). Live road telemetry can pull <strong>Google Maps</strong> routes/traffic in connected builds—and whenever you add native maps, GPS, or MoMo plugins in Capacitor, run <code>npm run build &amp;&amp; npx cap sync android</code> to rebuild the native plugin bridge. Researcher 10,000-unit batch passes remaining: <strong>{researcherPassesRemaining}</strong>.
+            </div>
+
+            <MomoCheckoutFulfillment
+              onResearchPassUnlocked={(granted) => setResearcherPassesRemaining((p) => p + granted)}
+            />
               </div>
             </div>
           </div>
