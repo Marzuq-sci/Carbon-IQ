@@ -88,6 +88,12 @@ export default function NewUserOnboarding() {
       setOpen(true);
     }
     setHydrated(true);
+    const onOpenGuide = () => {
+      setStep(0);
+      setOpen(true);
+    };
+    window.addEventListener("ciq-open-onboarding", onOpenGuide);
+    return () => window.removeEventListener("ciq-open-onboarding", onOpenGuide);
   }, []);
 
   useEffect(() => {
@@ -120,20 +126,6 @@ export default function NewUserOnboarding() {
   return (
     <>
       {/* Bottom-left launcher (placed opposite the bottom-right Features & Regulations button) */}
-      <button
-        type="button"
-        onClick={() => {
-          setStep(0);
-          setOpen(true);
-        }}
-        className="fixed bottom-5 left-5 z-40 flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#FFCC00] bg-[#001F5C] px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-[#003399]"
-        aria-label="Open New User Onboarding Guide"
-      >
-        <span className="text-[#FFCC00]" aria-hidden="true">
-          ★
-        </span>
-        <span>New User Guide</span>
-      </button>
 
       {hydrated && open && (
         <div
