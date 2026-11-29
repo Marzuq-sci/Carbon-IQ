@@ -14,10 +14,13 @@ export default function TopQuickToolbar() {
         <span className="ciq-note">Zero-Custody · Offline Ready</span>
       </div>
       <div className="ciq-toolbar-actions">
-        <RegistryFaultBoundary "carboniq_chronic_care_logs_v1"]} carboniq_chronic_care_tag_v1"," moduleName="Nearest Hospital Uber" storageKeysToClear="{[">
-          <ChronicHospitalUber/>
+        <RegistryFaultBoundary
+          moduleName="Nearest Hospital Uber"
+          storageKeysToClear={["carboniq_chronic_care_tag_v1", "carboniq_chronic_care_logs_v1"]}
+        >
+          <ChronicHospitalUber />
         </RegistryFaultBoundary>
-        <TapToSpeakToggle/>
+        <TapToSpeakToggle />
         <button
           type="button"
           className="ciq-btn-sos-quiet"
@@ -27,7 +30,7 @@ export default function TopQuickToolbar() {
             }
           }}
         >
-          <ActionIcon name="SOS"/>
+          <ActionIcon name="SOS" />
           <span>SOS Save Me</span>
         </button>
         <button
@@ -38,9 +41,9 @@ export default function TopQuickToolbar() {
             if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
           }}
         >
-          <ActionIcon name="COMPLIANCE"/>
+          <ActionIcon name="COMPLIANCE" />
           <span>Features &amp; Regulations</span>
-          <ActionIcon name="SCROLL_DOWN"/>
+          <ActionIcon name="SCROLL_DOWN" />
         </button>
       </div>
     </div>

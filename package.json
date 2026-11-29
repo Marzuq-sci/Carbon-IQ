@@ -19,7 +19,7 @@
     "react-dom": "19.2.7"
   },
   "devDependencies": {
-    "@capacitor/assets": "^8.6.3",
+    "@capacitor/assets": "^3.0.5",
     "@capacitor/cli": "^8.6.3",
     "@types/node": "^22.0.0",
     "@types/react": "^19.0.0",

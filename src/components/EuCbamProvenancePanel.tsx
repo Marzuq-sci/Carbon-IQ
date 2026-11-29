@@ -155,8 +155,8 @@ export default function EuCbamProvenancePanel() {
                   className="ciq-btn-primary"
                 >
                   {batch.hubWeighbridgeVerified
-                    ? "<ActionIcon name="UNLOCK" /> Reset Hub Weighbridge Lock"
-                    : "<ActionIcon name="LOCK" /> Confirm Hub Weighbridge Lock"}
+                    ? (<><ActionIcon name="UNLOCK" /> Reset Hub Weighbridge Lock</>)
+                    : (<><ActionIcon name="LOCK" /> Confirm Hub Weighbridge Lock</>)}
                 </button>
               </article>
             );
