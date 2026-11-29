@@ -56,12 +56,11 @@ function RepositoryEmblemStrip() {
   );
 }
 
-const ORG_MOMO_ACCOUNT = {
-  organizationName: "CarbonIQ Research & Optimization (Accra / UG)",
-  merchantOrWalletLabel: "Linked Org MoMo Account (Configure Merchant ID / Collection Gateway)",
+const ORG_MOMO_PAYEE = {
+  payeeName: "MARZUQ YUSSIF ETSIE ADAM",
+  momoNumber: "0597212322",
   settlementCurrency: "GHS",
-  ciDisclosure:
-    "Local build/audit checks verify code locally; remote CI/CD and live MoMo gateway settlement require remote runner and payment-provider confirmation.",
+  note: "Local UI settlement/receipt flow; live carrier/gateway settlement requires external MoMo API or USSD confirmation.",
 };
 
 const CATALOG: FulfillmentItem[] = [
@@ -175,7 +174,7 @@ export default function MomoCheckoutFulfillment({
         Organization MoMo Checkout, Receipt &amp; Service Fulfillment
       </div>
       <p className="ciq-note" style={{ marginBottom: 6 }}>
-          <strong>Payee:</strong> {ORG_MOMO_ACCOUNT.organizationName} · <strong>{ORG_MOMO_ACCOUNT.merchantOrWalletLabel}</strong>
+          <strong>Payee:</strong> {ORG_MOMO_PAYEE.payeeName} · <strong>MoMo Number:</strong> <span className="ciq-mono-id">{ORG_MOMO_PAYEE.momoNumber}</span> ({ORG_MOMO_PAYEE.settlementCurrency})
         </p>
         <p className="ciq-note" style={{ marginBottom: 10 }}>
         Select a service or researcher 10,000-unit compute pass, enter your MoMo details and confirmation code, receive a verifiable receipt, and immediately unlock the item. (Never enter a real bank/MoMo PIN in unverified apps; production uses carrier/merchant-approved USSD/MoMo prompts.)
