@@ -79,3 +79,5 @@ for (const filePath of htmlFiles) {
 }
 
 console.log(`Strict hash-locked CSP injected across ${lockedCount} HTML file(s).`);
+// Ensure GitHub Pages serves _next/ static assets
+fs.writeFileSync(path.join(process.cwd(), "out", ".nojekyll"), "", "utf8");
