@@ -8,7 +8,6 @@ import {
   computeLambdaPhaseSweep,
   generateExactOpenQasm3,
   runAccraRoutingQaoa,
-  runGamaMonteCarloStressTest,
   runVpp30QubitAnnealing,
 } from "@/lib/quantumQubo";
 import {
@@ -16,8 +15,16 @@ import {
   generatePytorchVnaScript,
   runVariationalNeuralAnnealing,
 } from "@/lib/variationalNeuralAnnealing";
+import {
+  exportGamaMonteCarloCsv,
+  generatePythonMonteCarloScript,
+  runGamaTelemetryMonteCarlo,
+  runMrvCbamMonteCarlo,
+  runParallelTemperingMcmc,
+} from "@/lib/monteCarloEngine";
 
-type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "CONVERGENCE_MC" | "VNA_RNN";
+type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "MONTE_CARLO" | "VNA_RNN";
+type McSubMode = "GAMA_TELEMETRY" | "PT_MCMC" | "MRV_CBAM";
 
 function QuantumOrbitalIcon() {
   return (
@@ -42,14 +49,24 @@ function downloadTextFile(filename: string, content: string, mime: string) {
 }
 
 export default function QuantumCarbonOptimizer() {
-  const [activeTab, setActiveTab] = useState<QuantumTab>("ROUTING_QAOA");
+  const [activeTab, setActiveTab] = useState<QuantumTab>("MONTE_CARLO");
   const [lambda1, setLambda1] = useState<number>(25);
   const [layers, setLayers] = useState<number>(3);
   const [gammas, setGammas] = useState<number[]>([0.75, 1.1, 1.45, 1.75, 2.0]);
   const [betas, setBetas] = useState<number[]>([0.72, 0.48, 0.25, 0.18, 0.12]);
   const [showQasm, setShowQasm] = useState<boolean>(false);
-  const [mcSeed, setMcSeed] = useState<number>(42);
   const [annealSweeps, setAnnealSweeps] = useState<number>(120);
+
+  // Monte Carlo Suite state
+  const [mcSubMode, setMcSubMode] = useState<McSubMode>("GAMA_TELEMETRY");
+  const [mcFrames, setMcFrames] = useState<number>(400);
+  const [mcSigma, setMcSigma] = useState<number>(0.18);
+  const [mcRhPct, setMcRhPct] = useState<number>(82);
+  const [mcBmeCal, setMcBmeCal] = useState<boolean>(true);
+  const [mcSeed, setMcSeed] = useState<number>(42);
+  const [ptSweeps, setPtSweeps] = useState<number>(350);
+  const [cbamPriceEur, setCbamPriceEur] = useState<number>(75);
+  const [bsfPassProb, setBsfPassProb] = useState<number>(0.92);
 
   // Variational Neural Annealing (VCA / VQA / RVQA) state
   const [vnaMode, setVnaMode] = useState<VnaMode>("RVQA");
@@ -66,8 +83,35 @@ export default function QuantumCarbonOptimizer() {
 
   const lambdaSweep = useMemo(() => computeLambdaPhaseSweep(), []);
   const vpp = useMemo(() => runVpp30QubitAnnealing(30, annealSweeps, 42), [annealSweeps]);
-  const monteCarlo = useMemo(() => runGamaMonteCarloStressTest(400, mcSeed), [mcSeed]);
   const qasmText = useMemo(() => generateExactOpenQasm3(routing), [routing]);
+
+  const gamaConfig = useMemo(
+    () => ({
+      frames: mcFrames,
+      sigmaSensor: mcSigma,
+      coastalRhPct: mcRhPct,
+      applyBmeCalibration: mcBmeCal,
+      seed: mcSeed,
+    }),
+    [mcFrames, mcSigma, mcRhPct, mcBmeCal, mcSeed]
+  );
+
+  const gamaMc = useMemo(() => runGamaTelemetryMonteCarlo(gamaConfig), [gamaConfig]);
+  const ptMcmc = useMemo(
+    () => runParallelTemperingMcmc(lambda1, ptSweeps, mcSeed),
+    [lambda1, ptSweeps, mcSeed]
+  );
+  const mrvRisk = useMemo(
+    () =>
+      runMrvCbamMonteCarlo({
+        draws: 1200,
+        cbamPriceMeanEur: cbamPriceEur,
+        cbamPriceVolPct: 18,
+        bsfPassProb,
+        seed: mcSeed,
+      }),
+    [cbamPriceEur, bsfPassProb, mcSeed]
+  );
 
   const vnaConfig = useMemo(
     () => ({
@@ -124,7 +168,43 @@ export default function QuantumCarbonOptimizer() {
     );
   };
 
+  const handleDownloadMcCsv = () => {
+    downloadTextFile(
+      "carboniq-gama-monte-carlo-N" + mcFrames + ".csv",
+      exportGamaMonteCarloCsv(gamaMc),
+      "text/csv;charset=utf-8"
+    );
+  };
+
+  const handleDownloadMcPy = () => {
+    downloadTextFile(
+      "carboniq-gama-monte-carlo-N" + mcFrames + ".py",
+      generatePythonMonteCarloScript(gamaConfig),
+      "text/x-python;charset=utf-8"
+    );
+  };
+
   const maxVppKw = Math.max(...vpp.loadUncoordinated, ...vpp.loadQuboVpp, 150);
+
+  // Build SVG coordinates for GAMA Monte Carlo O(N^-1/2) convergence curve
+  const gamaSvg = useMemo(() => {
+    const pts = gamaMc.convergenceCurve;
+    if (pts.length < 2) return { meanPath: "", upperPath: "", lowerPath: "", minY: 60, maxY: 75 };
+    const maxY = Math.ceil(Math.max(...pts.map((p) => p.upper95), 72) + 1);
+    const minY = Math.floor(Math.min(...pts.map((p) => p.lower95), 62) - 1);
+    const spanY = Math.max(1, maxY - minY);
+    const maxN = pts[pts.length - 1].n;
+    const toX = (n: number) => 34 + (n / Math.max(1, maxN)) * 356;
+    const toY = (v: number) => 145 - ((v - minY) / spanY) * 115;
+
+    return {
+      meanPath: pts.map((p) => toX(p.n).toFixed(1) + "," + toY(p.mean).toFixed(1)).join(" "),
+      upperPath: pts.map((p) => toX(p.n).toFixed(1) + "," + toY(p.upper95).toFixed(1)).join(" "),
+      lowerPath: pts.map((p) => toX(p.n).toFixed(1) + "," + toY(p.lower95).toFixed(1)).join(" "),
+      minY,
+      maxY,
+    };
+  }, [gamaMc]);
 
   // Build SVG polyline coordinates for VNA trajectory
   const vnaTrajectorySvg = useMemo(() => {
@@ -146,35 +226,39 @@ export default function QuantumCarbonOptimizer() {
     };
   }, [vnaResult]);
 
+  const maxHistPct = Math.max(...gamaMc.histogram.map((b) => b.pct), 1);
+  const maxMrvHistPct = Math.max(...mrvRisk.histogram.map((b) => b.pct), 1);
+  const maxCv = Math.max(...ptMcmc.replicas.map((r) => r.heatCapacity), 1);
+
   return (
     <section className="ciq-card" aria-labelledby="ciq-quantum-heading">
       <div className="ciq-header">
         <div className="ciq-header-row" style={{ alignItems: "center" }}>
           <div>
             <div className="ciq-pills-row">
-              <span className="ciq-pill-gold">★ Tier-3 Quantum &amp; Neural QUBO Engine</span>
+              <span className="ciq-pill-gold">★ Tier-3 Quantum, Monte Carlo &amp; Neural QUBO Engine</span>
               <span className="ciq-pill-glass">8-Qubit QAOA</span>
-              <span className="ciq-pill-glass">30-Qubit VPP</span>
+              <span className="ciq-pill-glass">PT-MCMC &amp; GAMA MC</span>
               <span className="ciq-pill-glass">Variational Neural Annealing</span>
             </div>
             <h2 id="ciq-quantum-heading" className="ciq-title">
-              CarbonIQ Quantum &amp; Variational Neural Annealing Lab
+              CarbonIQ Quantum, Monte Carlo &amp; Variational Annealing Lab
             </h2>
             <p className="ciq-subtitle">
-              Exact Ising-mapped 8-qubit QAOA simulator, 30-qubit VPP annealer, GAMA Monte Carlo verifier, and autoregressive RNN Variational Neural Annealing (VCA, VQA &amp; RVQA with Adam) with OpenQASM 3.0, D-Wave BQM, and PyTorch exports.
+              Ising-mapped 8-qubit QAOA, 30-qubit VPP annealing, GAMA coastal-humidity Monte Carlo &amp; Parallel Tempering MCMC, and autoregressive RNN Variational Neural Annealing (VCA/VQA/RVQA).
             </p>
           </div>
           <div className="ciq-stat-box">
-            <div className="ciq-stat-label">Accra Route / VPP Peak</div>
+            <div className="ciq-stat-label">GAMA MC / VPP Peak</div>
             <div className="ciq-stat-value">
-              -{routing.costReductionPct.toFixed(2)}% / -{vpp.peakShavingPct.toFixed(2)}%
+              -{gamaMc.meanReductionPct.toFixed(2)}% / -{vpp.peakShavingPct.toFixed(2)}%
             </div>
           </div>
         </div>
       </div>
 
       <div className="ciq-body">
-        <div className="ciq-tabs" role="tablist" aria-label="Quantum Optimization Modules">
+        <div className="ciq-tabs" role="tablist" aria-label="Quantum and Monte Carlo Optimization Modules">
           <button
             type="button"
             role="tab"
@@ -196,11 +280,11 @@ export default function QuantumCarbonOptimizer() {
           <button
             type="button"
             role="tab"
-            aria-selected={activeTab === "CONVERGENCE_MC"}
-            className={activeTab === "CONVERGENCE_MC" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
-            onClick={() => setActiveTab("CONVERGENCE_MC")}
+            aria-selected={activeTab === "MONTE_CARLO"}
+            className={activeTab === "MONTE_CARLO" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
+            onClick={() => setActiveTab("MONTE_CARLO")}
           >
-            3. Phase &amp; GAMA Monte Carlo
+            3. Monte Carlo &amp; MCMC Lab
           </button>
           <button
             type="button"
@@ -214,7 +298,7 @@ export default function QuantumCarbonOptimizer() {
         </div>
 
         <div className="ciq-dual-notice" style={{ marginBottom: 14 }}>
-          <strong>Execution Honesty:</strong> Browser tabs run exact classical statevector evolution (256 amplitudes), Metropolis-Hastings annealing, and autoregressive RNN gradient training (BPTT + Adam) offline on your device. Export <strong>OpenQASM 3.0</strong>, <strong>Ising BQM JSON</strong>, or <strong>PyTorch VNA (.py)</strong> to run on physical QPU or GPU hardware.
+          <strong>Execution Honesty:</strong> All four engines execute exact local numerical simulation offline in your browser (256-amplitude statevectors, 6-replica Parallel Tempering MCMC, GAMA stochastic calibration, and autoregressive RNN BPTT + Adam). Export <strong>OpenQASM 3.0</strong>, <strong>CSV</strong>, <strong>BQM JSON</strong>, or <strong>Python/PyTorch</strong> scripts for hardware QPU or HPC runs.
         </div>
 
         {activeTab === "ROUTING_QAOA" && (
@@ -469,57 +553,400 @@ export default function QuantumCarbonOptimizer() {
           </div>
         )}
 
-        {activeTab === "CONVERGENCE_MC" && (
-          <div className="ciq-grid-2">
-            <div className="ciq-tile ciq-tile-cbam">
-              <div className="ciq-kicker" style={{ color: "#003399" }}>
-                Eq. (8) — First-Order Lagrange Phase Transition (lambda_1,crit = 8.793)
-              </div>
-              <p className="ciq-note">
-                Below 8.793, the unconstrained QUBO collapses to the zero-flow vacuum state (residual = 1.4142). Above 8.793, flow conservation locks exactly at 0.0000 and selects the 17.586 green bypass.
-              </p>
-              <div className="ciq-sos-log-list">
-                {lambdaSweep.filter((pt) => [3, 8.5, 8.75, 8.85, 15, 150].includes(pt.lambda1)).map((pt) => (
-                  <div key={pt.lambda1} className="ciq-sos-log-item">
-                    <span className="ciq-mono-id">lambda_1 = {pt.lambda1.toFixed(2)}</span>
-                    <span className={pt.flowResidual < 0.01 ? "ciq-badge-locked" : "ciq-badge-alert"}>
-                      Cost: {pt.routeCost.toFixed(3)} · Residual: {pt.flowResidual.toFixed(4)}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        {activeTab === "MONTE_CARLO" && (
+          <div>
+            <div className="ciq-action-row" style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                className={mcSubMode === "GAMA_TELEMETRY" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                onClick={() => setMcSubMode("GAMA_TELEMETRY")}
+              >
+                A. GAMA Telemetry &amp; Coastal RH (Eq. 10)
+              </button>
+              <button
+                type="button"
+                className={mcSubMode === "PT_MCMC" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                onClick={() => setMcSubMode("PT_MCMC")}
+              >
+                B. Parallel Tempering MCMC (6 Replicas)
+              </button>
+              <button
+                type="button"
+                className={mcSubMode === "MRV_CBAM" ? "ciq-btn-primary" : "ciq-btn-outline"}
+                onClick={() => setMcSubMode("MRV_CBAM")}
+              >
+                C. MRV &amp; EU CBAM Credit Uncertainty
+              </button>
+              <button
+                type="button"
+                className="ciq-btn-outline"
+                onClick={() => setMcSeed((s) => s + 29)}
+              >
+                Reseed Ensemble (#{mcSeed})
+              </button>
             </div>
 
-            <div className="ciq-tile">
-              <div className="ciq-batch-top">
-                <span className="ciq-kicker" style={{ color: "#003399" }}>
-                  Eq. (10) — 400-Frame GAMA Telemetry Monte Carlo (Seed #{mcSeed})
-                </span>
-                <button
-                  type="button"
-                  className="ciq-mini-btn-primary"
-                  onClick={() => setMcSeed((s) => s + 17)}
-                >
-                  Resample 400 Frames
-                </button>
-              </div>
-              <div className="ciq-value-lg" style={{ marginTop: 6 }}>
-                {monteCarlo.meanReductionPct.toFixed(2)}% &plusmn; {monteCarlo.ci95Pct.toFixed(2)}% (95% CI)
-              </div>
-              <p className="ciq-note">
-                Log-normal PM2.5 noise (sigma = 0.18) seeded on empirical GAMA medians (54.90 / 34.26 / 16.75 ug/m3) proving O(N^-1/2) convergence.
-              </p>
-              <div className="ciq-sos-log-list">
-                {monteCarlo.checkpoints.slice(-5).map((cp) => (
-                  <div key={cp.n} className="ciq-sos-log-item">
-                    <span className="ciq-mono-id">N = {cp.n} frames</span>
-                    <span className="ciq-badge-locked">
-                      {cp.mean.toFixed(2)}% &plusmn; {cp.ci95.toFixed(2)}%
-                    </span>
+            {mcSubMode === "GAMA_TELEMETRY" && (
+              <div>
+                <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
+                  <div className="ciq-tile ciq-tile-cbam">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                      Running Mean Savings (N = {gamaMc.config.frames})
+                    </div>
+                    <div className="ciq-value-lg">
+                      {gamaMc.meanReductionPct.toFixed(2)}% &plusmn; {gamaMc.ci95Pct.toFixed(2)}%
+                    </div>
+                    <p className="ciq-note">
+                      95% CI (SEM = {gamaMc.semPct.toFixed(3)}%) · Executed in {gamaMc.elapsedMs} ms.
+                    </p>
                   </div>
-                ))}
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker">Quantile Band &amp; Bypass Robustness</div>
+                    <div className="ciq-value-lg">
+                      P5: {gamaMc.p05Pct.toFixed(1)}% · P50: {gamaMc.p50Pct.toFixed(1)}% · P95: {gamaMc.p95Pct.toFixed(1)}%
+                    </div>
+                    <p className="ciq-note">
+                      Haatso–Achimota green bypass optimal in {gamaMc.bypassWinRatePct.toFixed(1)}% of noisy frames.
+                    </p>
+                  </div>
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker">Accra Coastal Humidity Physics ({mcRhPct}% RH)</div>
+                    <div className="ciq-value-lg">
+                      {mcBmeCal ? "BME280/SHT31 Calibrated" : "Raw Optical Bias " + gamaMc.avgRhBiasFactor.toFixed(2) + "x"}
+                    </div>
+                    <p className="ciq-note">
+                      Corrects PMS5003 hygroscopic particle over-reporting in 75–90% coastal humidity.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="ciq-form-grid">
+                  <div className="ciq-field">
+                    <label htmlFor="ciq-mc-frames" className="ciq-label">
+                      Sensor Stream Length N ({mcFrames} frames)
+                    </label>
+                    <select
+                      id="ciq-mc-frames"
+                      className="ciq-select"
+                      value={mcFrames}
+                      onChange={(e) => setMcFrames(Number(e.target.value))}
+                    >
+                      <option value={200}>N = 200 Frames</option>
+                      <option value={400}>N = 400 Frames (Paper Baseline)</option>
+                      <option value={1000}>N = 1,000 Frames (High Precision)</option>
+                      <option value={2000}>N = 2,000 Frames (Publication Scale)</option>
+                    </select>
+                  </div>
+
+                  <div className="ciq-field">
+                    <label htmlFor="ciq-mc-sigma" className="ciq-label">
+                      Log-Normal Sensor Noise sigma = {mcSigma.toFixed(2)}
+                    </label>
+                    <input
+                      id="ciq-mc-sigma"
+                      type="range"
+                      min="0.06"
+                      max="0.38"
+                      step="0.02"
+                      value={mcSigma}
+                      onChange={(e) => setMcSigma(Number(e.target.value))}
+                      style={{ width: "100%", minHeight: 44 }}
+                    />
+                  </div>
+
+                  <div className="ciq-field">
+                    <label htmlFor="ciq-mc-rh" className="ciq-label">
+                      Accra Relative Humidity ({mcRhPct}% RH)
+                    </label>
+                    <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+                      <input
+                        id="ciq-mc-rh"
+                        type="range"
+                        min="45"
+                        max="94"
+                        step="1"
+                        value={mcRhPct}
+                        onChange={(e) => setMcRhPct(Number(e.target.value))}
+                        style={{ flex: 1, minHeight: 44 }}
+                      />
+                      <button
+                        type="button"
+                        className={mcBmeCal ? "ciq-mini-btn-primary" : "ciq-mini-btn"}
+                        aria-pressed={mcBmeCal}
+                        onClick={() => setMcBmeCal(!mcBmeCal)}
+                      >
+                        {mcBmeCal ? "BME280 Cal: ON" : "Raw PMS5003"}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="ciq-action-row" style={{ marginBottom: 14 }}>
+                  <button type="button" className="ciq-btn-primary" onClick={handleDownloadMcCsv}>
+                    <span>Export Convergence Table (.csv)</span>
+                  </button>
+                  <button type="button" className="ciq-btn-outline" onClick={handleDownloadMcPy}>
+                    <span>Export Python Monte Carlo Script (.py)</span>
+                  </button>
+                </div>
+
+                <div className="ciq-grid-2" style={{ marginBottom: 14 }}>
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                      Eq. (10) — O(N^-1/2) Running Mean &amp; 95% CI Envelope
+                    </div>
+                    <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Monte Carlo convergence curve showing running mean emission savings and 95 percent confidence bounds">
+                      <line x1="34" y1="145" x2="390" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                      <line x1="34" y1="30" x2="34" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                      <text x="30" y="34" fontSize="9.5" textAnchor="end" fill="#2B3B55">{gamaSvg.maxY}%</text>
+                      <text x="30" y="145" fontSize="9.5" textAnchor="end" fill="#2B3B55">{gamaSvg.minY}%</text>
+                      {gamaSvg.upperPath && (
+                        <polyline fill="none" stroke="#B45309" strokeWidth="1.6" strokeDasharray="4 3" points={gamaSvg.upperPath} />
+                      )}
+                      {gamaSvg.lowerPath && (
+                        <polyline fill="none" stroke="#B45309" strokeWidth="1.6" strokeDasharray="4 3" points={gamaSvg.lowerPath} />
+                      )}
+                      {gamaSvg.meanPath && (
+                        <polyline fill="none" stroke="#003399" strokeWidth="2.4" points={gamaSvg.meanPath} />
+                      )}
+                      <text x="34" y="160" fontSize="9.5" fill="#2B3B55">N = 10</text>
+                      <text x="390" y="160" fontSize="9.5" textAnchor="end" fill="#2B3B55">N = {mcFrames} frames</text>
+                      <rect x="34" y="170" width="10" height="6" fill="#003399" />
+                      <text x="48" y="176" fontSize="9.5" fill="#0B1324">Running Mean ({gamaMc.meanReductionPct.toFixed(2)}%)</text>
+                      <rect x="195" y="170" width="10" height="6" fill="#B45309" />
+                      <text x="209" y="176" fontSize="9.5" fill="#0B1324">95% CI (+/- 1.96 SEM)</text>
+                    </svg>
+                  </div>
+
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                      Empirical Savings Distribution Histogram ({mcFrames} Frames)
+                    </div>
+                    <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Histogram of simulated percentage emission reductions across GAMA sensor frames">
+                      <line x1="24" y1="145" x2="396" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                      {gamaMc.histogram.map((bin, idx) => {
+                        const barW = 32;
+                        const x = 28 + idx * 36.5;
+                        const h = (bin.pct / maxHistPct) * 112;
+                        return (
+                          <g key={bin.label}>
+                            <rect x={x} y={145 - h} width={barW} height={h} fill="#003399" rx="2" />
+                            <text x={x + barW / 2} y={140 - h} fontSize="8.5" textAnchor="middle" fill="#003399" fontWeight="700">
+                              {bin.pct.toFixed(0)}%
+                            </text>
+                            <text x={x + barW / 2} y="159" fontSize="8" textAnchor="middle" fill="#2B3B55">
+                              {bin.minVal.toFixed(0)}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      <text x="210" y="176" fontSize="9.5" textAnchor="middle" fill="#2B3B55">
+                        Emission-Weighted Routing Reduction (%)
+                      </text>
+                    </svg>
+                  </div>
+                </div>
+
+                <div className="ciq-tile ciq-tile-cbam">
+                  <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    Eq. (8) — Companion First-Order Lagrange Phase Transition (lambda_1,crit = 8.793)
+                  </div>
+                  <div className="ciq-grid-3" style={{ marginTop: 8 }}>
+                    {lambdaSweep.filter((pt) => [3, 8.75, 8.85, 15, 40, 150].includes(pt.lambda1)).map((pt) => (
+                      <div key={pt.lambda1} className="ciq-sos-log-item">
+                        <span className="ciq-mono-id">lambda_1 = {pt.lambda1.toFixed(2)}</span>
+                        <span className={pt.flowResidual < 0.01 ? "ciq-badge-locked" : "ciq-badge-alert"}>
+                          Cost {pt.routeCost.toFixed(2)} · Res {pt.flowResidual.toFixed(2)}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
-            </div>
+            )}
+
+            {mcSubMode === "PT_MCMC" && (
+              <div>
+                <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
+                  <div className="ciq-tile ciq-tile-cbam">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>Coldest Replica Ground-State Hit Rate</div>
+                    <div className="ciq-value-lg">{ptMcmc.coldestGroundHitPct.toFixed(1)}% (beta = 0.75)</div>
+                    <p className="ciq-note">
+                      Best Bitstring |{ptMcmc.bestBitstring}&gt; · E = {ptMcmc.bestEnergyFound.toFixed(3)} (Exact {ptMcmc.exactGroundEnergy.toFixed(3)}).
+                    </p>
+                  </div>
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker">Replica-Exchange Swap Acceptance</div>
+                    <div className="ciq-value-lg">{ptMcmc.overallSwapAcceptPct.toFixed(1)}% across 6 ladders</div>
+                    <p className="ciq-note">Thermal swaps let hot replicas tunnel over QUBO flow barriers and feed the cold chain.</p>
+                  </div>
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker">MCMC Sweep Controls</div>
+                    <label htmlFor="ciq-pt-sweeps" className="ciq-label">
+                      Metropolis Sweeps ({ptSweeps} · 25% burn-in)
+                    </label>
+                    <input
+                      id="ciq-pt-sweeps"
+                      type="range"
+                      min="100"
+                      max="700"
+                      step="50"
+                      value={ptSweeps}
+                      onChange={(e) => setPtSweeps(Number(e.target.value))}
+                      style={{ width: "100%", minHeight: 40 }}
+                    />
+                  </div>
+                </div>
+
+                <div className="ciq-grid-2">
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                      6-Replica Ladder Diagnostics (Mean Energy &amp; Ground Fidelity)
+                    </div>
+                    <div className="ciq-sos-log-list">
+                      {ptMcmc.replicas.map((rep) => (
+                        <div key={rep.replica} className="ciq-sos-log-item">
+                          <div className="ciq-batch-top">
+                            <span className="ciq-mono-id">
+                              R{rep.replica} (beta={rep.beta.toFixed(3)}, T={rep.temp.toFixed(1)})
+                            </span>
+                            <span className={rep.groundHitRatePct > 40 ? "ciq-badge-locked" : "ciq-badge-alert"}>
+                              Ground {rep.groundHitRatePct.toFixed(1)}% · Flow {rep.feasibleRatePct.toFixed(0)}%
+                            </span>
+                          </div>
+                          <p className="ciq-note" style={{ marginTop: 4 }}>
+                            &lt;E&gt; = {rep.meanEnergy.toFixed(2)} · Heat Capacity C_v = {rep.heatCapacity.toFixed(2)}
+                            {rep.replica < 6 ? " · Swap R" + rep.replica + "<->R" + (rep.replica + 1) + ": " + rep.swapAcceptPct.toFixed(1) + "%" : ""}
+                          </p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                      Specific Heat Capacity C_v(beta) &amp; Phase Crossover Profile
+                    </div>
+                    <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Bar chart of specific heat capacity across six Parallel Tempering temperature replicas">
+                      <line x1="24" y1="145" x2="396" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                      {ptMcmc.replicas.map((rep, idx) => {
+                        const x = 36 + idx * 60;
+                        const hCv = (rep.heatCapacity / maxCv) * 110;
+                        const hHit = (rep.groundHitRatePct / 100) * 110;
+                        return (
+                          <g key={rep.replica}>
+                            <rect x={x} y={145 - hCv} width="20" height={hCv} fill="#B45309" rx="2" />
+                            <rect x={x + 22} y={145 - hHit} width="20" height={hHit} fill="#003399" rx="2" />
+                            <text x={x + 21} y="160" fontSize="9.5" textAnchor="middle" fill="#0B1324" fontWeight="700">
+                              R{rep.replica}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      <rect x="36" y="170" width="10" height="7" fill="#B45309" />
+                      <text x="50" y="177" fontSize="9.5" fill="#0B1324">Heat Capacity C_v (Peak = Phase Transition)</text>
+                      <rect x="265" y="170" width="10" height="7" fill="#003399" />
+                      <text x="279" y="177" fontSize="9.5" fill="#003399" fontWeight="700">Ground Hit %</text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {mcSubMode === "MRV_CBAM" && (
+              <div>
+                <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
+                  <div className="ciq-tile ciq-tile-cbam">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>Verified Weekly Cohort Credits (100 Households)</div>
+                    <div className="ciq-value-lg">
+                      {mrvRisk.meanCreditsKg.toFixed(0)} &plusmn; {mrvRisk.ci95CreditsKg.toFixed(1)} kg CO2e
+                    </div>
+                    <p className="ciq-note">
+                      P10: {mrvRisk.p10CreditsKg.toFixed(0)} kg · P50: {mrvRisk.p50CreditsKg.toFixed(0)} kg · P90: {mrvRisk.p90CreditsKg.toFixed(0)} kg.
+                    </p>
+                  </div>
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker">EU CBAM Carbon Value Risk Band</div>
+                    <div className="ciq-value-lg">
+                      EUR {mrvRisk.meanValueEur.toFixed(2)} / wk
+                    </div>
+                    <p className="ciq-note">
+                      P10–P90 Band: EUR {mrvRisk.p10ValueEur.toFixed(2)} to EUR {mrvRisk.p90ValueEur.toFixed(2)} (18% price vol).
+                    </p>
+                  </div>
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker">Two-Stage AND-Gate Anti-Fraud Filter</div>
+                    <div className="ciq-value-lg">{mrvRisk.fraudRejectedPct.toFixed(1)}% loads zeroed</div>
+                    <p className="ciq-note">
+                      Unverified USSD or contaminated BSF weighbridge loads evaluate cleanly to 0 credits.
+                    </p>
+                  </div>
+                </div>
+
+                <div className="ciq-grid-2">
+                  <div className="ciq-tile">
+                    <div className="ciq-field">
+                      <label htmlFor="ciq-cbam-eur" className="ciq-label">
+                        Mean EU ETS / CBAM Reference Price (EUR {cbamPriceEur}/tCO2e)
+                      </label>
+                      <input
+                        id="ciq-cbam-eur"
+                        type="range"
+                        min="45"
+                        max="130"
+                        step="5"
+                        value={cbamPriceEur}
+                        onChange={(e) => setCbamPriceEur(Number(e.target.value))}
+                        style={{ width: "100%", minHeight: 44 }}
+                      />
+                    </div>
+                    <div className="ciq-field" style={{ marginTop: 10 }}>
+                      <label htmlFor="ciq-bsf-pass" className="ciq-label">
+                        BSF Hub Weighbridge Verification Pass Probability ({(bsfPassProb * 100).toFixed(0)}%)
+                      </label>
+                      <input
+                        id="ciq-bsf-pass"
+                        type="range"
+                        min="0.6"
+                        max="0.99"
+                        step="0.01"
+                        value={bsfPassProb}
+                        onChange={(e) => setBsfPassProb(Number(e.target.value))}
+                        style={{ width: "100%", minHeight: 44 }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="ciq-tile">
+                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                      MRV Cohort Credit Distribution (1,200 Monte Carlo Draws)
+                    </div>
+                    <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Histogram of weekly verified MRV carbon credits across 1200 Monte Carlo draws">
+                      <line x1="24" y1="145" x2="396" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                      {mrvRisk.histogram.map((bin, idx) => {
+                        const barW = 32;
+                        const x = 28 + idx * 36.5;
+                        const h = (bin.pct / maxMrvHistPct) * 112;
+                        return (
+                          <g key={bin.label}>
+                            <rect x={x} y={145 - h} width={barW} height={h} fill="#0F766E" rx="2" />
+                            <text x={x + barW / 2} y={140 - h} fontSize="8.5" textAnchor="middle" fill="#0F766E" fontWeight="700">
+                              {bin.pct.toFixed(0)}%
+                            </text>
+                            <text x={x + barW / 2} y="159" fontSize="7.5" textAnchor="middle" fill="#2B3B55">
+                              {bin.minVal.toFixed(0)}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      <text x="210" y="176" fontSize="9.5" textAnchor="middle" fill="#2B3B55">
+                        Verified Weekly Cohort Carbon Credits (kg CO2e)
+                      </text>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+            )}
           </div>
         )}
 
