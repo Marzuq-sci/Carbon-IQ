@@ -1489,3 +1489,36 @@ html[data-ciq-motion="reduced"] *,
   }
 }
 /* === CIQ_GOVUK_EU_STYLE_END === */
+
+$startMarker
+.ciq-ic {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  display: inline-block;
+  vertical-align: middle;
+}
+
+.ciq-ic-lg {
+  width: 20px;
+  height: 20px;
+}
+
+.ciq-btn-sos-quiet,
+.ciq-btn-primary,
+.ciq-btn-gold,
+.ciq-btn-outline,
+.ciq-mini-btn,
+.ciq-mini-btn-primary,
+.ciq-sos-link-btn,
+.ciq-tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.ciq-btn-primary {
+  width: auto;
+}
+$endMarker

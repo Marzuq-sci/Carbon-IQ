@@ -6,6 +6,7 @@ import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
 import FeaturesComplianceHub from "@/components/FeaturesComplianceHub";
 import RegistryFaultBoundary from "@/components/RegistryFaultBoundary";
 import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor";
+import { ActionIcon } from "@/components/ActionIcons";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -50,7 +51,7 @@ export default function RootLayout({
                   if (btn) btn.click();
                 }}
               >
-                ! SOS Save Me
+                <ActionIcon name="SOS" /> SOS Save Me
               </button>
               <button
                 type="button"
@@ -60,7 +61,7 @@ export default function RootLayout({
                   if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
                 }}
               >
-                Features &amp; Regulations ↓
+                <ActionIcon name="COMPLIANCE" /> Features &amp; Regulations <ActionIcon name="SCROLL_DOWN" />
               </button>
             </div>
           </div>
