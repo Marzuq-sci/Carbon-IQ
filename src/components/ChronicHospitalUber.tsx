@@ -205,7 +205,7 @@ export default function ChronicHospitalUber() {
               <div className="ciq-header-row" style={{ alignItems: "center" }}>
                 <div>
                   <div className="ciq-pills-row" style={{ marginBottom: 6 }}>
-                    <span className="ciq-pill-gold">★ Chronic Care Fast Ride Handoff</span>
+                    <span className="ciq-pill-gold">â˜… Chronic Care Fast Ride Handoff</span>
                     <span className="ciq-pill-glass">
                       {locating ? "Checking GPS..." : userCoords ? "GPS Ranked" : "Accra Care Hubs"}
                     </span>
@@ -258,7 +258,7 @@ export default function ChronicHospitalUber() {
                   </div>
                   <div className="ciq-batch-title">{nearest.name}</div>
                   <p className="ciq-note">
-                    {nearest.area} · {nearest.careNote}
+                    {nearest.area} Â· {nearest.careNote}
                   </p>
                   <div className="ciq-action-row" style={{ marginTop: 10 }}>
                     <button
@@ -287,10 +287,10 @@ export default function ChronicHospitalUber() {
                   <div key={h.id} className="ciq-hosp-row">
                     <div>
                       <div className="ciq-brand-name">
-                        {h.name} {h.km !== null ? "· " + h.km + " km" : ""}
+                        {h.name} {h.km !== null ? "Â· " + h.km + " km" : ""}
                       </div>
                       <div className="ciq-brand-sub">
-                        {h.area} — {h.careNote}
+                        {h.area} â€” {h.careNote}
                       </div>
                     </div>
                     <div className="ciq-agenda-actions">
@@ -332,7 +332,7 @@ export default function ChronicHospitalUber() {
                         <span className="ciq-note">{item.timestampIso.slice(0, 19).replace("T", " ")}</span>
                       </div>
                       <div className="ciq-note" style={{ marginTop: 4 }}>
-                        Tag: {item.conditionTag} · Origin: {item.originCoords}
+                        Tag: {item.conditionTag} Â· Origin: {item.originCoords}
                       </div>
                     </div>
                   ))}
