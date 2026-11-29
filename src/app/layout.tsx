@@ -8,6 +8,7 @@ import RegistryFaultBoundary from "@/components/RegistryFaultBoundary";
 import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor";
 import TopQuickToolbar from "@/components/TopQuickToolbar";
 import QuantumCarbonOptimizer from "@/components/QuantumCarbonOptimizer";
+import NewUserOnboarding from "@/components/NewUserOnboarding";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -40,6 +41,7 @@ export default function RootLayout({
         <div data-ciq-eu-global-shell="true" className="ciq-shell">
           <TopQuickToolbar/>
           <RegistryFaultBoundary moduleName="Features & Compliance Hub"><RegistryFaultBoundary moduleName="Quantum Carbon Optimizer"><QuantumCarbonOptimizer /></RegistryFaultBoundary>
+          <NewUserOnboarding />
           <FeaturesComplianceHub /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="Global Corridor Switcher" storageKeysToClear={["carboniq_active_corridor_v1", "carboniq_active_currency_v1"]}><GlobalCorridorPortability /></RegistryFaultBoundary>
           <RegistryFaultBoundary moduleName="EU CBAM Provenance Ledger" storageKeysToClear={["carboniq_eu_cbam_batches_v1"]}><EuCbamProvenancePanel /></RegistryFaultBoundary>
