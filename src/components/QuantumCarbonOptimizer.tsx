@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  type ChunkedMcState,
   ACCRA_EDGES,
   autoTuneAccraQaoa,
   buildHardwareBqmExportJson,
@@ -19,6 +18,7 @@ import {
   runVpp30QubitVca,
 } from "@/lib/variationalNeuralAnnealing";
 import {
+  type ChunkedMcState,
   exportGamaMonteCarloCsv,
   generatePythonMonteCarloScript,
   runGamaTelemetryMonteCarlo,
