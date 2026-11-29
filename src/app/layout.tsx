@@ -8,6 +8,7 @@ import RegistryFaultBoundary from "@/components/RegistryFaultBoundary";
 import BulletproofRegistryMonitor from "@/components/BulletproofRegistryMonitor";
 import { ActionIcon } from "@/components/ActionIcons";
 import TapToSpeakToggle from "@/components/TapToSpeakToggle";
+import ChronicHospitalUber from "@/components/ChronicHospitalUber";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -43,7 +44,7 @@ export default function RootLayout({
               <span className="ciq-badge-locked">★ CarbonIQ EU–Ghana Suite</span>
               <span className="ciq-note">Zero-Custody · Offline Ready</span>
             </div>
-            <div className="ciq-toolbar-actions">`n                  <TapToSpeakToggle />
+            <div className="ciq-toolbar-actions">`n                  <RegistryFaultBoundary moduleName="Nearest Hospital Uber" storageKeysToClear={["carboniq_chronic_care_tag_v1", "carboniq_chronic_care_logs_v1"]}><ChronicHospitalUber /></RegistryFaultBoundary>`n                  <TapToSpeakToggle />
               <button
                 type="button"
                 className="ciq-btn-sos-quiet"
