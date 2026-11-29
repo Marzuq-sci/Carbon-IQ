@@ -23,13 +23,13 @@ export interface IssuedReceipt {
 }
 
 const CATALOG: FulfillmentItem[] = [
-  {
-    id: "rh-readable-spectral-pass",
-    title: "Readable RH Proof-Architecture Guide & Berry-Keating Spectral Lab",
-    category: "RH_SPECTRAL_BUNDLE",
-    amountGhs: 60.0,
-    fulfillmentSummary: "Unlocks readable 6-stage RH proof synthesis notes, Lean 4 reduction templates, and Berry-Keating spectral lab parameters.",
-  },
+    {
+  id: "rh-readable-spectral-pass",
+  title: "Readable RH Proof-Architecture Guide & Berry-Keating Spectral Lab (Zenodo)",
+  category: "RH_SPECTRAL_BUNDLE",
+  amountGhs: 60.0,
+  fulfillmentSummary: "Unlocks Zenodo Readable RH Guide (https://zenodo.org/records/24608640) + Berry-Keating spectral lab parameters.",
+},
   {
     id: "res-10k-batch",
     title: "Researcher 10,000-Unit Global Compute Pass (Batch + Export)",
@@ -67,6 +67,7 @@ export default function MomoCheckoutFulfillment({
   const [errorMsg, setErrorMsg] = useState<string>("");
   const [receipt, setReceipt] = useState<IssuedReceipt | null>(null);
   const [history, setHistory] = useState<IssuedReceipt[]>([]);
+  const [rhGuideUnlocked, setRhGuideUnlocked] = useState<boolean>(false);
 
   const selectedItem = CATALOG.find((c) => c.id === selectedId) || CATALOG[0];
 
@@ -225,7 +226,30 @@ export default function MomoCheckoutFulfillment({
         </p>
       )}
 
-      {receipt && (
+      
+      {rhGuideUnlocked && (
+        <div className="ciq-reg-subbox" style={{ marginTop: 12 }}>
+          <div className="ciq-batch-top">
+            <span className="ciq-kicker" style={{ color: "#003399" }}>
+              Unlocked Readable RH Proof-Architecture &amp; Spectral Lab Guide
+            </span>
+            <span className="ciq-badge-locked">ZENODO ACCESS ACTIVE</span>
+          </div>
+          <p className="ciq-note" style={{ marginTop: 6 }}>
+            Open your Zenodo readable synthesis, Lean 4 reduction templates, and Berry-Keating / spectral-physics exposition:{" "}
+            <a
+              href="https://zenodo.org/records/24608640"
+              target="_blank"
+              rel="noopener noreferrer"
+              style={{ fontWeight: 700, color: "#003399", textDecoration: "underline" }}
+            >
+              https://zenodo.org/records/24608640
+            </a>
+          </p>
+        </div>
+      )}
+
+         {receipt && (
         <div className="ciq-reg-subbox" style={{ marginTop: 12 }}>
           <div className="ciq-batch-top">
             <span className="ciq-mono-id">Receipt: {receipt.receiptId}</span>
