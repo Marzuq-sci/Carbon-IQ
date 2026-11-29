@@ -61,10 +61,12 @@ export function runGlobal10kCarbonSolver(
   mode: Global10kSolverMode,
   budgetRatio = 0.38,
   steps = 180,
-  seed = 42
+  seed = 42,
+  scaleUnits = 10000
 ): Global10kResult {
   const tStart = typeof performance !== "undefined" ? performance.now() : Date.now();
-  const N = 10000;
+  const N = scaleUnits === 1000000 ? 1000000 : 10000;
+  const scaleMult = N / 10000;
   const rng = createRng(seed);
 
   // Per-unit linear emission/idling weight W_i (mirrors Accra W_ij = alpha*d + beta*iota*(phi_BC*PM25 + phi_NOx*NOx))
@@ -96,13 +98,13 @@ export function runGlobal10kCarbonSolver(
     const solarAdvantage = 1.0 - 0.32 * reg.solarShare * Math.cos(((bIdx - 7) / buckets) * Math.PI * 2);
     const jitter = 0.8 + 0.4 * rng();
 
-    wLin[i] = 12.5 * reg.baseIntensityFactor * congestionWave * solarAdvantage * jitter;
+    wLin[i] = (12.5 / scaleMult) * reg.baseIntensityFactor * congestionWave * solarAdvantage * jitter;
     abateTonnes[i] = 1.85 * (2.0 - solarAdvantage) * jitter;
-    loadKw[i] = (bIdx >= 14 && bIdx <= 17 ? 1.65 : 0.95) * jitter;
+    loadKw[i] = ((bIdx >= 14 && bIdx <= 17 ? 1.65 : 0.95) / scaleMult) * jitter;
   }
 
-  const targetActive = Math.max(500, Math.min(8500, Math.round(N * Math.max(0.1, Math.min(0.85, budgetRatio)))));
-  const lambdaPeak = 0.085;
+  const targetActive = Math.max(50, Math.min(Math.round(N * 0.85), Math.round(N * Math.max(0.1, Math.min(0.85, budgetRatio)))));
+  const lambdaPeak = 0.085 / Math.max(1, scaleMult * scaleMult);
 
   const x = new Uint8Array(N);
   const bucketLoad = new Float64Array(buckets);
@@ -279,7 +281,7 @@ export function runGlobal10kCarbonSolver(
       name: reg.name,
       hub: reg.hub,
       active: regActiveCounts[idx],
-      capacity: reg.unitCount,
+      capacity: reg.unitCount * scaleMult,
       abatedTonnes: regAbated[idx],
     })),
   };

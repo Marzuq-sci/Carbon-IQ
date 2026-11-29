@@ -57,6 +57,14 @@ function RepositoryEmblemStrip() {
 }
 
 const CATALOG: FulfillmentItem[] = [
+  {
+  id: "res-1m-batch",
+  title: "Researcher 1,000,000-Unit Planetary / N>10^6 Batch & Export Pass",
+  category: "RESEARCH_10K_PASS",
+  amountGhs: 120.0,
+  fulfillmentSummary: "Unlocks 1,000,000-unit global optimization runs + multi-scale export bundle.",
+  unlocksUnits: 1000000,
+},
     {
   id: "rh-readable-spectral-pass",
   title: "Readable RH Proof-Architecture Guide & Berry-Keating Spectral Lab (Zenodo)",

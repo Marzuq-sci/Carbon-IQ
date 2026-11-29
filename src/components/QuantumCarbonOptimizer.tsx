@@ -91,6 +91,7 @@ export default function QuantumCarbonOptimizer() {
   const [g10kBudgetRatio, setG10kBudgetRatio] = useState<number>(0.38);
   const [g10kSteps, setG10kSteps] = useState<number>(180);
   const [g10kSeed, setG10kSeed] = useState<number>(42);
+  const [g10kScaleUnits, setG10kScaleUnits] = useState<number>(10000);
   const [researcherPassesRemaining, setResearcherPassesRemaining] = useState<number>(1);
 
   const routing = useMemo(
@@ -157,7 +158,7 @@ export default function QuantumCarbonOptimizer() {
   const vnaResult = useMemo(() => runVariationalNeuralAnnealing(vnaConfig), [vnaConfig]);
 
   const global10k = useMemo(
-    () => runGlobal10kCarbonSolver(g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed),
+    () => runGlobal10kCarbonSolver(g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed, g10kScaleUnits),
     [g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed]
   );
 
@@ -338,7 +339,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "GLOBAL_10K" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("GLOBAL_10K")}
           >
-            5. Global Calc (10,000 Units)
+            5. Global Calc ({g10kScaleUnits.toLocaleString()} Units)
           </button>
         </div>
 
@@ -1262,7 +1263,7 @@ export default function QuantumCarbonOptimizer() {
             <div className="ciq-form-grid">
               <div className="ciq-field">
                 <label htmlFor="ciq-g10k-mode" className="ciq-label">
-                  10,000-Unit Solver Engine
+                  Global Solver Engine ({g10kScaleUnits.toLocaleString()} Units)
                 </label>
                 <select
                   id="ciq-g10k-mode"
@@ -1277,7 +1278,7 @@ export default function QuantumCarbonOptimizer() {
 
               <div className="ciq-field">
                 <label htmlFor="ciq-g10k-budget" className="ciq-label">
-                  Global Dispatch Budget ({Math.round(g10kBudgetRatio * 10000)} / 10,000 units)
+                  Global Dispatch Budget ({Math.round(g10kBudgetRatio * g10kScaleUnits).toLocaleString()} / {g10kScaleUnits.toLocaleString()} units)
                 </label>
                 <input
                   id="ciq-g10k-budget"
@@ -1312,6 +1313,13 @@ export default function QuantumCarbonOptimizer() {
                     onClick={() => setG10kSeed((s) => s + 31)}
                   >
                     Reseed
+                  </button>
+                  <button
+                    type="button"
+                    className="ciq-mini-btn"
+                    onClick={() => setG10kScaleUnits((u) => (u === 10000 ? 1000000 : 10000))}
+                  >
+                    {g10kScaleUnits === 10000 ? "Switch to 1M" : "Switch to 10k"}
                   </button>
                 </div>
               </div>
