@@ -2,10 +2,6 @@
 
 import React, { useMemo, useState } from "react";
 import {
-  exportGlobalRegionsCsv,
-  exportSimulationBundleJson,
-  generateTrillionWorkerPythonScript,
-  estimateTrillionScaleMonteCarlo,
   ACCRA_EDGES,
   autoTuneAccraQaoa,
   buildHardwareBqmExportJson,
@@ -14,20 +10,25 @@ import {
   generateFqkitPythonRunner,
   runAccraRoutingQaoa,
   runVpp30QubitAnnealing,
-} from "@/lib/quantumQubo";
-import {
+  } from "@/lib/quantumQubo";,
+  import {,
   VnaMode,
   generatePytorchVnaScript,
   runVariationalNeuralAnnealing,
   runVpp30QubitVca,
-} from "@/lib/variationalNeuralAnnealing";
-import {
+  } from "@/lib/variationalNeuralAnnealing";,
   type ChunkedMcState,
   exportGamaMonteCarloCsv,
   generatePythonMonteCarloScript,
   runGamaTelemetryMonteCarlo,
   runMrvCbamMonteCarlo,
   runParallelTemperingMcmc,
+  createInitialTrillionMcState,
+  runAntitheticMonteCarloChunk,
+  estimateTrillionScaleMonteCarlo,
+  generateTrillionWorkerPythonScript,
+  exportSimulationBundleJson,
+  exportGlobalRegionsCsv,
 } from "@/lib/monteCarloEngine";
 import {
   Global10kSolverMode,

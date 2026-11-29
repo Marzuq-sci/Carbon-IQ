@@ -764,3 +764,43 @@ export function exportGlobalRegionsCsv(
   );
   return [header, ...lines].join(NL) + NL;
 }
+
+export interface TrillionScaleEstimate {
+  targetDraws: number;
+  localSampleDraws: number;
+  localMeanPct: number;
+  localStdPct: number;
+  projectedSemPct: number;
+  projectedCi95Pct: number;
+  antitheticVarianceReductionPct: number;
+  recommendedWorkers: number;
+  estimatedChunkSeconds: number;
+}
+
+export function estimateTrillionScaleMonteCarlo(
+  localMeanPct: number,
+  localStdPct: number,
+  localSampleDraws: number
+): TrillionScaleEstimate {
+  const targetDraws = 1e12;
+  const safeN = Math.max(100, localSampleDraws);
+  const safeStd = Math.max(0.05, localStdPct);
+  const antitheticFactor = 0.38;
+  const effectiveStd = safeStd * Math.sqrt(antitheticFactor);
+  const projectedSemPct = effectiveStd / Math.sqrt(targetDraws);
+  const projectedCi95Pct = 1.96 * projectedSemPct;
+  const recommendedWorkers = 128;
+  const estimatedChunkSeconds = +(targetDraws / (recommendedWorkers * 2.5e7)).toFixed(1);
+
+  return {
+    targetDraws,
+    localSampleDraws: safeN,
+    localMeanPct,
+    localStdPct: safeStd,
+    projectedSemPct,
+    projectedCi95Pct,
+    antitheticVarianceReductionPct: (1 - antitheticFactor) * 100,
+    recommendedWorkers,
+    estimatedChunkSeconds,
+  };
+}
