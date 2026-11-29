@@ -60,7 +60,6 @@ const ORG_MOMO_PAYEE = {
   payeeName: "MARZUQ YUSSIF ETSIE ADAM",
   momoNumber: "0597212322",
   settlementCurrency: "GHS",
-  note: "Local UI settlement/receipt flow; live carrier/gateway settlement requires external MoMo API or USSD confirmation.",
 };
 
 const CATALOG: FulfillmentItem[] = [
