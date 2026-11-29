@@ -199,7 +199,5 @@ export function generateOpenQasm3(gamma: number, beta: number, layers: number): 
   }
 
   lines.push("", "// Measure all 4 corridor qubits", "c = measure q;");
-  return lines.join("
-") + "
-";
+  return lines.join("\n") + "\n";
 }
