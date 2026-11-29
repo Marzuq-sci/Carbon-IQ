@@ -33,7 +33,7 @@ export default function RootLayout({
   return (
     <html lang="en" className={notoSans.variable}>
       <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased">{children}
-        <div data-ciq-eu-global-shell="true" className="mx-auto max-w-6xl space-y-6 px-4 pb-10 pt-2">
+        <div data-ciq-eu-global-shell="true" className="ciq-shell">
           <FeaturesComplianceHub />
           <GlobalCorridorPortability />
           <EuCbamProvenancePanel />

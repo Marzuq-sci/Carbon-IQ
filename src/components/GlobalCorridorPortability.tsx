@@ -20,7 +20,7 @@ const STORAGE_KEY = "carboniq_active_corridor_v1";
 const CORRIDORS: Record<CorridorKey, CorridorSpec> = {
   EU_CBAM: {
     key: "EU_CBAM",
-    label: "★ EU CBAM Corridor 🇪🇺",
+    label: "★ EU CBAM Corridor",
     jurisdiction: "EU Single Market (Finland / Slovakia)",
     currency: "EUR (€)",
     sampleFareOrMass: "1,420.5 kg secondary metal batch",
@@ -42,20 +42,20 @@ const CORRIDORS: Record<CorridorKey, CorridorSpec> = {
     key: "FLIGHT_GLOBAL",
     label: "Flight (LHR ↔ ACC / EU)",
     jurisdiction: "International Aviation Corridor",
-    currency: "Multi-Currency (GBP / EUR / GHS)",
+    currency: "GBP / EUR / GHS",
     sampleFareOrMass: "4,920 km leg (Economy)",
     co2eDeltaKg: "+442.80 kg CO2e flight leg",
-    streamLane: "Cross-Border Aviation Telemetry (Separate Ledger)",
+    streamLane: "Cross-Border Aviation Telemetry",
     regulatoryNote: "Tracked as distinct aviation emissions—never merged with urban transit or CBAM goods.",
   },
   ACCRA_GH: {
     key: "ACCRA_GH",
-    label: "Accra & Ghana Rail 🇬🇭",
+    label: "Accra & Ghana Rail",
     jurisdiction: "Accra / GhanaPostGPS & Rail",
     currency: "GHS (₵)",
     sampleFareOrMass: "₵14.50 rail/transit · 18.4 kg",
     co2eDeltaKg: "-3.15 kg CO2e modal & recovery",
-    streamLane: "Ghana Civic, Rail, Packaging & PM2.5 Stream",
+    streamLane: "Ghana Civic, Rail, Packaging & PM2.5",
     regulatoryNote: "Offline-first queue with MoMo/Bank PQC envelope export and local plastic/air context.",
   },
 };
@@ -84,62 +84,68 @@ export default function GlobalCorridorPortability() {
   const active = CORRIDORS[activeKey];
 
   return (
-    <section className="rounded-xl border border-[#C5D5EC] bg-white p-5 text-[#0B1B36] dark:border-[#1E3A6E] dark:bg-[#091326] dark:text-[#EAF1FB]">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#C5D5EC] pb-3.5 dark:border-[#1E3A6E]">
-        <div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-[#003399] px-2.5 py-0.5 text-xs font-semibold text-[#FFCC00]">
-              ★ Portable Zero-Custody PQC Identity · EU 🇪🇺 · UK · Flight · Ghana 🇬🇭
-            </span>
-            <span className="rounded-full border border-[#C5D5EC] px-2 py-0.5 text-[11px] font-medium text-[#475A78] dark:border-[#274A8A] dark:text-[#B9CCE0]">
-              Demo Preview
-            </span>
+    <section className="ciq-card">
+      <div className="ciq-header">
+        <div className="ciq-header-row">
+          <div>
+            <div className="ciq-pills-row">
+              <span className="ciq-pill-gold">★ Portable Zero-Custody PQC Identity</span>
+              <span className="ciq-pill-glass">Demo Preview</span>
+            </div>
+            <h2 className="ciq-title">Cross-Corridor Transit, Flight &amp; Provenance Switcher</h2>
+            <p className="ciq-subtitle">
+              Move cleanly across EU CBAM, London Oyster, international aviation, and Accra Rail while keeping every regulatory lane strictly separated.
+            </p>
           </div>
-          <h2 className="mt-2 text-lg font-semibold text-[#003399] dark:text-white">
-            Cross-Corridor Transit, Flight &amp; Provenance Switcher
-          </h2>
-        </div>
-        <div className="rounded-lg border border-[#FFCC00] bg-[#003399] px-3 py-1.5 text-xs font-semibold text-[#FFCC00] ciq-tabular">
-          Active: {active.label}
+          <div className="ciq-stat-box">
+            <div className="ciq-stat-label">Active Corridor</div>
+            <div className="ciq-stat-value">{active.label}</div>
+          </div>
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap gap-2">
-        {(Object.keys(CORRIDORS) as CorridorKey[]).map((key) => {
-          const item = CORRIDORS[key];
-          const selected = key === activeKey;
-          return (
-            <button
-              key={key}
-              type="button"
-              onClick={() => selectCorridor(key)}
-              className={
-                selected
-                  ? "rounded-md bg-[#003399] px-3 py-1.5 text-xs font-semibold text-[#FFCC00] ring-1 ring-[#FFCC00]"
-                  : "rounded-md border border-[#C5D5EC] bg-[#F2F6FC] px-3 py-1.5 text-xs font-medium text-[#003399] hover:bg-[#E6EEF9] dark:border-[#24437A] dark:bg-[#10203E] dark:text-[#DCE7FA] dark:hover:bg-[#172C54]"
-              }
-            >
-              {item.label}
-            </button>
-          );
-        })}
-      </div>
+      <div className="ciq-body">
+        <div className="ciq-tabs" role="tablist" aria-label="Global Corridors">
+          {(Object.keys(CORRIDORS) as CorridorKey[]).map((key) => {
+            const item = CORRIDORS[key];
+            const selected = key === activeKey;
+            return (
+              <button
+                key={key}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => selectCorridor(key)}
+                className={selected ? "ciq-tab ciq-tab-active" : "ciq-tab"}
+              >
+                {item.label}
+              </button>
+            );
+          })}
+        </div>
 
-      <div className="mt-4 grid gap-3 sm:grid-cols-3 ciq-tabular">
-        <div className="rounded-lg border border-[#C5D5EC] bg-[#F2F6FC] p-3.5 dark:border-[#24437A] dark:bg-[#0F1F3D]">
-          <div className="text-xs text-[#475A78] dark:text-[#9EB6D4]">Jurisdiction &amp; Unit</div>
-          <div className="mt-1 text-sm font-semibold text-[#003399] dark:text-white">{active.jurisdiction}</div>
-          <div className="mt-0.5 text-xs font-medium text-[#0044B8] dark:text-[#FFCC00]">{active.currency}</div>
-        </div>
-        <div className="rounded-lg border border-[#C5D5EC] bg-[#F2F6FC] p-3.5 dark:border-[#24437A] dark:bg-[#0F1F3D]">
-          <div className="text-xs text-[#475A78] dark:text-[#9EB6D4]">Sample Activity / Mass</div>
-          <div className="mt-1 text-sm font-semibold text-[#003399] dark:text-white">{active.sampleFareOrMass}</div>
-          <div className="mt-0.5 text-xs text-[#0B1B36] dark:text-[#DCE7FA]">{active.co2eDeltaKg}</div>
-        </div>
-        <div className="rounded-lg border border-[#C5D5EC] bg-[#F2F6FC] p-3.5 dark:border-[#24437A] dark:bg-[#0F1F3D]">
-          <div className="text-xs text-[#475A78] dark:text-[#9EB6D4]">Ledger Lane &amp; Boundary</div>
-          <div className="mt-1 text-sm font-semibold text-[#003399] dark:text-white">{active.streamLane}</div>
-          <div className="mt-0.5 text-xs text-[#475A78] dark:text-[#B4C6DE]">{active.regulatoryNote}</div>
+        <div className="ciq-grid-3">
+          <div className="ciq-tile">
+            <div>
+              <div className="ciq-kicker">Jurisdiction &amp; Unit</div>
+              <div className="ciq-value-lg" style={{ marginTop: 6 }}>{active.jurisdiction}</div>
+            </div>
+            <div className="ciq-value-sub">{active.currency}</div>
+          </div>
+          <div className="ciq-tile">
+            <div>
+              <div className="ciq-kicker">Sample Activity / Mass</div>
+              <div className="ciq-value-lg" style={{ marginTop: 6 }}>{active.sampleFareOrMass}</div>
+            </div>
+            <div className="ciq-note">{active.co2eDeltaKg}</div>
+          </div>
+          <div className="ciq-tile ciq-tile-cbam">
+            <div>
+              <div className="ciq-kicker">Ledger Lane &amp; Boundary</div>
+              <div className="ciq-value-lg" style={{ marginTop: 6 }}>{active.streamLane}</div>
+            </div>
+            <p className="ciq-note">{active.regulatoryNote}</p>
+          </div>
         </div>
       </div>
     </section>

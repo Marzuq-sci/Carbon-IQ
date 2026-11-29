@@ -4,84 +4,67 @@ import React, { useEffect, useState } from "react";
 
 type HubTab = "FEATURES" | "REGULATIONS" | "SECURITY";
 
-interface AppFeatureSpec {
-  id: string;
-  title: string;
-  category: string;
-  summary: string;
-  highlights: string[];
-}
-
-interface RegulationSpec {
-  id: string;
-  framework: string;
-  jurisdiction: string;
-  featureMapping: string;
-  alignment: string;
-  boundary: string;
-}
-
-const APP_FEATURES: AppFeatureSpec[] = [
+const APP_FEATURES = [
   {
     id: "corridors",
     title: "Cross-Corridor Mobility & Transit Portability",
-    category: "UK · Aviation · Ghana · EU",
+    category: "EU · UK · Aviation · Ghana",
     summary:
-      "One zero-custody cryptographic identity spanning London Oyster/TfL commutes, international flights (LHR <-> ACC / EU), Accra ride-hail & Ghana Rail (GRDA), and EU industrial corridors.",
+      "One zero-custody cryptographic identity spanning EU corridors, London Oyster/TfL commutes, international flights, and Accra Rail / EV charging.",
     highlights: [
-      "Separate currency & emission lanes (GBP, EUR, GHS)",
-      "Aviation telemetry kept strictly isolated from urban transit & CBAM",
-      "Energy Commission licensed EV charging & battery-swap discovery",
+      "Separate currency & emission lanes (EUR, GBP, GHS)",
+      "Aviation telemetry isolated from urban transit & CBAM",
+      "Energy Commission licensed EV charger discovery",
     ],
   },
   {
     id: "cbam-ledger",
     title: "Two-Stage Verification Ledger (Secondary Metals)",
-    category: "EU CBAM & DPP Readiness",
+    category: "EU CBAM & DPP",
     summary:
-      "Pairs initial collector/gate intake logs with independent scrap-hub weighbridge confirmation so batch mass and origin records stay tamper-resistant.",
+      "Pairs collector gate logs with independent scrap-hub weighbridge confirmation so recycled iron, steel, and aluminium provenance stays tamper-resistant.",
     highlights: [
-      "Covers secondary iron, steel, and aluminium scrap streams",
-      "Dual-stage lock (Gate + Hub Weighbridge) prevents inflated claims",
-      "Structured pre-audit exports ready for accredited verifiers",
+      "Dedicated exclusively to CBAM-covered secondary metals",
+      "Dual-stage Gate + Hub lock prevents inflated claims",
+      "Structured pre-audit exports for accredited verifiers",
     ],
   },
   {
     id: "epa-packaging-air",
     title: "Post-Styrofoam Packaging & Calibrated Air Telemetry",
-    category: "Ghana Civic & Environmental Wedge",
+    category: "Ghana EPA Wedge",
     summary:
       "Tracks 7 post-EPS packaging classes, meal-price shifts, and thermal leakage alongside humidity-corrected ambient PM2.5 baselines.",
     highlights: [
       "Downstream zone audits remove vendor self-reporting bias",
-      "Co-location calibration (48-72h) corrects coastal humidity drift",
-      "Strictly separated from EU CBAM metal compliance streams",
+      "48–72h co-location calibration removes coastal humidity drift",
+      "Strictly separated from EU CBAM metal streams",
     ],
   },
   {
     id: "offline-pqc",
     title: "Offline-First Static PWA, Android APK & PQC Vault",
-    category: "Frugal Compute & Zero-Custody",
+    category: "Zero-Custody Security",
     summary:
       "Runs smoothly in Airplane Mode with deterministic event_uuid receipts and hybrid post-quantum encryption for linked payout destinations.",
     highlights: [
-      "Hybrid RSA-2048 OAEP + NIST FIPS 203 ML-KEM-768 + AES-256-GCM",
-      "Zero-PIN non-custodial linking for MoMo & Ghana bank payouts",
-      "Deterministic event_uuid prevents double-counting after reconnect",
+      "RSA-2048 OAEP + NIST FIPS 203 ML-KEM-768 + AES-256-GCM",
+      "Zero-PIN non-custodial linking for MoMo & bank payouts",
+      "Deterministic event_uuid prevents duplicate sync records",
     ],
   },
 ];
 
-const REGULATORY_ALIGNMENTS: RegulationSpec[] = [
+const REGULATORY_ALIGNMENTS = [
   {
     id: "eu-cbam",
     framework: "EU CBAM (Definitive Regime 2026) & UK CBAM (2027)",
-    jurisdiction: "European Union & United Kingdom",
+    jurisdiction: "European Union & UK",
     featureMapping: "Two-Stage Weighbridge Ledger (Iron, Steel, Aluminium)",
     alignment:
-      "Captures timestamped source mass and origin records for recycled scrap metals so exporters and EU importers can document actual lower-carbon inputs instead of falling back on punitive default values.",
+      "Captures timestamped source mass and origin records for recycled scrap metals so exporters and EU importers can document actual lower-carbon inputs instead of punitive default values.",
     boundary:
-      "Does NOT apply to household plastics, food packs, or urban commutes, and never replaces EU-accredited third-party verifiers or customs declarants.",
+      "Excludes household plastics, food packs, and commutes, and never replaces EU-accredited third-party verifiers or customs declarants.",
   },
   {
     id: "eu-dpp-gdpr",
@@ -89,9 +72,9 @@ const REGULATORY_ALIGNMENTS: RegulationSpec[] = [
     jurisdiction: "EU Single Market & UK",
     featureMapping: "Role-Scoped Lenses & Portable PQC Identity",
     alignment:
-      "Applies need-to-know data minimization by design: collectors see nearby loads, hubs see weighbridge batches, and authorities see anonymized zone aggregates with zero personal identifiers.",
+      "Enforces need-to-know data minimization: collectors see nearby jobs, hubs see weighbridge batches, and authorities see anonymized zone aggregates with zero personal identifiers.",
     boundary:
-      "No raw TfL/Oyster travel histories, household addresses, or private commercial prices are exposed on regulator views.",
+      "No raw TfL/Oyster travel histories, household addresses, or private commercial prices are exposed on regulator dashboards.",
   },
   {
     id: "bog-act-987",
@@ -99,9 +82,9 @@ const REGULATORY_ALIGNMENTS: RegulationSpec[] = [
     jurisdiction: "Ghana",
     featureMapping: "Zero-PIN Encrypted MoMo & Bank Payout Linking",
     alignment:
-      "Encrypts payout destinations on-device without taking custody of funds. Live settlement executes via licensed Ghanaian PSPs (Paystack, Hubtel, MTN MoMo Open API / GhIPSS) or direct on-site cash/MoMo.",
+      "Encrypts payout destinations on-device without custody of funds. Live settlement routes through licensed Ghanaian PSPs or direct on-site cash/MoMo agreement.",
     boundary:
-      "Never asks for or stores MoMo PINs or banking credentials, and never operates as an unlicensed stored-value wallet or bank.",
+      "Never asks for or stores MoMo PINs or banking credentials, and never operates as an unlicensed stored-value wallet.",
   },
   {
     id: "ghana-epa",
@@ -109,17 +92,17 @@ const REGULATORY_ALIGNMENTS: RegulationSpec[] = [
     jurisdiction: "Ghana",
     featureMapping: "7-Class Packaging Audits & Humidity-Calibrated PM2.5",
     alignment:
-      "Monitors post-EPS substitution mixes, surcharge inflation, and reference-calibrated ambient PM2.5 across campus and municipal zones regardless of phased transition timelines.",
+      "Monitors post-EPS substitution mixes, surcharge inflation, and reference-calibrated ambient PM2.5 across campus and municipal zones.",
     boundary:
-      "Publishes zone-level statistical summaries only; never targets individual food vendors or mixes local waste into EU CBAM.",
+      "Publishes zone-level statistical summaries only; never targets individual vendors or mixes local waste into EU CBAM.",
   },
   {
     id: "nist-pqc-csp",
     framework: "NIST FIPS 203 (ML-KEM-768) & Strict Web/APK Hardening",
-    jurisdiction: "Global Cryptographic & AppSec Standard",
-    featureMapping: "Hybrid PQC Envelope, Hash-Locked CSP & Static Capacitor APK",
+    jurisdiction: "Global AppSec Standard",
+    featureMapping: "Hybrid PQC Envelope, Hash-Locked CSP & Static APK",
     alignment:
-      "Defends linked settlement payloads against Harvest-Now-Decrypt-Later threats using ML-KEM-768 + RSA-2048 OAEP + AES-256-GCM, with SHA-256 script-hash CSP and cleartext HTTP disabled.",
+      "Protects payout payloads against Harvest-Now-Decrypt-Later attacks using ML-KEM-768 + RSA-2048 OAEP + AES-256-GCM, SHA-256 CSP script hashes, and zero cleartext HTTP.",
     boundary:
       "Private decryption keys remain isolated offline in an encrypted scrypt + AES-256-GCM vault—never bundled in client code or Git.",
   },
@@ -129,26 +112,26 @@ const SECURITY_CONTROLS = [
   {
     label: "Post-Quantum Envelope",
     value: "RSA-2048 OAEP + ML-KEM-768 + AES-256-GCM",
-    detail: "Ciphertext-bound HKDF-SHA-256 combiner blocks classical and Shor-class attacks.",
+    detail: "Ciphertext-bound HKDF-SHA-256 combiner defends against classical and Shor-class attacks.",
   },
   {
     label: "Content Security Policy",
     value: "Strict SHA-256 Hash-Locked CSP",
-    detail: "Every inline script hash is computed at build time; zero unsafe-eval or cleartext HTTP.",
+    detail: "Inline script hashes computed at build time; zero unsafe-eval or cleartext HTTP.",
   },
   {
     label: "Zero-PIN & Zero-Custody",
     value: "No PINs · No Held Funds",
-    detail: "Client never requests PINs or credentials and never holds user balances.",
+    detail: "Client never requests PINs or banking passwords and never holds user balances.",
   },
   {
     label: "Offline Idempotency",
     value: "Deterministic event_uuid",
-    detail: "Offline queues sync cleanly without losing records or double-counting events.",
+    detail: "Offline queues sync cleanly without losing events or double-counting records.",
   },
 ];
 
-function HubContent({
+function ModalTabsContent({
   activeTab,
   setActiveTab,
 }: {
@@ -157,11 +140,7 @@ function HubContent({
 }) {
   return (
     <div>
-      <div
-        role="tablist"
-        aria-label="CarbonIQ Features and Regulatory Alignment"
-        className="flex flex-wrap gap-2 border-b border-[#C5D5EC] pb-3 dark:border-[#1E3A6E]"
-      >
+      <div className="ciq-tabs" role="tablist" aria-label="Features and Regulatory Alignment Tabs">
         {(
           [
             { key: "FEATURES", label: "App Features (4)" },
@@ -177,11 +156,7 @@ function HubContent({
               role="tab"
               aria-selected={selected}
               onClick={() => setActiveTab(tab.key)}
-              className={
-                selected
-                  ? "min-h-[40px] rounded-md bg-[#003399] px-3.5 py-2 text-xs font-semibold text-[#FFCC00] ring-1 ring-[#FFCC00]"
-                  : "min-h-[40px] rounded-md border border-[#C5D5EC] bg-[#F2F6FC] px-3.5 py-2 text-xs font-medium text-[#003399] hover:bg-[#E6EEF9] dark:border-[#24437A] dark:bg-[#10203E] dark:text-[#DCE7FA] dark:hover:bg-[#172C54]"
-              }
+              className={selected ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             >
               {tab.label}
             </button>
@@ -190,74 +165,48 @@ function HubContent({
       </div>
 
       {activeTab === "FEATURES" && (
-        <div className="mt-4 grid gap-3.5 md:grid-cols-2">
+        <div className="ciq-grid-2">
           {APP_FEATURES.map((feat) => (
-            <article
-              key={feat.id}
-              className="rounded-lg border border-[#C5D5EC] bg-[#F2F6FC] p-4 dark:border-[#24437A] dark:bg-[#0F1F3D]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="text-sm font-semibold text-[#003399] dark:text-white">
-                  {feat.title}
-                </h3>
-                <span className="rounded-full bg-[#003399] px-2.5 py-0.5 text-[11px] font-semibold text-[#FFCC00]">
-                  {feat.category}
-                </span>
+            <article key={feat.id} className="ciq-tile">
+              <div>
+                <div className="ciq-batch-top">
+                  <span className="ciq-badge-locked">{feat.category}</span>
+                </div>
+                <h3 className="ciq-batch-title">{feat.title}</h3>
+                <p className="ciq-note">{feat.summary}</p>
+                <ul className="ciq-list">
+                  {feat.highlights.map((item) => (
+                    <li key={item}>
+                      <span className="ciq-chip-star" aria-hidden="true">★</span>
+                      <span>{item}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
-              <p className="mt-2 text-xs leading-relaxed text-[#475A78] dark:text-[#C5D5EC]">
-                {feat.summary}
-              </p>
-              <ul className="mt-3 space-y-1.5 text-xs text-[#0B1B36] dark:text-[#EAF1FB]">
-                {feat.highlights.map((item) => (
-                  <li key={item} className="flex items-start gap-2">
-                    <span className="mt-0.5 text-[#0044B8] dark:text-[#FFCC00]" aria-hidden="true">
-                      ★
-                    </span>
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
             </article>
           ))}
         </div>
       )}
 
       {activeTab === "REGULATIONS" && (
-        <div className="mt-4 space-y-3">
+        <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
           {REGULATORY_ALIGNMENTS.map((reg) => (
-            <article
-              key={reg.id}
-              className="rounded-lg border border-[#C5D5EC] bg-[#F2F6FC] p-4 dark:border-[#24437A] dark:bg-[#0F1F3D]"
-            >
-              <div className="flex flex-wrap items-center justify-between gap-2">
+            <article key={reg.id} className="ciq-reg-card">
+              <div className="ciq-batch-top" style={{ flexWrap: "wrap" }}>
                 <div>
-                  <h3 className="text-sm font-semibold text-[#003399] dark:text-white">
-                    {reg.framework}
-                  </h3>
-                  <p className="text-xs font-medium text-[#0044B8] dark:text-[#FFCC00]">
-                    Feature: {reg.featureMapping}
-                  </p>
+                  <h3 className="ciq-batch-title" style={{ marginTop: 0 }}>{reg.framework}</h3>
+                  <div className="ciq-value-sub">Feature: {reg.featureMapping}</div>
                 </div>
-                <span className="rounded-md border border-[#C5D5EC] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#003399] dark:border-[#274A8A] dark:bg-[#091326] dark:text-[#DCE7FA]">
-                  {reg.jurisdiction}
-                </span>
+                <span className="ciq-badge-locked">{reg.jurisdiction}</span>
               </div>
-              <div className="mt-3 grid gap-2.5 md:grid-cols-2">
-                <div className="rounded-md border border-[#C5D5EC] bg-white p-3 dark:border-[#1E3A6E] dark:bg-[#091326]">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-[#003399] dark:text-[#FFCC00]">
-                    How CarbonIQ Aligns
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#0B1B36] dark:text-[#DCE7FA]">
-                    {reg.alignment}
-                  </p>
+              <div className="ciq-grid-2">
+                <div className="ciq-reg-subbox">
+                  <div className="ciq-kicker" style={{ color: "#003399" }}>How CarbonIQ Aligns</div>
+                  <p className="ciq-note" style={{ marginTop: 4, color: "#0B1B36" }}>{reg.alignment}</p>
                 </div>
-                <div className="rounded-md border border-[#B8CBE8] bg-[#E6EEF9] p-3 dark:border-[#274A8A] dark:bg-[#13264B]">
-                  <div className="text-[11px] font-semibold uppercase tracking-wide text-[#003399] dark:text-[#FFCC00]">
-                    Honest Scope Boundary
-                  </div>
-                  <p className="mt-1 text-xs leading-relaxed text-[#0B1B36] dark:text-[#EAF1FB]">
-                    {reg.boundary}
-                  </p>
+                <div className="ciq-reg-subbox-alt">
+                  <div className="ciq-kicker" style={{ color: "#003399" }}>Honest Scope Boundary</div>
+                  <p className="ciq-note" style={{ marginTop: 4, color: "#0B1B36" }}>{reg.boundary}</p>
                 </div>
               </div>
             </article>
@@ -266,21 +215,14 @@ function HubContent({
       )}
 
       {activeTab === "SECURITY" && (
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 ciq-tabular">
+        <div className="ciq-grid-2">
           {SECURITY_CONTROLS.map((ctrl) => (
-            <div
-              key={ctrl.label}
-              className="rounded-lg border border-[#C5D5EC] bg-[#F2F6FC] p-4 dark:border-[#24437A] dark:bg-[#0F1F3D]"
-            >
-              <div className="text-xs font-medium text-[#475A78] dark:text-[#9EB6D4]">
-                {ctrl.label}
+            <div key={ctrl.label} className="ciq-tile">
+              <div>
+                <div className="ciq-kicker">{ctrl.label}</div>
+                <div className="ciq-mono-id" style={{ marginTop: 6 }}>{ctrl.value}</div>
+                <p className="ciq-note" style={{ marginTop: 6 }}>{ctrl.detail}</p>
               </div>
-              <div className="mt-1 font-mono text-xs font-semibold text-[#003399] dark:text-[#FFCC00]">
-                {ctrl.value}
-              </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-[#0B1B36] dark:text-[#DCE7FA]">
-                {ctrl.detail}
-              </p>
             </div>
           ))}
         </div>
@@ -302,79 +244,102 @@ export default function FeaturesComplianceHub() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [modalOpen]);
 
+  const openWithTab = (tab: HubTab) => {
+    setActiveTab(tab);
+    setModalOpen(true);
+  };
+
   return (
     <>
-      {/* Embedded Tabbed Section */}
-      <section className="overflow-hidden rounded-xl border border-[#C5D5EC] bg-white text-[#0B1B36] dark:border-[#1E3A6E] dark:bg-[#091326] dark:text-[#EAF1FB]">
-        <div className="ciq-eu-banner p-5">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      {/* Sleek Compact Compliance Card (Keeps Mobile Home Screen Uncluttered) */}
+      <section className="ciq-card">
+        <div className="ciq-header">
+          <div className="ciq-header-row" style={{ alignItems: "center" }}>
             <div>
-              <span className="ciq-eu-pill">★ Platform Capabilities &amp; Regulatory Alignment</span>
-              <h2 className="mt-2.5 text-lg font-semibold text-white">
-                App Features &amp; Regulatory Compliance Guide
-              </h2>
-              <p className="mt-1 max-w-2xl text-sm text-[#DCE7FA]">
-                Inspect every CarbonIQ capability alongside the exact EU, UK, Ghanaian, and cryptographic
-                standards it aligns with—and the strict boundaries it refuses to overclaim.
+              <div className="ciq-pills-row">
+                <span className="ciq-pill-gold">★ Platform Capabilities &amp; Regulatory Alignment</span>
+              </div>
+              <h2 className="ciq-title">App Features &amp; Regulatory Compliance Guide</h2>
+              <p className="ciq-subtitle">
+                Mapped to EU CBAM, GDPR/DPP, Bank of Ghana Act 987, Ghana EPA, and NIST FIPS 203 ML-KEM-768 with explicit non-overclaiming boundaries.
               </p>
             </div>
             <button
               type="button"
-              onClick={() => setModalOpen(true)}
-              className="min-h-[44px] rounded-lg border border-[#FFCC00] bg-[#001F5C] px-4 py-2 text-xs font-semibold text-[#FFCC00] hover:bg-[#0044B8] hover:text-white"
+              onClick={() => openWithTab("REGULATIONS")}
+              className="ciq-btn-gold"
             >
-              Open Full Window ↗
+              Inspect Full Guide ↗
             </button>
           </div>
         </div>
 
-        <div className="p-5">
-          <HubContent activeTab={activeTab} setActiveTab={setActiveTab} />
+        <div className="ciq-body" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
+          <div className="ciq-chip-row">
+            <span className="ciq-chip"><span className="ciq-chip-star">★</span> EU CBAM 2026</span>
+            <span className="ciq-chip"><span className="ciq-chip-star">★</span> GDPR &amp; DPP</span>
+            <span className="ciq-chip"><span className="ciq-chip-star">★</span> BoG Act 987 Zero-PIN</span>
+            <span className="ciq-chip"><span className="ciq-chip-star">★</span> Ghana EPA EPS &amp; PM2.5</span>
+            <span className="ciq-chip"><span className="ciq-chip-star">★</span> NIST ML-KEM-768</span>
+          </div>
+
+          <div className="ciq-tabs" style={{ marginBottom: 0 }}>
+            <button type="button" className="ciq-tab" onClick={() => openWithTab("FEATURES")}>
+              View App Features (4)
+            </button>
+            <button type="button" className="ciq-tab ciq-tab-active" onClick={() => openWithTab("REGULATIONS")}>
+              ★ View Regulatory Alignment (5)
+            </button>
+            <button type="button" className="ciq-tab" onClick={() => openWithTab("SECURITY")}>
+              Security &amp; Privacy Proofs
+            </button>
+          </div>
         </div>
       </section>
 
       {/* Floating Quick-Access Button */}
       <button
         type="button"
-        onClick={() => setModalOpen(true)}
-        className="fixed bottom-5 right-5 z-40 flex min-h-[44px] items-center gap-2 rounded-full border-2 border-[#FFCC00] bg-[#003399] px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-[#0044B8]"
+        onClick={() => openWithTab("REGULATIONS")}
+        className="ciq-fab"
         aria-label="Open App Features and Regulatory Alignment Window"
       >
-        <span className="text-[#FFCC00]" aria-hidden="true">★</span>
+        <span style={{ color: "#FFCC00" }} aria-hidden="true">★</span>
         <span>Features &amp; Regulations</span>
       </button>
 
-      {/* Pop-Out Modal Window */}
+      {/* Full Tabbed Pop-Out Window */}
       {modalOpen && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#091326]/75 p-4"
+          className="ciq-modal-backdrop"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ciq-features-modal-title"
           onClick={() => setModalOpen(false)}
         >
-          <div
-            className="max-h-[88vh] w-full max-w-4xl overflow-hidden rounded-xl border border-[#FFCC00]/60 bg-white text-[#0B1B36] shadow-2xl dark:bg-[#091326] dark:text-[#EAF1FB]"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <div className="ciq-eu-banner flex items-center justify-between gap-3 px-5 py-4">
-              <div>
-                <span className="ciq-eu-pill">★ CarbonIQ Architecture &amp; Compliance Window</span>
-                <h2 id="ciq-features-modal-title" className="mt-1.5 text-base font-semibold text-white">
-                  App Features &amp; Regulatory Alignment
-                </h2>
+          <div className="ciq-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="ciq-header">
+              <div className="ciq-header-row" style={{ alignItems: "center" }}>
+                <div>
+                  <div className="ciq-pills-row" style={{ marginBottom: 6 }}>
+                    <span className="ciq-pill-gold">★ CarbonIQ Compliance Window</span>
+                  </div>
+                  <h2 id="ciq-features-modal-title" className="ciq-title" style={{ fontSize: 17 }}>
+                    App Features &amp; Regulatory Alignment
+                  </h2>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setModalOpen(false)}
+                  className="ciq-btn-gold"
+                  aria-label="Close window"
+                >
+                  Close ✕
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setModalOpen(false)}
-                aria-label="Close Features and Regulations window"
-                className="min-h-[40px] min-w-[40px] rounded-md border border-[#FFCC00]/70 bg-[#001F5C] px-3 py-1.5 text-xs font-semibold text-[#FFCC00] hover:bg-[#0044B8] hover:text-white"
-              >
-                Close ✕
-              </button>
             </div>
-            <div className="max-h-[calc(88vh-92px)] overflow-y-auto p-5">
-              <HubContent activeTab={activeTab} setActiveTab={setActiveTab} />
+            <div className="ciq-modal-scroll">
+              <ModalTabsContent activeTab={activeTab} setActiveTab={setActiveTab} />
             </div>
           </div>
         </div>
