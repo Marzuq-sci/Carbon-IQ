@@ -2,8 +2,6 @@
 
 import { useEffect, useState } from "react";
 import {
-import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
-import GlobalCorridorPortability from "@/components/GlobalCorridorPortability";
   encryptAccountHybrid,
   type LinkedAccountRecord,
 } from "@/lib/rsaVault";
@@ -785,12 +783,7 @@ export default function CarbonIQPage() {
             </button>
           </section>
         )}
-      
-      <div data-ciq-eu-global-shell="true" className="mx-auto max-w-6xl space-y-6 px-4 py-6">
-        <GlobalCorridorPortability />
-        <EuCbamProvenancePanel />
-      </div>
-    </main>
+</main>
 
       <footer className="bridge-bar">
         <div>

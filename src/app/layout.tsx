@@ -1,6 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans } from "next/font/google";
 import "./globals.css";
+import GlobalCorridorPortability from "@/components/GlobalCorridorPortability";
+import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
 
 const notoSans = Noto_Sans({
   subsets: ["latin"],
@@ -29,7 +31,11 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={notoSans.variable}>
-      <body className="bg-[#F4F7F5] text-[#122621] antialiased">{children}</body>
+      <body className="bg-[#F4F7F5] text-[#122621] antialiased">{children}
+        <div data-ciq-eu-global-shell="true" className="mx-auto max-w-6xl space-y-6 px-4 pb-10 pt-2">
+          <GlobalCorridorPortability />
+          <EuCbamProvenancePanel />
+        </div></body>
     </html>
   );
 }

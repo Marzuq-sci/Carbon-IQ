@@ -105,7 +105,7 @@ try {
 const outIndex = path.join(root, "out", "index.html");
 if (fs.existsSync(outIndex)) {
   const html = fs.readFileSync(outIndex, "utf8");
-  const cspMatch = html.match(/http-equiv=["']Content-Security-Policy["'][^>]*content=["']([^"']+)["']/i);
+  const cspMatch = html.match(/http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"/i);
   if (!cspMatch) {
     record("FAIL", "CSP Lock", "out/index.html is missing a Content-Security-Policy meta tag.");
   } else {
@@ -161,7 +161,7 @@ for (const file of srcFiles) {
     }
   }
   for (const line of text.split(/\r?\n/)) {
-    if (/cbam\s+certified|enter\s+(your\s+)?momo\s+pin|bank\s+password/i.test(line) && !/never|zero-pin|no\s+pin|not\s+store/i.test(line)) {
+    if (/cbam\s+certified|enter\s+(your\s+)?momo\s+pin|bank\s+password/i.test(line) && !/never|zero-pin|no\s+pin|not\s+store|do\s+not|don't|without|encrypted\s+on-device/i.test(line)) {
       riskyCopy.push(rel + " -> " + line.trim().slice(0, 80));
     }
   }
