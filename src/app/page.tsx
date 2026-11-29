@@ -497,7 +497,7 @@ export default function CarbonIQPage() {
                 <button
                   type="button"
                   className="cta"
-                  style={{ background: "rgba(174, 237, 203, 0.16)", color: "#AEEDCB" }}
+                  style={{ background: "rgba(174, 237, 203, 0.16)", color: "#FFCC00" }}
                   onClick={handleTopUp}
                 >
                   {primaryAccount ? "Top Up (+20)" : "Link MoMo/Bank"}

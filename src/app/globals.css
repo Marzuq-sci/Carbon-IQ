@@ -1,12 +1,12 @@
 :root {
-  --deep-forest: #193B33;
-  --eco-emerald: #306D52;
-  --fresh-mint: #AEEDCB;
-  --canvas-tint: #F4F7F5;
+  --deep-forest: #003399;
+  --eco-emerald: #0044B8;
+  --fresh-mint: #FFCC00;
+  --canvas-tint: #F2F6FC;
   --surface: #FFFFFF;
-  --ink-dark: #122621;
-  --muted-text: #4A635C;
-  --soft-border: #D6E3DC;
+  --ink-dark: #0B1B36;
+  --muted-text: #475A78;
+  --soft-border: #C5D5EC;
   --coral-alert: #E06D53;
   --warm-amber: #D48A29;
 }
@@ -435,14 +435,14 @@ body {
 }
 /* CarbonIQ Nordic Civic & EU-Ready Design Tokens */
 :root {
-  --ciq-deep-forest: #193B33;
-  --ciq-eco-emerald: #306D52;
-  --ciq-fresh-mint: #AEEDCB;
-  --ciq-canvas-tint: #F4F7F5;
+  --ciq-deep-forest: #003399;
+  --ciq-eco-emerald: #0044B8;
+  --ciq-fresh-mint: #FFCC00;
+  --ciq-canvas-tint: #F2F6FC;
   --ciq-surface-card: #FFFFFF;
-  --ciq-soft-border: #D6E3DC;
-  --ciq-ink-dark: #122621;
-  --ciq-muted-text: #4A635C;
+  --ciq-soft-border: #C5D5EC;
+  --ciq-ink-dark: #0B1B36;
+  --ciq-muted-text: #475A78;
   --ciq-coral-alert: #E06D53;
   --ciq-warm-amber: #D48A29;
 }

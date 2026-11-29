@@ -21,7 +21,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#193B33",
+  themeColor: "#003399",
   width: "device-width",
   initialScale: 1,
 };
@@ -31,7 +31,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className={notoSans.variable}>
-      <body className="bg-[#F4F7F5] text-[#122621] antialiased">{children}
+      <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased">{children}
         <div data-ciq-eu-global-shell="true" className="mx-auto max-w-6xl space-y-6 px-4 pb-10 pt-2">
           <GlobalCorridorPortability />
           <EuCbamProvenancePanel />
