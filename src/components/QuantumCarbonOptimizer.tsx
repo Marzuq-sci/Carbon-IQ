@@ -11,8 +11,13 @@ import {
   runGamaMonteCarloStressTest,
   runVpp30QubitAnnealing,
 } from "@/lib/quantumQubo";
+import {
+  VnaMode,
+  generatePytorchVnaScript,
+  runVariationalNeuralAnnealing,
+} from "@/lib/variationalNeuralAnnealing";
 
-type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "CONVERGENCE_MC";
+type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "CONVERGENCE_MC" | "VNA_RNN";
 
 function QuantumOrbitalIcon() {
   return (
@@ -46,6 +51,14 @@ export default function QuantumCarbonOptimizer() {
   const [mcSeed, setMcSeed] = useState<number>(42);
   const [annealSweeps, setAnnealSweeps] = useState<number>(120);
 
+  // Variational Neural Annealing (VCA / VQA / RVQA) state
+  const [vnaMode, setVnaMode] = useState<VnaMode>("RVQA");
+  const [vnaT0, setVnaT0] = useState<number>(1.5);
+  const [vnaGamma0, setVnaGamma0] = useState<number>(1.2);
+  const [vnaHidden, setVnaHidden] = useState<number>(8);
+  const [vnaSteps, setVnaSteps] = useState<number>(40);
+  const [vnaSeed, setVnaSeed] = useState<number>(42);
+
   const routing = useMemo(
     () => runAccraRoutingQaoa(lambda1, layers, gammas, betas),
     [lambda1, layers, gammas, betas]
@@ -55,6 +68,25 @@ export default function QuantumCarbonOptimizer() {
   const vpp = useMemo(() => runVpp30QubitAnnealing(30, annealSweeps, 42), [annealSweeps]);
   const monteCarlo = useMemo(() => runGamaMonteCarloStressTest(400, mcSeed), [mcSeed]);
   const qasmText = useMemo(() => generateExactOpenQasm3(routing), [routing]);
+
+  const vnaConfig = useMemo(
+    () => ({
+      mode: vnaMode,
+      lambda1,
+      t0: vnaT0,
+      gamma0: vnaGamma0,
+      hiddenDim: vnaHidden,
+      batchSize: 32,
+      warmupSteps: 18,
+      annealingSteps: vnaSteps,
+      trainPerStep: 2,
+      learningRate: 0.035,
+      seed: vnaSeed,
+    }),
+    [vnaMode, lambda1, vnaT0, vnaGamma0, vnaHidden, vnaSteps, vnaSeed]
+  );
+
+  const vnaResult = useMemo(() => runVariationalNeuralAnnealing(vnaConfig), [vnaConfig]);
 
   const handleAutoTune = () => {
     const tuned = autoTuneAccraQaoa(lambda1, layers);
@@ -84,7 +116,35 @@ export default function QuantumCarbonOptimizer() {
     );
   };
 
+  const handleDownloadPytorchVna = () => {
+    downloadTextFile(
+      "carboniq-vna-" + vnaMode.toLowerCase() + "-pytorch.py",
+      generatePytorchVnaScript(vnaConfig),
+      "text/x-python;charset=utf-8"
+    );
+  };
+
   const maxVppKw = Math.max(...vpp.loadUncoordinated, ...vpp.loadQuboVpp, 150);
+
+  // Build SVG polyline coordinates for VNA trajectory
+  const vnaTrajectorySvg = useMemo(() => {
+    const pts = vnaResult.trajectory;
+    if (pts.length < 2) return { energyPath: "", freePath: "", entropyPath: "" };
+    const maxE = Math.max(...pts.map((p) => Math.max(p.meanEnergy, p.freeEnergy)), vnaResult.groundEnergy + 10);
+    const minE = Math.min(...pts.map((p) => Math.min(p.meanEnergy, p.freeEnergy)), vnaResult.groundEnergy);
+    const spanE = Math.max(1e-6, maxE - minE);
+    const maxS = Math.max(...pts.map((p) => p.entropy), 1);
+
+    const toX = (idx: number) => 28 + (idx / (pts.length - 1)) * 364;
+    const toYE = (val: number) => 145 - ((val - minE) / spanE) * 115;
+    const toYS = (val: number) => 145 - (val / maxS) * 115;
+
+    return {
+      energyPath: pts.map((p, i) => toX(i).toFixed(1) + "," + toYE(p.meanEnergy).toFixed(1)).join(" "),
+      freePath: pts.map((p, i) => toX(i).toFixed(1) + "," + toYE(p.freeEnergy).toFixed(1)).join(" "),
+      entropyPath: pts.map((p, i) => toX(i).toFixed(1) + "," + toYS(p.entropy).toFixed(1)).join(" "),
+    };
+  }, [vnaResult]);
 
   return (
     <section className="ciq-card" aria-labelledby="ciq-quantum-heading">
@@ -92,15 +152,16 @@ export default function QuantumCarbonOptimizer() {
         <div className="ciq-header-row" style={{ alignItems: "center" }}>
           <div>
             <div className="ciq-pills-row">
-              <span className="ciq-pill-gold">★ Tier-3 Quantum &amp; QUBO Engine</span>
-              <span className="ciq-pill-glass">8-Qubit Exact QAOA (256 States)</span>
-              <span className="ciq-pill-glass">30-Qubit VPP Annealing</span>
+              <span className="ciq-pill-gold">★ Tier-3 Quantum &amp; Neural QUBO Engine</span>
+              <span className="ciq-pill-glass">8-Qubit QAOA</span>
+              <span className="ciq-pill-glass">30-Qubit VPP</span>
+              <span className="ciq-pill-glass">Variational Neural Annealing</span>
             </div>
             <h2 id="ciq-quantum-heading" className="ciq-title">
-              CarbonIQ Quantum Optimization Lab (Accra Fleet QUBO + 30-Qubit VPP)
+              CarbonIQ Quantum &amp; Variational Neural Annealing Lab
             </h2>
             <p className="ciq-subtitle">
-              Exact Ising-mapped 8-qubit QAOA statevector simulator for Greater Accra ST-GNN emission routing (Madina to BSF Hub), 30-qubit Virtual Power Plant load-shifting annealer, Lagrange penalty phase-transition verifier, and hardware-ready OpenQASM 3.0 / D-Wave BQM export.
+              Exact Ising-mapped 8-qubit QAOA simulator, 30-qubit VPP annealer, GAMA Monte Carlo verifier, and autoregressive RNN Variational Neural Annealing (VCA, VQA &amp; RVQA with Adam) with OpenQASM 3.0, D-Wave BQM, and PyTorch exports.
             </p>
           </div>
           <div className="ciq-stat-box">
@@ -121,7 +182,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "ROUTING_QAOA" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("ROUTING_QAOA")}
           >
-            1. 8-Qubit Accra Routing QAOA
+            1. 8-Qubit Accra QAOA
           </button>
           <button
             type="button"
@@ -130,7 +191,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VPP_30Q" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VPP_30Q")}
           >
-            2. 30-Qubit VPP Microgrid Annealing
+            2. 30-Qubit VPP Annealing
           </button>
           <button
             type="button"
@@ -139,12 +200,21 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "CONVERGENCE_MC" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("CONVERGENCE_MC")}
           >
-            3. Phase Transition &amp; GAMA Monte Carlo
+            3. Phase &amp; GAMA Monte Carlo
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === "VNA_RNN"}
+            className={activeTab === "VNA_RNN" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
+            onClick={() => setActiveTab("VNA_RNN")}
+          >
+            4. Variational Neural Annealing
           </button>
         </div>
 
         <div className="ciq-dual-notice" style={{ marginBottom: 14 }}>
-          <strong>Hardware &amp; Simulation Honesty:</strong> Browser runs execute exact classical statevector evolution ($2^8 = 256$ amplitudes) and Metropolis-Hastings quantum-inspired annealing offline with zero cloud latency. Export the compiled <strong>OpenQASM 3.0</strong> circuit or <strong>Ising/QUBO BQM JSON</strong> to submit directly to IBM Quantum (Torino/Brisbane), D-Wave Advantage, Amazon Braket, or Azure Quantum.
+          <strong>Execution Honesty:</strong> Browser tabs run exact classical statevector evolution (256 amplitudes), Metropolis-Hastings annealing, and autoregressive RNN gradient training (BPTT + Adam) offline on your device. Export <strong>OpenQASM 3.0</strong>, <strong>Ising BQM JSON</strong>, or <strong>PyTorch VNA (.py)</strong> to run on physical QPU or GPU hardware.
         </div>
 
         {activeTab === "ROUTING_QAOA" && (
@@ -236,7 +306,7 @@ export default function QuantumCarbonOptimizer() {
             <div className="ciq-action-row" style={{ marginBottom: 14 }}>
               <button type="button" className="ciq-btn-primary" onClick={handleAutoTune}>
                 <QuantumOrbitalIcon />
-                <span>Auto-Tune Multi-Layer QAOA (gamma, beta)</span>
+                <span>Auto-Tune Multi-Layer QAOA</span>
               </button>
               <button type="button" className="ciq-btn-outline" onClick={handleDownloadQasm}>
                 <span>Export Exact OpenQASM 3.0 (.qasm)</span>
@@ -448,6 +518,199 @@ export default function QuantumCarbonOptimizer() {
                     </span>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {activeTab === "VNA_RNN" && (
+          <div>
+            <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
+              <div className="ciq-tile ciq-tile-cbam">
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  Best Autoregressive RNN Solution ({vnaMode})
+                </div>
+                <div className="ciq-value-lg">
+                  {vnaResult.bestSampleCost.toFixed(3)} cost ({vnaResult.bestSampleDistanceKm.toFixed(1)} km)
+                </div>
+                <p className="ciq-note">
+                  Bitstring |{vnaResult.bestSampleBitstring}&gt; ·{" "}
+                  {vnaResult.bestSampleFeasible
+                    ? "Flow Valid (-" + vnaResult.costReductionPct.toFixed(2) + "% vs GPS)"
+                    : "Raise annealing steps or lambda_1"}
+                </p>
+              </div>
+              <div className="ciq-tile">
+                <div className="ciq-kicker">Zero-Variance &amp; Residual Entropy</div>
+                <div className="ciq-value-lg">
+                  S = {vnaResult.finalEntropy.toFixed(3)} · Var/N = {vnaResult.finalVariancePerSpin.toFixed(4)}
+                </div>
+                <p className="ciq-note">
+                  Exact Model Prob on Green Bypass: {(vnaResult.optimalModelProb * 100).toFixed(1)}% (zero MCMC autocorrelation).
+                </p>
+              </div>
+              <div className="ciq-tile">
+                <div className="ciq-kicker">Autoregressive RNN + Adam Engine</div>
+                <div className="ciq-value-lg">
+                  d_h = {vnaHidden} · {vnaResult.totalAdamSteps} Adam steps
+                </div>
+                <p className="ciq-note">
+                  Trained in {vnaResult.elapsedMs} ms offline in browser via BPTT (beta_1=0.9, beta_2=0.999).
+                </p>
+              </div>
+            </div>
+
+            <div className="ciq-form-grid">
+              <div className="ciq-field">
+                <label htmlFor="ciq-vna-mode" className="ciq-label">
+                  Annealing Protocol (Hibat-Allah et al., 2021)
+                </label>
+                <select
+                  id="ciq-vna-mode"
+                  className="ciq-select"
+                  value={vnaMode}
+                  onChange={(e) => setVnaMode(e.target.value as VnaMode)}
+                >
+                  <option value="VCA">VCA — Variational Classical Annealing (Thermal T(t))</option>
+                  <option value="VQA">VQA — Variational Quantum Annealing (Transverse Field Gamma(t))</option>
+                  <option value="RVQA">RVQA — Regularized VQA (Hybrid Thermal + Quantum Tunneling)</option>
+                </select>
+              </div>
+
+              <div className="ciq-field">
+                <label htmlFor="ciq-vna-t0" className="ciq-label">
+                  Initial T_0 = {vnaT0.toFixed(1)} · Field Gamma_0 = {vnaGamma0.toFixed(1)}
+                </label>
+                <input
+                  id="ciq-vna-t0"
+                  type="range"
+                  min="0.4"
+                  max="3.0"
+                  step="0.2"
+                  value={vnaT0}
+                  onChange={(e) => setVnaT0(Number(e.target.value))}
+                  style={{ width: "100%", minHeight: 44 }}
+                />
+              </div>
+
+              <div className="ciq-field">
+                <label htmlFor="ciq-vna-steps" className="ciq-label">
+                  Annealing Schedule ({vnaSteps} steps) · RNN Hidden d_h = {vnaHidden}
+                </label>
+                <div style={{ display: "flex", gap: 8 }}>
+                  <select
+                    id="ciq-vna-steps"
+                    className="ciq-select"
+                    value={vnaSteps}
+                    onChange={(e) => setVnaSteps(Number(e.target.value))}
+                  >
+                    <option value={20}>20 Annealing Steps (Fast)</option>
+                    <option value={40}>40 Annealing Steps (Balanced)</option>
+                    <option value={65}>65 Annealing Steps (Deep Adiabatic)</option>
+                  </select>
+                  <select
+                    aria-label="RNN Hidden Units"
+                    className="ciq-select"
+                    value={vnaHidden}
+                    onChange={(e) => setVnaHidden(Number(e.target.value))}
+                  >
+                    <option value={6}>d_h = 6</option>
+                    <option value={8}>d_h = 8</option>
+                    <option value={12}>d_h = 12</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div className="ciq-action-row" style={{ marginBottom: 14 }}>
+              <button
+                type="button"
+                className="ciq-btn-primary"
+                onClick={() => setVnaSeed((s) => s + 13)}
+              >
+                <QuantumOrbitalIcon />
+                <span>Re-Run Neural Annealing (Seed #{vnaSeed})</span>
+              </button>
+              <button
+                type="button"
+                className="ciq-btn-outline"
+                onClick={() => setVnaGamma0((g) => (g >= 2.2 ? 0.6 : +(g + 0.4).toFixed(1)))}
+              >
+                <span>Cycle Quantum Field Gamma_0 ({vnaGamma0.toFixed(1)})</span>
+              </button>
+              <button
+                type="button"
+                className="ciq-btn-outline"
+                onClick={handleDownloadPytorchVna}
+              >
+                <span>Export PyTorch VNA Script (.py)</span>
+              </button>
+            </div>
+
+            <div className="ciq-grid-2">
+              <div className="ciq-tile">
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  Variational Annealing Trajectory (t = 0 &rarr; 1)
+                </div>
+                <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Line chart of Variational Neural Annealing mean energy, free energy, and entropy over annealing progress">
+                  <line x1="28" y1="145" x2="392" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                  <line x1="28" y1="30" x2="28" y2="145" stroke="#94A3B8" strokeWidth="1" />
+                  {vnaTrajectorySvg.energyPath && (
+                    <polyline
+                      fill="none"
+                      stroke="#003399"
+                      strokeWidth="2.4"
+                      points={vnaTrajectorySvg.energyPath}
+                    />
+                  )}
+                  {vnaTrajectorySvg.freePath && (
+                    <polyline
+                      fill="none"
+                      stroke="#0F766E"
+                      strokeWidth="2"
+                      strokeDasharray="5 3"
+                      points={vnaTrajectorySvg.freePath}
+                    />
+                  )}
+                  {vnaTrajectorySvg.entropyPath && (
+                    <polyline
+                      fill="none"
+                      stroke="#B45309"
+                      strokeWidth="1.8"
+                      points={vnaTrajectorySvg.entropyPath}
+                    />
+                  )}
+                  <text x="28" y="160" fontSize="10" fill="#2B3B55">t = 0 (Hot / High Gamma)</text>
+                  <text x="392" y="160" fontSize="10" textAnchor="end" fill="#2B3B55">t = 1 (Ground State)</text>
+                  <rect x="28" y="170" width="10" height="6" fill="#003399" />
+                  <text x="42" y="176" fontSize="9.5" fill="#0B1324">&lt;H_target&gt;</text>
+                  <rect x="122" y="170" width="10" height="6" fill="#0F766E" />
+                  <text x="136" y="176" fontSize="9.5" fill="#0B1324">Free Energy F(t)</text>
+                  <rect x="236" y="170" width="10" height="6" fill="#B45309" />
+                  <text x="250" y="176" fontSize="9.5" fill="#0B1324">Entropy S(p_lambda)</text>
+                </svg>
+              </div>
+
+              <div className="ciq-tile ciq-tile-cbam">
+                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  Top Exact Autoregressive Samples at T(1) = 0 (256 Draws)
+                </div>
+                <div className="ciq-sos-log-list">
+                  {vnaResult.topSamples.map((st) => (
+                    <div key={st.bitstring} className="ciq-sos-log-item">
+                      <div className="ciq-batch-top">
+                        <span className="ciq-mono-id">|{st.bitstring}&gt;</span>
+                        <span className={st.feasible ? "ciq-badge-locked" : "ciq-badge-alert"}>
+                          {(st.probEmpirical * 100).toFixed(1)}% draw · {(st.probModel * 100).toFixed(1)}% exact p
+                        </span>
+                      </div>
+                      <p className="ciq-note" style={{ marginTop: 4 }}>
+                        Cost: {st.emissionCost.toFixed(3)} ({st.distanceKm.toFixed(1)} km) ·{" "}
+                        {st.edges.length > 0 ? st.edges.join(" -> ") : "Zero-flow vacuum state"}
+                      </p>
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
