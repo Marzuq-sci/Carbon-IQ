@@ -1,0 +1,10 @@
+{
+  "name": "CarbonIQ — Offline Mobility, Stranded SOS & Dual-PQC MRV",
+  "short_name": "CarbonIQ",
+  "description": "Offline-first Accra mobility, stranded-traveler SOS beacon, Finland arrival guide, and Dual-PQC MRV.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#04070E",
+  "theme_color": "#04070E",
+  "orientation": "portrait"
+}

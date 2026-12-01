@@ -1,0 +1,300 @@
+"use client";
+
+import React, { useMemo, useState } from "react";
+
+type MoveSheet = "accra" | "corridor" | "trip";
+
+interface RailCorridor {
+  name: string;
+  state: "ACTIVE" | "DORMANT" | "REBUILD";
+  badge: string;
+  detail: string;
+}
+
+const GHANA_RAIL: RailCorridor[] = [
+  {
+    name: "Tema - Mpakadan (96.7 km Standard Gauge)",
+    state: "ACTIVE",
+    badge: "Active Commercial Rail",
+    detail:
+      "Operational standard-gauge line with scheduled passenger service and frequency expansion. Use official stations and lit road feeders.",
+  },
+  {
+    name: "Legacy Accra Narrow-Gauge Urban Tracks",
+    state: "DORMANT",
+    badge: "Dormant / Unlit — Do Not Route at Night",
+    detail:
+      "Runs meters from prime corporate streets (Airport Residential / Noi Fetreke St) yet turns into dirt-filled sleepers, compounds, parked trucks, corridor waste, and unlit crossings after dark.",
+  },
+  {
+    name: "Accra - Kumasi Eastern & Western Rebuilds",
+    state: "REBUILD",
+    badge: "Buffer Clearance / Multi-Year Rebuild",
+    detail:
+      "Active corridor buffer clearance (including ECOMOG line) and multi-year reconstruction. Daily urban trips remain 90%+ road-first.",
+  },
+];
+
+const GLOBAL_PARALLEL_CITIES = [
+  { city: "Accra, Ghana", pattern: "Luxury SUVs & prime offices pressed right against dormant narrow-gauge rail beds." },
+  { city: "Lagos, Nigeria", pattern: "Oshodi / Agege rail reserves shared with street markets and dense road spillover." },
+  { city: "Nairobi, Kenya", pattern: "Kibera & Mukuru residential buffers pressing inches from active/legacy tracks." },
+  { city: "Cape Town, South Africa", pattern: "Central Line shutdowns turned commuter rail corridors into dense settlements." },
+  { city: "Karachi, Pakistan", pattern: "Dormant circular rail land repurposed as housing, workshops, and motorbike shortcuts." },
+];
+
+export default function MobilityGroundTruthView({
+  nightMode,
+  corridorSlot,
+  onNotify,
+}: {
+  nightMode: boolean;
+  corridorSlot: React.ReactNode;
+  onNotify: (msg: string) => void;
+}) {
+  const [sheet, setSheet] = useState<MoveSheet>("accra");
+  const [distanceKm, setDistanceKm] = useState<number>(14);
+  const [trotroPax, setTrotroPax] = useState<number>(14);
+  const [qbsPax, setQbsPax] = useState<number>(48);
+  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) -> Helsinki (HEL)");
+  const [tripDate, setTripDate] = useState<string>("2026-12-10");
+
+  const modalRows = useMemo(() => {
+    const suv = 0.32 * distanceKm;
+    const sedan = 0.192 * distanceKm;
+    const trotro = (0.85 / Math.max(1, trotroPax)) * distanceKm;
+    const qbs = (1.15 / Math.max(1, qbsPax)) * distanceKm;
+    const ev = 0;
+    return [
+      { label: "Single-Occupancy Luxury SUV (ICE)", kg: suv, savedVsSuv: 0, tag: "Highest Burden" },
+      { label: "Single-Occupancy Sedan (Eq. 1 Baseline)", kg: sedan, savedVsSuv: suv - sedan, tag: "0.192 kg/km" },
+      { label: `Accra Trotro (${trotroPax} pax)`, kg: trotro, savedVsSuv: suv - trotro, tag: "Shared Road" },
+      { label: `Aayalolo QBS Bus (${qbsPax} pax)`, kg: qbs, savedVsSuv: suv - qbs, tag: "Trunk Bus" },
+      { label: "SmartTransyt Electric Minibus", kg: ev, savedVsSuv: suv, tag: "Zero Tailpipe" },
+    ];
+  }, [distanceKm, trotroPax, qbsPax]);
+
+  const card = nightMode
+    ? "border-slate-800/90 bg-[#0C1322] text-slate-100"
+    : "border-slate-200 bg-white text-[#0B1B36]";
+  const inner = nightMode
+    ? "border-slate-800 bg-[#080E1A] text-slate-200"
+    : "border-slate-200/80 bg-[#F7F9FD] text-slate-700";
+  const muted = nightMode ? "text-slate-400" : "text-slate-600";
+
+  const handleDownloadIcs = () => {
+    const cleanDate = tripDate.replace(/-/g, "");
+    const ics = [
+      "BEGIN:VCALENDAR",
+      "VERSION:2.0",
+      "PRODID:-//CarbonIQ//Offline Trip//EN",
+      "BEGIN:VEVENT",
+      `DTSTART;VALUE=DATE:${cleanDate}`,
+      `SUMMARY:CarbonIQ Corridor Trip: ${tripRoute}`,
+      "DESCRIPTION:Offline-first travel reminder with Dual-PQC & non-custodial boundary.",
+      "END:VEVENT",
+      "END:VCALENDAR",
+    ].join("\r\n");
+    const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `carboniq_trip_${cleanDate}.ics`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    onNotify(`Downloaded carboniq_trip_${cleanDate}.ics`);
+  };
+
+  return (
+    <div className="space-y-4">
+      <div className={`rounded-2xl border p-1.5 ${card}`}>
+        <div className="grid grid-cols-3 gap-1">
+          {(
+            [
+              ["accra", "Accra & Rail"],
+              ["corridor", "Global Corridors"],
+              ["trip", "Offline Trip .ics"],
+            ] as [MoveSheet, string][]
+          ).map(([id, label]) => (
+            <button
+              key={id}
+              type="button"
+              onClick={() => setSheet(id)}
+              className={`h-10 rounded-xl text-xs font-extrabold transition ${
+                sheet === id
+                  ? "bg-[#003399] text-[#FFCC00]"
+                  : nightMode
+                  ? "text-slate-300 hover:bg-slate-800"
+                  : "text-slate-600 hover:bg-slate-100"
+              }`}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className={sheet === "accra" ? "block space-y-4" : "hidden"}>
+        <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
+          <div>
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
+              Equation (1) Reality Check · Emissions Inequality
+            </div>
+            <h2 className="mt-0.5 text-lg font-black">
+              Luxury SUV vs. Shared Accra Transit ({distanceKm} km Corridor)
+            </h2>
+          </div>
+
+          <div className="grid gap-3 text-xs sm:grid-cols-3">
+            <label className={`rounded-2xl border p-3 space-y-1 ${inner}`}>
+              <span className="font-bold">Trip Distance: {distanceKm} km</span>
+              <input type="range" min={2} max={45} step={1} value={distanceKm} onChange={(e) => setDistanceKm(parseInt(e.target.value, 10))} className="w-full" />
+            </label>
+            <label className={`rounded-2xl border p-3 space-y-1 ${inner}`}>
+              <span className="font-bold">Trotro Occupancy: {trotroPax} pax</span>
+              <input type="range" min={5} max={20} step={1} value={trotroPax} onChange={(e) => setTrotroPax(parseInt(e.target.value, 10))} className="w-full" />
+            </label>
+            <label className={`rounded-2xl border p-3 space-y-1 ${inner}`}>
+              <span className="font-bold">Aayalolo QBS Occupancy: {qbsPax} pax</span>
+              <input type="range" min={15} max={75} step={1} value={qbsPax} onChange={(e) => setQbsPax(parseInt(e.target.value, 10))} className="w-full" />
+            </label>
+          </div>
+
+          <div className="space-y-2 tabular-nums">
+            {modalRows.map((row) => (
+              <div
+                key={row.label}
+                className={`flex flex-wrap items-center justify-between gap-2 rounded-2xl border px-4 py-2.5 text-xs ${inner}`}
+              >
+                <div>
+                  <span className="font-extrabold">{row.label}</span>{" "}
+                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${muted}`}>
+                    {row.tag}
+                  </span>
+                </div>
+                <div className="flex items-center gap-3 font-mono">
+                  <span className="font-black">{row.kg.toFixed(2)} kg CO2e</span>
+                  {row.savedVsSuv > 0 && (
+                    <span className="rounded-lg bg-[#003399] px-2 py-0.5 text-[11px] font-bold text-[#FFCC00]">
+                      -{row.savedVsSuv.toFixed(2)} kg vs. SUV
+                    </span>
+                  )}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={`rounded-3xl border p-5 ${card}`}>
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
+            Real Daily Accra Movers (90%+ Road Share)
+          </div>
+          <h2 className="mt-1 text-base font-black">Ride-Hail &amp; Licensed EV Hubs</h2>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-4">
+            {[
+              { name: "Uber Accra", url: "https://m.uber.com/" },
+              { name: "Bolt Accra", url: "https://bolt.eu/" },
+              { name: "Yango Accra", url: "https://yango.com/" },
+              { name: "EV Chargers", url: "https://www.google.com/maps/search/EV+charging+station+Accra/" },
+            ].map((item) => (
+              <a
+                key={item.name}
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex h-12 items-center justify-center rounded-2xl border text-xs font-black transition hover:border-[#FFCC00] ${inner}`}
+              >
+                {item.name}
+              </a>
+            ))}
+          </div>
+        </div>
+
+        <div className={`rounded-3xl border p-5 ${card}`}>
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
+            3-Status Ghana Rail Ground Truth
+          </div>
+          <div className="mt-3 grid gap-3 md:grid-cols-3">
+            {GHANA_RAIL.map((r) => (
+              <div key={r.name} className={`rounded-2xl border p-4 ${inner}`}>
+                <span
+                  className={`inline-block rounded-full px-2.5 py-0.5 text-[10px] font-black uppercase ${
+                    r.state === "ACTIVE"
+                      ? "bg-[#003399] text-[#FFCC00]"
+                      : r.state === "DORMANT"
+                      ? "bg-rose-600/20 text-rose-400"
+                      : "bg-amber-500/20 text-amber-400"
+                  }`}
+                >
+                  {r.badge}
+                </span>
+                <div className="mt-2 text-sm font-extrabold">{r.name}</div>
+                <p className={`mt-1.5 text-xs leading-relaxed ${muted}`}>{r.detail}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div className={`rounded-3xl border p-5 ${card}`}>
+          <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
+            Emerging-City Global Applicability
+          </div>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+            {GLOBAL_PARALLEL_CITIES.map((row) => (
+              <div key={row.city} className={`rounded-2xl border p-3.5 ${inner}`}>
+                <div className="text-xs font-black">{row.city}</div>
+                <p className={`mt-1 text-xs ${muted}`}>{row.pattern}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className={sheet === "corridor" ? "block" : "hidden"}>{corridorSlot}</div>
+
+      <div className={sheet === "trip" ? "block" : "hidden"}>
+        <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
+          <div>
+            <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
+              Offline Advance Trip Planner
+            </div>
+            <h2 className="mt-1 text-base font-black">Export Calendar Reminder (.ics)</h2>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <label className="space-y-1 text-xs font-bold">
+              <span>Corridor / Flight</span>
+              <select
+                value={tripRoute}
+                onChange={(e) => setTripRoute(e.target.value)}
+                className={`h-11 w-full rounded-xl border px-3 text-xs font-semibold ${inner}`}
+              >
+                <option value="Accra (ACC) -> Helsinki (HEL)">Accra (ACC) -&gt; Helsinki (HEL)</option>
+                <option value="Helsinki (HEL) -> Kosice (KSC)">Helsinki (HEL) -&gt; Kosice (KSC)</option>
+                <option value="Accra (ACC) -> London (LHR)">Accra (ACC) -&gt; London (LHR)</option>
+                <option value="Tema Harbour -> Afienya (Ghana Rail)">Tema Harbour -&gt; Afienya (Ghana Rail)</option>
+              </select>
+            </label>
+            <label className="space-y-1 text-xs font-bold">
+              <span>Departure Date</span>
+              <input
+                type="date"
+                value={tripDate}
+                onChange={(e) => setTripDate(e.target.value)}
+                className={`h-11 w-full rounded-xl border px-3 text-xs font-semibold ${inner}`}
+              />
+            </label>
+          </div>
+          <button
+            type="button"
+            onClick={handleDownloadIcs}
+            className="h-11 rounded-xl bg-[#FFCC00] px-5 text-xs font-black text-slate-950"
+          >
+            Download Offline .ics File
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

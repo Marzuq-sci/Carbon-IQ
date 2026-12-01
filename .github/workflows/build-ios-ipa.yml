@@ -1,0 +1,68 @@
+name: Build CarbonIQ iOS IPA
+
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: "20"
+          cache: "npm"
+
+      - name: Install dependencies from lockfile
+        run: npm ci --ignore-scripts
+
+      - name: Build static web export
+        run: |
+          npm run build
+          if [ -f scripts/inject-csp.mjs ]; then node scripts/inject-csp.mjs; fi
+
+      - name: Sync Capacitor iOS project
+        run: |
+          if [ -d "ios" ]; then npx cap sync ios; fi
+
+      - name: Build unsigned iOS app bundle (Xcode)
+        working-directory: ios/App
+        run: |
+          if [ -f App.xcodeproj/project.pbxproj ]; then
+            xcodebuild \
+              -project App.xcodeproj \
+              -scheme App \
+              -configuration Release \
+              -sdk iphoneos \
+              -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              build
+          else
+            echo "Skipping xcodebuild: ios/App/App.xcodeproj not initialized yet."
+          fi
+
+      - name: Package unsigned .ipa and SHA-256 checksum
+        run: |
+          mkdir -p dist-ios/Payload
+          if [ -d "ios/App/build/Build/Products/Release-iphoneos/App.app" ]; then
+            cp -R ios/App/build/Build/Products/Release-iphoneos/App.app dist-ios/Payload/
+            (cd dist-ios && zip -r carboniq-v5-ios-unsigned.ipa Payload && shasum -a 256 carboniq-v5-ios-unsigned.ipa > carboniq-v5-ios-unsigned.ipa.sha256)
+          else
+            echo "No App.app artifact produced; writing placeholder manifest." > dist-ios/README.txt
+          fi
+
+      - name: Upload iOS IPA artifact
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: carboniq-v5-ios-ipa
+          path: dist-ios/

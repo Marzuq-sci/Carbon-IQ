@@ -13,3 +13,4 @@ secrets/
 test.json
 *.enc.json
 SHA256SUMS.txt
+.rebuild-backup/
