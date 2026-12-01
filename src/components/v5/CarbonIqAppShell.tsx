@@ -32,7 +32,7 @@ export default function CarbonIqAppShell() {
   const [nightMode, setNightMode] = useState<boolean>(true);
   const [sosOpen, setSosOpen] = useState<boolean>(false);
   const [appModalOpen, setAppModalOpen] = useState<boolean>(false);
-  const [toast, setToast] = useState<string>("CarbonIQ v5 · Stranded SOS · Accra & Finland Ready");
+  const [toast, setToast] = useState<string>("Sovereign Mode · Accra & Finland Ready");
 
   const openTravelFinland = () => {
     setTab("move");
@@ -46,26 +46,34 @@ export default function CarbonIqAppShell() {
     setToast("Full 9-Chapter Documentation");
   };
 
-  const bgMain = nightMode ? "bg-[#04070E] text-slate-100" : "bg-[#F3F6FB] text-[#0B1B36]";
+  const bgMain = nightMode ? "bg-[#050B14] text-slate-100" : "bg-[#F4F6FA] text-[#0A1628]";
   const muted = nightMode ? "text-slate-400" : "text-slate-600";
 
   return (
-    <div className={`min-h-screen pb-28 transition-colors duration-150 ${bgMain}`}>
+    <div className={`min-h-screen pb-28 transition-colors duration-200 ${bgMain}`}>
+      {/* INSTITUTIONAL TOP BAR */}
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-md ${
-          nightMode ? "border-slate-800/80 bg-[#04070E]/92" : "border-slate-200/80 bg-white/92"
+          nightMode ? "border-[#16233A] bg-[#050B14]/95" : "border-slate-200 bg-white/95"
         }`}
       >
+        <div className="ciq-gold-hairline h-0.5 w-full" />
         <div className="mx-auto flex max-w-5xl items-center justify-between gap-2 px-3 py-2.5 sm:px-5 sm:py-3">
-          <button type="button" onClick={() => setTab("street")} className="flex min-w-0 items-center gap-2.5 text-left">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-[#FFCC00] text-xs font-black text-slate-950 shadow-xs">
-              v5
+          <button
+            type="button"
+            onClick={() => setTab("street")}
+            className="flex min-w-0 items-center gap-2.5 text-left"
+          >
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D4AF37]/60 bg-[#0A1628] text-xs font-black text-[#E8C55A] shadow-sm">
+              CQ
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="truncate text-sm font-black tracking-tight sm:text-base">CarbonIQ</span>
-                <span className="hidden rounded-full bg-[#003399] px-2 py-0.5 text-[10px] font-bold text-[#FFCC00] sm:inline-block">
-                  Accra · Finland
+                <span className="truncate text-sm font-black tracking-tight sm:text-base">
+                  CarbonIQ
+                </span>
+                <span className="hidden rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold text-[#E8C55A] sm:inline-block">
+                  v5 Institutional
                 </span>
               </div>
               <p className={`truncate text-[11px] ${muted}`}>{toast}</p>
@@ -76,35 +84,37 @@ export default function CarbonIqAppShell() {
             <button
               type="button"
               onClick={() => setSosOpen((v) => !v)}
-              className="inline-flex h-9 items-center gap-1 rounded-xl bg-rose-600 px-2.5 text-xs font-black text-white shadow-xs transition hover:bg-rose-500"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-red-600 px-2.5 text-xs font-black text-white shadow-xs transition hover:bg-red-500"
             >
-              <SosIcon className="h-3.5 w-3.5" />
+              <SosIcon size={15} className="h-3.5 w-3.5" />
               <span>SOS</span>
             </button>
             <button
               type="button"
               onClick={openTravelFinland}
-              className="inline-flex h-9 items-center gap-1 rounded-xl bg-[#FFCC00] px-2.5 text-xs font-black text-slate-950 shadow-xs transition hover:bg-[#f2c200]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#D4AF37] px-2.5 text-xs font-black text-[#060D1A] shadow-xs transition hover:bg-[#E5C14B]"
             >
-              <GlobeTravelIcon className="h-3.5 w-3.5" />
+              <GlobeTravelIcon size={15} className="h-3.5 w-3.5" />
               <span>Travel</span>
             </button>
             <button
               type="button"
               onClick={() => setAppModalOpen(true)}
-              className="inline-flex h-9 items-center gap-1 rounded-xl border border-[#FFCC00]/60 bg-[#003399] px-2.5 text-xs font-black text-[#FFCC00] shadow-xs transition hover:bg-[#0044B8]"
+              className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D4AF37]/50 bg-[#0B1E3D] px-2.5 text-xs font-black text-[#E8C55A] shadow-xs transition hover:bg-[#112A54]"
             >
-              <DownloadPhoneIcon className="h-3.5 w-3.5" />
+              <DownloadPhoneIcon size={15} className="h-3.5 w-3.5" />
               <span>Get App</span>
             </button>
             <button
               type="button"
               onClick={openFullDocs}
-              className={`hidden h-9 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold md:inline-flex ${
-                nightMode ? "border-slate-700 bg-slate-900 text-slate-200" : "border-slate-300 bg-slate-50 text-slate-800"
+              className={`hidden h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold md:inline-flex ${
+                nightMode
+                  ? "border-[#1D2F4D] bg-[#0A1324] text-slate-200 hover:border-[#D4AF37]/60"
+                  : "border-slate-300 bg-slate-50 text-slate-800"
               }`}
             >
-              <BookDocsIcon className="h-3.5 w-3.5" />
+              <BookDocsIcon size={15} className="h-3.5 w-3.5" />
               <span>Docs</span>
             </button>
             <button
@@ -112,16 +122,18 @@ export default function CarbonIqAppShell() {
               onClick={() => {
                 setNightMode((v) => {
                   const next = !v;
-                  setToast(next ? "Discreet OLED Night Mode" : "Glare-Proof Day Mode");
+                  setToast(next ? "Discreet Sovereign OLED Mode" : "Glare-Proof Day Mode");
                   return next;
                 });
               }}
               aria-label={nightMode ? "Switch to Day Mode" : "Switch to Night Mode"}
-              className={`inline-flex h-9 items-center gap-1 rounded-xl border px-2.5 text-xs font-bold ${
-                nightMode ? "border-slate-700 bg-slate-900 text-slate-200" : "border-slate-300 bg-slate-50 text-slate-800"
+              className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold ${
+                nightMode
+                  ? "border-[#1D2F4D] bg-[#0A1324] text-slate-200"
+                  : "border-slate-300 bg-slate-50 text-slate-800"
               }`}
             >
-              <SunMoonIcon nightMode={nightMode} className="h-3.5 w-3.5" />
+              <SunMoonIcon nightMode={nightMode} size={15} className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">{nightMode ? "Day" : "Night"}</span>
             </button>
           </div>
@@ -129,9 +141,14 @@ export default function CarbonIqAppShell() {
       </header>
 
       <SosStrandedDrawer open={sosOpen} onClose={() => setSosOpen(false)} onNotify={setToast} />
-      <MobileAppDownloadModal open={appModalOpen} nightMode={nightMode} onClose={() => setAppModalOpen(false)} onNotify={setToast} />
+      <MobileAppDownloadModal
+        open={appModalOpen}
+        nightMode={nightMode}
+        onClose={() => setAppModalOpen(false)}
+        onNotify={setToast}
+      />
 
-      <main className="mx-auto max-w-5xl px-3 pt-4 sm:px-5 sm:pt-5">
+      <main className="mx-auto max-w-5xl px-3 pt-5 sm:px-5 sm:pt-6">
         <section className={tab === "street" ? "block" : "hidden"}>
           <StreetCoverView
             nightMode={nightMode}
@@ -179,37 +196,38 @@ export default function CarbonIqAppShell() {
         </section>
       </main>
 
+      {/* THUMB-FIRST INSTITUTIONAL BOTTOM NAV */}
       <nav
         aria-label="CarbonIQ Primary Navigation"
         className={`fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-md ${
-          nightMode ? "border-slate-800/90 bg-[#04070E]/95" : "border-slate-200/90 bg-white/95"
+          nightMode ? "border-[#16233A] bg-[#050B14]/95" : "border-slate-200 bg-white/95"
         }`}
       >
-        <div className="mx-auto grid max-w-xl grid-cols-4 gap-1 px-2 py-2">
+        <div className="mx-auto grid max-w-xl grid-cols-4 gap-1.5 px-2.5 py-2">
           {(
             [
               ["street", "Street", StreetNavIcon],
               ["move", "Travel", GlobeTravelIcon],
               ["vault", "Vault", VaultIcon],
               ["labs", "Labs & Docs", LabFlaskIcon],
-            ] as [NavTab, string, React.ComponentType<{ className?: string }>][]
+            ] as [NavTab, string, React.ComponentType<{ className?: string; size?: number }>][]
           ).map(([id, label, IconComp]) => (
             <button
               key={id}
               type="button"
               onClick={() => {
                 setTab(id);
-                setToast(`Active tab: ${label}`);
+                setToast(`Active module: ${label}`);
               }}
               className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-black transition ${
                 tab === id
-                  ? "bg-[#FFCC00] text-slate-950 shadow-xs"
+                  ? "bg-[#D4AF37] text-[#060D1A] shadow-sm"
                   : nightMode
-                  ? "text-slate-300 hover:bg-slate-800/80"
+                  ? "text-slate-300 hover:bg-[#0E1A30]"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
-              <IconComp className="h-4 w-4 shrink-0" />
+              <IconComp size={16} className="h-4 w-4 shrink-0" />
               <span className="truncate">{label}</span>
             </button>
           ))}
