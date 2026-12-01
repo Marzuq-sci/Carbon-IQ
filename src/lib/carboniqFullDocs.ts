@@ -1,0 +1,166 @@
+export interface DocChapter {
+  id: string;
+  number: string;
+  title: string;
+  subtitle: string;
+  body: string;
+}
+
+export const DOC_CHAPTERS: DocChapter[] = [
+  {
+    id: "stranded-sos-travel",
+    number: "01",
+    title: "Stranded-Traveler SOS, Time Zones & Finland Arrival",
+    subtitle: "Why satellite walking shortcuts fail at night + 1-tap GPS beacon, eSIM & 112 readiness",
+    body: [
+      "1. Why Satellite Maps & Street View Fail Stranded Travelers at Night:",
+      "   - Standard navigation apps optimize for shortest daytime geometry from satellites. They routinely route pedestrians beside unlit railway tracks, industrial reserves, or isolated alleys where armed or threatening groups may loiter after dark.",
+      "   - Street View captures daytime snapshots with blurred faces/plates—it never reflects live night lighting, foot traffic, or personal safety.",
+      "   - CarbonIQ v5 enforces the 'Reject Satellite Shortcuts' rule: step off tracks/alleys onto a lit main road, 24h fuel station, police station, or hotel lobby before ordering transport.",
+      "",
+      "2. Cross-Time-Zone SOS Beacon (100% Client-Side):",
+      "   - Displays your device's Local Time alongside Home/Accra (GMT) so you know immediately who is awake.",
+      "   - On tap, captures GPS coordinates locally (zero tracking servers) and builds a 1-tap SMS, WhatsApp, or Clipboard distress message.",
+      "",
+      "3. Arriving in Finland Without Local Contacts:",
+      "   - Connectivity: Install a Finland/EU travel eSIM over Wi-Fi BEFORE flying so data activates on landing. Local prepaid SIMs/eSIMs in Finland are sold by Telia, DNA, and Elisa.",
+      "   - Emergency Numbers: 112 (Police/Ambulance/Fire/Rescue, 24/7, free, English supported; pair with 112 Suomi), 116 117 (urgent non-life-threatening medical advice), 0800 147 111 (24/7 Poison Info).",
+      "   - Transit & Cold Safety: Greater Helsinki runs on HSL; intercity rail runs on VR. Keep phone batteries warm in an inner pocket in freezing weather.",
+    ].join("\n"),
+  },
+  {
+    id: "accra-ground-truth",
+    number: "02",
+    title: "Accra Ground Truth & Urban Transport Reality",
+    subtitle: "Single-occupancy luxury SUVs vs. shared transit & 3-status Ghana rail reality",
+    body: [
+      "1. Corporate-to-Track Juxtaposition:",
+      "   - Prime commercial districts (Airport Residential Area / Noi Fetreke St) sit meters from pitch-black, dormant narrow-gauge railway corridors lined with residential compounds, workshops, parked trucks, and corridor waste.",
+      "   - Over 90% of Ghana's passenger and freight volume runs on roads, while high-emission single-occupancy SUVs consume road space right beside under-resourced neighborhoods bearing PM2.5 and congestion.",
+      "",
+      "2. Honest 3-Status Ghana Rail Classification:",
+      "   - ACTIVE STANDARD GAUGE: Tema-Mpakadan (96.7 km) commercial passenger service.",
+      "   - DORMANT / ENCROACHED LEGACY NARROW GAUGE: Unlit urban track beds explicitly flagged 'Do Not Route at Night'.",
+      "   - UNDER CLEARANCE / REBUILD: Multi-year Eastern (Accra-Kumasi) and Western line reconstructions and buffer clearances.",
+    ].join("\n"),
+  },
+  {
+    id: "currency-anti-fraud",
+    number: "03",
+    title: "Physical Cash Fallback & Currency Anti-Fraud Anatomy",
+    subtitle: "Ghana Heritage Series Cedi (Dec 2026) vs. UK Pound Sterling & US Dollar",
+    body: [
+      "Hardened physical currency acts as a zero-cyber-surface fallback rail during digital banking containment windows.",
+      "",
+      "- LEVEL 1 PUBLIC (Blue — Look, Feel, Tilt):",
+      "  Ghana Cedi (Heritage Series): Raised intaglio engraving, tactile accessibility bars, optically variable tilt patch, tropical-durability substrate, bi-metallic GHc2/GHc1 coins.",
+      "  UK Pound Sterling: Flexible polymer substrate, large transparent window with metallic foil, color-shifting hologram, raised tactile dots, 12-sided bi-metallic £1 coin.",
+      "",
+      "- LEVEL 2 RETAIL / ATM (Amber — Simple Tools):",
+      "  UV-fluorescent security threads/numerals over a non-fluorescent base, crisp microprinting, magnetic/optical ATM ink validation, and official BoG Cedi app checks.",
+      "",
+      "- LEVEL 3 CENTRAL BANK FORENSICS (Purple — Covert):",
+      "  Proprietary spectral/chemical taggants verified exclusively on BoG / BoE high-speed sorters (GHc1 note held back temporarily for extra security upgrades).",
+      "",
+      "- TRANSITION FRAUD ALERT (Crimson):",
+      "  Existing Ghana Cedi notes remain legal tender alongside the Heritage Series. Reject scammers offering discounted swaps.",
+    ].join("\n"),
+  },
+  {
+    id: "three-tier-architecture",
+    number: "04",
+    title: "Three-Tier Asymmetric System Architecture",
+    subtitle: "O(1) offline edge -> O(N) clearing & anti-fraud -> NP-hard cloud optimization",
+    body: [
+      "- TIER 1 — Traveler, Household & Informal Edge | Compute: O(1)",
+      "  Offline-first SOS & checklists, deterministic event_uuid queuing, NFC/QR transit validators, USSD shortcodes, and humidity-calibrated ESP32 PM2.5 + RH/T nodes.",
+      "- TIER 2 — Hub & Clearing Middleware | Compute: O(N)",
+      "  Terminal batch-sync, two-stage gate + weighbridge verification, and regulated PSP/MoMo settlement.",
+      "- TIER 3 — Enterprise & Municipal Core | Compute: NP-Hard",
+      "  ST-GNN idling prediction and QUBO/Ising solvers for green fleet routing and Virtual Power Plant (VPP) peak shaving.",
+    ].join("\n"),
+  },
+  {
+    id: "mathematical-foundations",
+    number: "05",
+    title: "Mathematical Foundations & Validated Benchmarks",
+    subtitle: "Equation (1) MRV credit minting, two-stage AND gate, and canonical QUBO",
+    body: [
+      "1. Equation (1) — Orthogonal Three-Channel MRV Credit Minting (kg CO2e avoided):",
+      "   Delta_CC_u = eta_transit * SUM_{r in R_u} ( e_car - e_veh,r / N_pax,r ) * d_r",
+      "              + gamma_waste * ( I_USSD * I_BSF ) * m_org",
+      "              + kappa_grid(t) * SUM_{a in A_u} ( P_{a,base} - P_{a,actual}(t) )",
+      "",
+      "2. Equation (4) — Canonical QUBO Objective (Tier 3 Core):",
+      "   min_{z in {0,1}^N} J(z) = z^T Q z + C = SUM_p Q_pp z_p + SUM_{p < q} Q_pq z_p z_q + C",
+      "",
+      "3. GAMA-Calibrated Benchmarks:",
+      "   - Green Fleet Routing: -73.68% emission-weighted routing cost vs. shortest-distance GPS (68.18% +/- 0.54% across 400 noisy Monte Carlo frames).",
+      "   - Virtual Power Plant (VPP): -46.21% evening peak shaving at 20:00 and -19.18% direct grid carbon reduction.",
+    ].join("\n"),
+  },
+  {
+    id: "dual-pqc-security",
+    number: "06",
+    title: "Dual-Family Post-Quantum Cryptography & Vault Isolation",
+    subtitle: "ML-KEM-768 + QCSD-3328 + HKDF-SHA-512 + AES-256-GCM",
+    body: [
+      "Client-side envelopes combine lattice-based ML-KEM-768 with code-based QCSD-3328 (plus RSA-2048 OAEP compatibility), bound via HKDF-SHA-512 into authenticated AES-256-GCM.",
+      "Private decryption keys stay strictly offline in secrets/carboniq-private-keys.enc.json (sealed with scrypt + AES-256-GCM) and never ship in Git or browser bundles.",
+    ].join("\n"),
+  },
+  {
+    id: "regulatory-and-payments",
+    number: "07",
+    title: "Ghana Act 987, Payment Rails & Nov 2026 BoG/CSA Containment",
+    subtitle: "Non-custodial boundary, Absa/MoMo reference, and safe fallback channels",
+    body: [
+      "CarbonIQ is non-custodial under Ghana Act 987 and never requests, collects, or stores MoMo PINs, banking passwords, or OTPs.",
+      "Settlement references (Absa Bank Ghana via NEXT_PUBLIC_ABSA_ACCOUNT_NO; MTN MoMo 0597212322; Account Name: MARZUQ YUSSIF ETSIE ADAM) are display-only until confirmed externally.",
+      "During bank-app or transfer containment windows, switch to official ATMs, physical cards, USSD (*170# / bank USSD), GhanaPay, or branch counters.",
+      "Official Ghana CSA 24h Desk: Call/SMS 292 | WhatsApp 0501603111 | Email report@csa.gov.gh.",
+    ].join("\n"),
+  },
+  {
+    id: "cbam-and-ug-legon",
+    number: "08",
+    title: "Two-Track Institutional Strategy: UG Legon & EU CBAM",
+    subtitle: "Strict domain firewall between local Ghana civic pilots and European border records",
+    body: [
+      "Track 1 — UG Legon Packaging & Calibrated Ambient Air Pilot: downstream dining packaging audits + two humidity-corrected ESP32 nodes co-located 48-72h against reference monitors (strictly PII-free, not EU CBAM goods).",
+      "Track 2 — EU CBAM & Digital Product Passport: two-stage Gate + Hub weighbridge chain-of-custody records strictly for CBAM-covered secondary metals (iron, steel, aluminium) supporting accredited verifiers.",
+    ].join("\n"),
+  },
+  {
+    id: "build-audit-protocol",
+    number: "09",
+    title: "Build, Pre-Flight Audit & Deployment Protocol",
+    subtitle: "Mandatory verification gates before any Git commit or push",
+    body: [
+      "1. TypeScript Strict Gate:      npx tsc --noEmit",
+      "2. Static Export Build:         npm run build",
+      "3. Hash-Locked CSP Injection:   node scripts/inject-csp.mjs + out/.nojekyll",
+      "4. Full Automated Audit Gate:   node scripts/run-audit.mjs (0 [FAIL])",
+      "5. Staged-File Secret Guard:    Zero matches for secrets/, .env.local, or .rebuild-backup/.",
+    ].join("\n"),
+  },
+];
+
+export const FULL_DOCUMENTATION_MD: string = [
+  "# CarbonIQ v5 — Complete System, Stranded-Traveler SOS, Currency Anatomy, Math & Security Manual",
+  "",
+  "> **Author:** Marzuq Yussif Etsie Adam · University of Ghana, Legon, Accra",
+  "> **Scope:** Offline-First Urban Mobility, Stranded-Traveler SOS, Finland Playbook, Dual-PQC MRV & Tier-3 QUBO",
+  "",
+  "---",
+  "",
+  ...DOC_CHAPTERS.flatMap((ch) => [
+    `## ${ch.number}. ${ch.title}`,
+    `_${ch.subtitle}_`,
+    "",
+    ch.body,
+    "",
+    "---",
+    "",
+  ]),
+].join("\n");

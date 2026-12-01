@@ -1,4 +1,3 @@
-import MomoUberWorkspace from "@/components/MomoUberWorkspace";
 import type { Metadata, Viewport } from "next";
 import { Noto_Sans } from "next/font/google";
 import "./globals.css";
@@ -42,7 +41,6 @@ export default function RootLayout({
   return (
     <html lang="en" className={notoSans.variable}>
       <body className="bg-[#F2F6FC] text-[#0B1B36] antialiased"><RegistryFaultBoundary moduleName="CarbonIQ Main Workspace">{children}
-        <MomoUberWorkspace />
 </RegistryFaultBoundary>
         <div data-ciq-eu-global-shell="true" className="ciq-shell">
           <TopQuickToolbar/>
