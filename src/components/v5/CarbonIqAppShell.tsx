@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import SosStrandedDrawer from "@/components/v5/SosStrandedDrawer";
 import MobileAppDownloadModal from "@/components/v5/MobileAppDownloadModal";
+import MultipurposeProofView from "@/components/v5/MultipurposeProofView";
 import StreetCoverView from "@/components/v5/StreetCoverView";
 import MobilityGroundTruthView, { MoveSheet } from "@/components/v5/MobilityGroundTruthView";
 import VaultAndCbamView from "@/components/v5/VaultAndCbamView";
@@ -32,6 +33,7 @@ export default function CarbonIqAppShell() {
   const [nightMode, setNightMode] = useState<boolean>(true);
   const [sosOpen, setSosOpen] = useState<boolean>(false);
   const [appModalOpen, setAppModalOpen] = useState<boolean>(false);
+  const [proofOpen, setProofOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<string>("Sovereign Mode · Accra & Finland Ready");
 
   const openTravelFinland = () => {
@@ -107,6 +109,13 @@ export default function CarbonIqAppShell() {
             </button>
             <button
               type="button"
+              onClick={() => setProofOpen(true)}
+              className="inline-flex h-9 items-center gap-1 rounded-xl border border-blue-400/50 bg-blue-950/70 px-2.5 text-xs font-black text-blue-200 shadow-xs transition hover:bg-blue-900/70"
+            >
+              <span>Proof</span>
+            </button>
+            <button
+              type="button"
               onClick={openFullDocs}
               className={`hidden h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold md:inline-flex ${
                 nightMode
@@ -141,6 +150,7 @@ export default function CarbonIqAppShell() {
       </header>
 
       <SosStrandedDrawer open={sosOpen} onClose={() => setSosOpen(false)} onNotify={setToast} />
+      <MultipurposeProofView open={proofOpen} nightMode={nightMode} onClose={() => setProofOpen(false)} />
       <MobileAppDownloadModal
         open={appModalOpen}
         nightMode={nightMode}
