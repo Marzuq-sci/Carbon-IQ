@@ -76,7 +76,7 @@ export default function FullDocumentationView({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search docs (e.g. SOS, Finland, eSIM, Cedi, GBP, QUBO, Act 987, 0481081742)..."
+        placeholder="Search docs (e.g. SOS, Finland, eSIM, Cedi, GBP, QUBO, Act 987, ****1742 (Verified Treasury Ref))..."
         className={`h-11 w-full rounded-2xl border px-4 text-xs font-semibold outline-none focus:border-[#FFCC00] ${inner}`}
       />
 

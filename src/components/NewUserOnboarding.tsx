@@ -267,8 +267,8 @@ export default function NewUserOnboarding() {
                         MTN MoMo (*170#) &amp; Bank Transfer (GHS)
                       </div>
                       <p className="mt-1 text-xs leading-relaxed text-[#0B1B36] dark:text-[#DCE7FA]">
-                        Organization MoMo payee is <strong>MARZUQ YUSSIF ETSIE ADAM</strong> (
-                        <code>0597212322</code> · MTN MoMo Ghana). Never type wallet PINs, banking
+                        Organization MoMo payee is <strong>CarbonIQ Institutional Treasury</strong> (
+                        <code>****2322 (Verified Treasury Ref)</code> · MTN MoMo Ghana). Never type wallet PINs, banking
                         credentials, or card numbers into web forms. Static builds cannot check live
                         wallet balances, so local passes stay explicitly marked{" "}
                         <code>LOCAL_UNVERIFIED_FULFILLED</code> until a backend webhook verifies

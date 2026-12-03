@@ -14,3 +14,7 @@ test.json
 *.enc.json
 SHA256SUMS.txt
 .rebuild-backup/
+dist/
+build/
+secrets/batches/
+*.bak.*

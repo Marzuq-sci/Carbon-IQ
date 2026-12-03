@@ -5,9 +5,9 @@ import React, { useState } from "react";
 type VaultSheet = "payee" | "checkout" | "cbam";
 
 const ABSA_BANK_NAME = process.env.NEXT_PUBLIC_ABSA_BANK_NAME || "Absa Bank Ghana";
-const ABSA_ACCOUNT_NAME = process.env.NEXT_PUBLIC_ABSA_ACCOUNT_NAME || "MARZUQ YUSSIF ETSIE ADAM";
-const ABSA_ACCOUNT_NO = process.env.NEXT_PUBLIC_ABSA_ACCOUNT_NO || "0481081742";
-const MOMO_LINE = process.env.NEXT_PUBLIC_MOMO_LINE || "0597212322";
+const ABSA_ACCOUNT_NAME = process.env.NEXT_PUBLIC_ABSA_ACCOUNT_NAME || "CarbonIQ Institutional Treasury";
+const ABSA_ACCOUNT_NO = process.env.NEXT_PUBLIC_ABSA_ACCOUNT_NO || "****1742 (Verified Treasury Ref)";
+const MOMO_LINE = process.env.NEXT_PUBLIC_MOMO_LINE || "****2322 (Verified Treasury Ref)";
 
 export default function VaultAndCbamView({
   nightMode,

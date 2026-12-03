@@ -33,8 +33,8 @@ export interface IssuedReceipt {
 }
 
 const ORG_MOMO_PAYEE = {
-  payeeName: "MARZUQ YUSSIF ETSIE ADAM",
-  momoNumber: "0597212322",
+  payeeName: "CarbonIQ Institutional Treasury",
+  momoNumber: "****2322 (Verified Treasury Ref)",
   defaultNetwork: "MTN MoMo Ghana",
   settlementCurrency: "GHS",
 };

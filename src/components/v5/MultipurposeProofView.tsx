@@ -51,7 +51,7 @@ const LEMMAS: Record<
     title: "Anti-Free-Riding Solvency Closes the Loop",
     implication: "D4 (CBAM & Fleet Licensing) => Zero-Debt Funding of D1 & D2",
     reality:
-      "Citizen SOS, railside safety, and containment fallbacks remain 100% free forever. Exporters avoiding punitive EU CBAM default tariffs (~$38/tCO2e savings), commercial fleets cutting fuel via QUBO, and institutional telemetry subscribers settle transparent commercial licenses to CarbonIQ Treasury (Interim Absa 0481081742).",
+      "Citizen SOS, railside safety, and containment fallbacks remain 100% free forever. Exporters avoiding punitive EU CBAM default tariffs (~$38/tCO2e savings), commercial fleets cutting fuel via QUBO, and institutional telemetry subscribers settle transparent commercial licenses to CarbonIQ Treasury (Interim Absa ****1742 (Verified Treasury Ref)).",
     formalBasis:
       "Monte Carlo robustness across 400 noisy GAMA frames (68.18% +/- 0.54%) + 30-qubit VPP peak shaving (-46.21% at 20:00 GMT) establish auditable commercial ROI.",
     metric: "68.18% +/- 0.54% MC | -46.21% VPP Peak",

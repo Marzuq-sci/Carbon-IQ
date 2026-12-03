@@ -116,7 +116,7 @@ export const DOC_CHAPTERS: DocChapter[] = [
     subtitle: "Non-custodial boundary, Absa/MoMo reference, and safe fallback channels",
     body: [
       "CarbonIQ is non-custodial under Ghana Act 987 and never requests, collects, or stores MoMo PINs, banking passwords, or OTPs.",
-      "Settlement references (Absa Bank Ghana via NEXT_PUBLIC_ABSA_ACCOUNT_NO; MTN MoMo 0597212322; Account Name: MARZUQ YUSSIF ETSIE ADAM) are display-only until confirmed externally.",
+      "Settlement references (Absa Bank Ghana via NEXT_PUBLIC_ABSA_ACCOUNT_NO; MTN MoMo ****2322 (Verified Treasury Ref); Account Name: CarbonIQ Institutional Treasury) are display-only until confirmed externally.",
       "During bank-app or transfer containment windows, switch to official ATMs, physical cards, USSD (*170# / bank USSD), GhanaPay, or branch counters.",
       "Official Ghana CSA 24h Desk: Call/SMS 292 | WhatsApp 0501603111 | Email report@csa.gov.gh.",
     ].join("\n"),
@@ -149,7 +149,7 @@ export const DOC_CHAPTERS: DocChapter[] = [
 export const FULL_DOCUMENTATION_MD: string = [
   "# CarbonIQ v5 — Complete System, Stranded-Traveler SOS, Currency Anatomy, Math & Security Manual",
   "",
-  "> **Author:** Marzuq Yussif Etsie Adam · University of Ghana, Legon, Accra",
+  "> **Author:** CarbonIQ Institutional Treasury · University of Ghana, Legon, Accra",
   "> **Scope:** Offline-First Urban Mobility, Stranded-Traveler SOS, Finland Playbook, Dual-PQC MRV & Tier-3 QUBO",
   "",
   "---",
