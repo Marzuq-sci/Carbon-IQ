@@ -1,6 +1,6 @@
-# CarbonIQ — Complete System, Mathematical, Security & Accra Ground-Truth Documentation
+# CarbonIQ â€” Complete System, Mathematical, Security & Accra Ground-Truth Documentation
 
-> **Author:** Marzuq Yussif Etsie Adam · University of Ghana, Legon, Accra
+> **Author:** CarbonIQ Institutional Treasury Â· University of Ghana, Legon, Accra
 > **Scope:** Offline-First Urban Mobility, Dual-PQC MRV Telemetry, Two-Stage Waste Provenance & Tier-3 QUBO Optimization
 
 ---
@@ -27,15 +27,15 @@ CarbonIQ rejects imported smart-city templates in favor of Accra's actual physic
 ## 02. Three-Tier Asymmetric System Architecture
 _O(1) offline edge -> O(N) clearing & anti-fraud -> NP-hard cloud optimization_
 
-- TIER 1 — Household & Informal Edge | Compute: O(1)
+- TIER 1 â€” Household & Informal Edge | Compute: O(1)
   Actors: Commuters, households, trotros, Aayalolo QBS buses, SmartTransyt EVs, Aboboyaa collectors.
   Rails: Offline NFC cards, QR codes, USSD shortcodes for basic feature phones, humidity-calibrated ESP32 PM2.5 + RH/T nodes, and Matter/SmartThings APIs.
 
-- TIER 2 — Hub & Clearing Middleware | Compute: O(N)
+- TIER 2 â€” Hub & Clearing Middleware | Compute: O(N)
   Actors: Transport terminals, Black Soldier Fly (BSF) & recycling weighbridge hubs, regulated PSP/MoMo rails.
   Function: Batch-syncs offline taps, enforces two-stage physical verification, and computes verified MRV credits.
 
-- TIER 3 — Enterprise & Municipal Core | Compute: NP-Hard
+- TIER 3 â€” Enterprise & Municipal Core | Compute: NP-Hard
   Actors: Municipal planners, logistics fleets, grid operators, academic & institutional verifiers.
   Function: ST-GNN idling prediction and QUBO/annealing solvers for green fleet routing and Virtual Power Plant (VPP) peak shaving.
 
@@ -44,12 +44,12 @@ _O(1) offline edge -> O(N) clearing & anti-fraud -> NP-hard cloud optimization_
 ## 03. Mathematical Foundations & Validated Benchmarks
 _Equation (1) MRV credit minting, two-stage AND gate, and canonical QUBO formulation_
 
-1. Equation (1) — Orthogonal Three-Channel MRV Credit Minting (kg CO2e avoided):
+1. Equation (1) â€” Orthogonal Three-Channel MRV Credit Minting (kg CO2e avoided):
    Delta_CC_u = eta_transit * SUM_{r in R_u} ( e_car - e_veh,r / N_pax,r ) * d_r
               + gamma_waste * ( I_USSD * I_BSF ) * m_org
               + kappa_grid(t) * SUM_{a in A_u} ( P_{a,base} - P_{a,actual}(t) )
 
-2. Equation (4) — Canonical QUBO Objective (Tier 3 Core):
+2. Equation (4) â€” Canonical QUBO Objective (Tier 3 Core):
    min_{z in {0,1}^N} J(z) = z^T Q z + C = SUM_p Q_pp z_p + SUM_{p < q} Q_pq z_p z_q + C
 
 3. Simulated & Calibrated GAMA Benchmarks:
@@ -74,9 +74,9 @@ _ML-KEM-768 + QCSD-3328 + HKDF-SHA-512 + AES-256-GCM_
 _Non-custodial boundary, Absa/MoMo reference, and BoG/CSA fallback posture_
 
 1. Explicit Non-Custodial Scope (Ghana Payment Systems and Services Act, Act 987):
-   - CarbonIQ is an MRV, telemetry, and mobility-intelligence layer—NOT a deposit-taking bank, e-money issuer, or central clearing switch.
+   - CarbonIQ is an MRV, telemetry, and mobility-intelligence layerâ€”NOT a deposit-taking bank, e-money issuer, or central clearing switch.
    - CarbonIQ NEVER requests, collects, or stores MoMo PINs, banking passwords, card CVVs, or OTPs.
-   - Settlement references (Absa Bank Ghana via NEXT_PUBLIC_ABSA_ACCOUNT_NO; MTN MoMo 0597212322; Account Name: MARZUQ YUSSIF ETSIE ADAM) are display-only until verified via licensed PSP/bank settlement.
+   - Settlement references (Absa Bank Ghana via NEXT_PUBLIC_ABSA_ACCOUNT_NO; MTN MoMo ****2322 (Verified Treasury Ref); Account Name: CarbonIQ Institutional Treasury) are display-only until verified via licensed PSP/bank settlement.
 
 2. Active Nov 2026 BoG / CSA Payment-Rail Containment Context:
    - Switch to official ATMs, physical cards, USSD (*170# / bank USSD), GhanaPay, or branch counters during app/transfer disruptions.
@@ -87,11 +87,11 @@ _Non-custodial boundary, Absa/MoMo reference, and BoG/CSA fallback posture_
 ## 06. Two-Track Institutional Strategy: UG Legon & EU CBAM
 _Strict domain firewall between local Ghana civic pilots and European border carbon records_
 
-Track 1 — UG Legon Packaging & Calibrated Ambient Air Pilot (Ghana / EPA):
+Track 1 â€” UG Legon Packaging & Calibrated Ambient Air Pilot (Ghana / EPA):
   - Downstream campus dining packaging audits across 5 zones + two humidity-corrected ESP32 (PMS5003 + BME280/SHT31) nodes co-located 48-72h against reference monitors.
   - Strictly PII-free, zone-aggregated reporting; explicitly NOT claimed as EU CBAM goods.
 
-Track 2 — EU CBAM & Digital Product Passport (DPP) Provenance:
+Track 2 â€” EU CBAM & Digital Product Passport (DPP) Provenance:
   - Definitive EU CBAM regime active since Jan 1, 2026 (first annual declaration due Sep 30, 2027).
   - Applies the two-stage Gate + Hub weighbridge pattern exclusively to CBAM-covered secondary metals (iron, steel, aluminium) to support accredited verifiers.
 

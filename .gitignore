@@ -18,3 +18,7 @@ dist/
 build/
 secrets/batches/
 *.bak.*
+[Rr]audas*
+Raudas_Beauty_Home_*.mp4
+raudas_*_build/
+tsconfig.tsbuildinfo
