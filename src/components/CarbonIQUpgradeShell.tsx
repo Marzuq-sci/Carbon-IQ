@@ -59,13 +59,13 @@ const PITCH_SLIDES = [
     ],
   },
   {
-    kicker: "05 · ECOSYSTEM PARTNER SHOWCASE",
-    title: "Rauda's Beauty Home — Acne-Safe & Dermatological Retail",
-    body: "Noncomedogenic makeup, salicylic acid & vitamin C regimens, 3 copy tones, and 3 packages (Apprentice, Acne & Uneven Tone, TV & Stage Lighting).",
+    kicker: "05 · MATHEMATICAL VALIDATION & CIRCULAR MRV",
+    title: "Theorem 1, Two-Stage Waste Lock & CBAM Provenance",
+    body: "Combines verified QUBO + ST-GNN optimization with a two-stage gate-and-weighbridge anti-fraud lock separating secondary metals from local packaging and air telemetry.",
     metrics: [
-      { label: "WhatsApp Business", value: "055 020 5691" },
-      { label: "Core Catalog", value: "14 Curated SKUs" },
-      { label: "Value Focus", value: "Noncomedogenic + ROI" },
+      { label: "Preprint Archive", value: "DOI 10.5281/zenodo.24608640" },
+      { label: "Anti-Fraud Gate", value: "Gate + Hub Weighbridge Lock" },
+      { label: "Provenance Scope", value: "EU / UK CBAM Pre-Audit" },
     ],
   },
 ];
@@ -166,7 +166,6 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          {/* Public navigation only — Admin Console button intentionally omitted */}
           <div className="ciq-pill-group">
             {OmniAppComponent && (
               <button

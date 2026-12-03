@@ -402,7 +402,7 @@ export default function AdminTreasuryConsole({ onExitAdmin }: { onExitAdmin?: ()
       await navigator.clipboard.writeText(singleToken);
       setCopyStatus("Signed CIQ1 token copied to clipboard.");
     } catch {
-      setCopyStatus("Clipboard blocked — manually select and copy the token.");
+      setCopyStatus("Clipboard blocked â€” manually select and copy the token.");
     }
   };
 
@@ -496,11 +496,11 @@ export default function AdminTreasuryConsole({ onExitAdmin }: { onExitAdmin?: ()
         <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
           <div>
             <div className="ciq-mono" style={{ fontSize: 11, color: "var(--ciq-accent)" }}>
-              CARBONIQ · STEALTH CRYPTOGRAPHIC ADMIN CONSOLE (#admin)
+              CARBONIQ Â· STEALTH CRYPTOGRAPHIC ADMIN CONSOLE (#admin)
             </div>
             <h1 style={{ margin: "4px 0 4px", fontSize: 22 }}>Institutional Treasury &amp; Token Operations</h1>
             <div className="ciq-mono" style={{ fontSize: 11, color: "var(--ciq-muted)" }}>
-              Public Key Thumbprint: {pubKeyThumbprint} · Act 987 Non-Custodial · RAM-Only Key Session
+              Public Key Thumbprint: {pubKeyThumbprint} Â· Act 987 Non-Custodial Â· RAM-Only Key Session
             </div>
           </div>
 
@@ -553,12 +553,12 @@ export default function AdminTreasuryConsole({ onExitAdmin }: { onExitAdmin?: ()
           </p>
 
           <div style={{ marginBottom: 16 }}>
-            <label htmlFor="ciq-admin-key-file" style={labelStyle}>Option A — Select Local Private Key File (.jwk.json)</label>
+            <label htmlFor="ciq-admin-key-file" style={labelStyle}>Option A â€” Select Local Private Key File (.jwk.json)</label>
             <input id="ciq-admin-key-file" type="file" accept=".json,application/json" onChange={handleFileUpload} style={inputStyle} />
           </div>
 
           <div style={{ marginBottom: 14 }}>
-            <label htmlFor="ciq-admin-key-paste" style={labelStyle}>Option B — Paste Private JWK JSON (Cleared Immediately)</label>
+            <label htmlFor="ciq-admin-key-paste" style={labelStyle}>Option B â€” Paste Private JWK JSON (Cleared Immediately)</label>
             <textarea
               id="ciq-admin-key-paste"
               rows={4}
@@ -701,7 +701,7 @@ export default function AdminTreasuryConsole({ onExitAdmin }: { onExitAdmin?: ()
 fs.writeFileSync(path.join(compDir, "AdminTreasuryConsole.tsx"), adminTsx, "utf8");
 console.log("[WRITE] Updated src/components/AdminTreasuryConsole.tsx");
 
-// E. Update CarbonIQUpgradeShell.tsx — ZERO public Admin button; stealth #admin + Ctrl+Shift+Alt+A entry
+// E. Update CarbonIQUpgradeShell.tsx â€” ZERO public Admin button; stealth #admin + Ctrl+Shift+Alt+A entry
 const shellTsx = `${clientDirective}import * as React from "react";
 import "../styles/carboniq-tokens.css";
 import AdminTreasuryConsole from "./AdminTreasuryConsole";
@@ -762,13 +762,13 @@ const PITCH_SLIDES = [
     ],
   },
   {
-    kicker: "05 · ECOSYSTEM PARTNER SHOWCASE",
-    title: "Rauda's Beauty Home — Acne-Safe & Dermatological Retail",
-    body: "Noncomedogenic makeup, salicylic acid & vitamin C regimens, 3 copy tones, and 3 packages (Apprentice, Acne & Uneven Tone, TV & Stage Lighting).",
+    kicker: "05 · MATHEMATICAL VALIDATION & CIRCULAR MRV",
+    title: "Theorem 1, Two-Stage Waste Lock & CBAM Provenance",
+    body: "Combines verified QUBO + ST-GNN optimization with a two-stage gate-and-weighbridge anti-fraud lock separating secondary metals from local packaging and air telemetry.",
     metrics: [
-      { label: "WhatsApp Business", value: "055 020 5691" },
-      { label: "Core Catalog", value: "14 Curated SKUs" },
-      { label: "Value Focus", value: "Noncomedogenic + ROI" },
+      { label: "Preprint Archive", value: "DOI 10.5281/zenodo.24608640" },
+      { label: "Anti-Fraud Gate", value: "Gate + Hub Weighbridge Lock" },
+      { label: "Provenance Scope", value: "EU / UK CBAM Pre-Audit" },
     ],
   },
 ];
@@ -862,14 +862,14 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
               display: "inline-block",
             }}
           />
-          <strong style={{ fontSize: 13, letterSpacing: "0.04em" }}>CARBONIQ · TELEMETRY OS</strong>
+          <strong style={{ fontSize: 13, letterSpacing: "0.04em" }}>CARBONIQ Â· TELEMETRY OS</strong>
           <span className="ciq-mono" style={{ fontSize: 11, color: "var(--ciq-muted)" }}>
-            ACT 987 NON-CUSTODIAL · CISD 2026
+            ACT 987 NON-CUSTODIAL Â· CISD 2026
           </span>
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
-          {/* Public navigation only — Admin Console button intentionally omitted */}
+          {/* Public navigation only â€” Admin Console button intentionally omitted */}
           <div className="ciq-pill-group">
             {OmniAppComponent && (
               <button
@@ -953,7 +953,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="ciq-mono" style={{ fontSize: 12, color: "var(--ciq-muted)" }}>
-              Slide {slideIndex + 1} / {PITCH_SLIDES.length} · Use ← / → arrows
+              Slide {slideIndex + 1} / {PITCH_SLIDES.length} Â· Use â† / â†’ arrows
             </span>
             <div style={{ display: "flex", gap: 8 }}>
               <button
@@ -1012,7 +1012,7 @@ for (const file of walk(path.join(root, "src"))) {
 }
 
 // G. Author Secret Administrator Runbook -> save plaintext to gitignored secrets/ AND AES-256-GCM encrypted vault to docs/
-const runbookMd = `# CARBONIQ — CONFIDENTIAL ADMINISTRATOR OPERATIONS RUNBOOK
+const runbookMd = `# CARBONIQ â€” CONFIDENTIAL ADMINISTRATOR OPERATIONS RUNBOOK
 Classification : STRICTLY PRIVATE (Encrypted in Git at docs/ADMIN_RUNBOOK.enc.json)
 Last Updated   : ${new Date().toISOString()}
 Key Thumbprint : ${thumbprint}
@@ -1038,12 +1038,12 @@ To restore the local gitignored copy at secrets/ADMIN_SECRET_RUNBOOK.md:
   node scripts/read-secret-doc.mjs path/to/carboniq-treasury-signer.private.jwk.json --restore
 
 ## 4. Treasury Settlement & Token Issuance Workflow
-- Masked Public Refs  : Absa Ghana ****1742 · MTN MoMo ****2322 (never expose raw numbers in public UI)
+- Masked Public Refs  : Absa Ghana ****1742 Â· MTN MoMo ****2322 (never expose raw numbers in public UI)
 - Fulfillment SLA     : Manual verification completes within 24 hours (GMT).
 - Option A (Browser)  : Open ${pagesBaseUrl}#admin -> load private JWK -> Mint Single Order or 1-200 Seat Batch.
-- Option B (Terminal — Single Order after credit alert):
+- Option B (Terminal â€” Single Order after credit alert):
     node scripts/issue-unlock-token.mjs CIQ-ORD-482910 RESEARCH_10K_PASS 45 5
-- Option C (Terminal — Pre-Minted Offline Cohort Batch before travel/offline periods):
+- Option C (Terminal â€” Pre-Minted Offline Cohort Batch before travel/offline periods):
     node scripts/issue-token-batch.mjs 25 UG-ACCRA-2026 RESEARCH_10K_PASS 45 5 90
   Generated CSV/TXT sheets are saved strictly inside gitignored secrets/batches/.
 

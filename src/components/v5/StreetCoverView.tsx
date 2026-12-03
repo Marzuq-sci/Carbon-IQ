@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";`nimport BeautyAdShowcaseView from "@/components/v5/BeautyAdShowcaseView";
+import React, { useMemo, useState } from "react";
 import {
   BookDocsIcon,
   GlobeTravelIcon,
@@ -256,7 +256,7 @@ export default function StreetCoverView({
         </div>
       </div>
 
-      <BeautyAdShowcaseView nightMode={nightMode} onNotify={onNotify} />
+      null
 
       {/* OFFLINE STREET & PAYMENT CHECKLIST */}
       <div className={`ciq-animate-delay-2 rounded-3xl border p-5 space-y-3.5 ${surface}`}>
