@@ -928,7 +928,7 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     needPolicyLabel: "Ɔmanfo ne Aban SDG Nkabom",
     needPolicyInst: "Anammɔn: Bue Botae & SDGs na hwɛ sɛnea ɔmanfo adwuma boa UN SDGs 13, 11, 7, 12, 3 ne 17.",
     onbRule1Title: "Ahobammɔ ne Kokoam Mmara",
-    onbRule1Body: "Nkyerɛw bank password, MoMo kokoam nɔma anaa card nɔma biara. CarbonIQ nkora obiara sika.",
+    onbRule1Body: "Nkyerɛw bank kokoam nsɛmfua, MoMo kokoam nɔma anaa card nɔma biara. CarbonIQ nkora obiara sika.",
     onbRule2Title: "Offline ne GPS Pɛpɛɛpɛ",
     onbRule2Body: "App no yɛ adwuma offline. GPS kyerɛ WGS84 ne N/S/E/W DMS pɛpɛɛpɛ sɛnea obiara renyera.",
     onbRule3Title: "CIQ1 Vouchers ne Nhwehwɛmu",
