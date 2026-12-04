@@ -442,6 +442,24 @@ export default function NewUserOnboarding() {
                     >
                       {t.missionSubtitle}
                     </p>
+                    <div data-ciq-onb-sdgs="true" className="mt-2 flex flex-wrap gap-1.5">
+                      {[
+                        { label: "SDG 13", bg: "#3F7E44", fg: "#FFFFFF" },
+                        { label: "SDG 11", bg: "#FD9D24", fg: "#111827" },
+                        { label: "SDG 7", bg: "#FCC30B", fg: "#111827" },
+                        { label: "SDG 12", bg: "#BF8B2E", fg: "#111827" },
+                        { label: "SDG 3", bg: "#4C9F38", fg: "#FFFFFF" },
+                        { label: "SDG 17", bg: "#19486A", fg: "#FFFFFF" },
+                      ].map((g) => (
+                        <span
+                          key={g.label}
+                          style={{ background: g.bg, color: g.fg }}
+                          className="rounded px-2 py-0.5 font-mono text-[10px] font-extrabold"
+                        >
+                          {g.label}
+                        </span>
+                      ))}
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-bold">{t.onbStep1Title}</h3>

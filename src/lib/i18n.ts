@@ -91,6 +91,18 @@ export interface TranslationDict {
   missionPolicyTag: string;
   missionPolicyTitle: string;
   missionPolicyBody: string;
+  // UN Sustainable Development Goals (SDGs)
+  sdgKicker: string;
+  sdgDisclaimer: string;
+  sdgCitizenLabel: string;
+  sdgPolicyLabel: string;
+  sdgModuleLabel: string;
+  sdg13Title: string;
+  sdg11Title: string;
+  sdg7Title: string;
+  sdg12Title: string;
+  sdg3Title: string;
+  sdg17Title: string;
 }
 
 const EN: TranslationDict = {
@@ -163,12 +175,34 @@ const EN: TranslationDict = {
   missionPolicyTitle: "Shape High-Impact Climate Policy",
   missionPolicyBody:
     "Use anonymized zone-level data, corridor simulations, and transparent pre-audit provenance to direct funding, infrastructure, and carbon-offset programs.",
+  sdgKicker: "Targeted UN Sustainable Development Goals (Click any SDG)",
+  sdgDisclaimer: "Aligned with UN 2030 Agenda targets (independent initiative)",
+  sdgCitizenLabel: "Citizen Action",
+  sdgPolicyLabel: "Policymaker Impact",
+  sdgModuleLabel: "Active Module",
+  sdg13Title: "Climate Action",
+  sdg11Title: "Sustainable Cities & Communities",
+  sdg7Title: "Affordable & Clean Energy",
+  sdg12Title: "Responsible Consumption & Production",
+  sdg3Title: "Good Health & Well-Being",
+  sdg17Title: "Partnerships for the Goals",
 };
 
 const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   en: EN,
   fr: {
     ...EN,
+    sdgKicker: "Objectifs de Développement Durable (ODD) Ciblés (Cliquez pour détails)",
+    sdgDisclaimer: "Aligné sur l'Agenda 2030 de l'ONU (initiative indépendante)",
+    sdgCitizenLabel: "Action Citoyenne",
+    sdgPolicyLabel: "Levier Décideurs",
+    sdgModuleLabel: "Module Actif",
+    sdg13Title: "Mesures relatives à la lutte contre les changements climatiques",
+    sdg11Title: "Villes et communautés durables",
+    sdg7Title: "Énergie propre et d'un coût abordable",
+    sdg12Title: "Consommation et production responsables",
+    sdg3Title: "Bonne santé et bien-être",
+    sdg17Title: "Partenariats pour la réalisation des objectifs",
     langLabel: "Langue",
     upgradedOs: "OS Amélioré",
     originalApp: "App Originale",
@@ -241,6 +275,17 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   es: {
     ...EN,
+    sdgKicker: "Objetivos de Desarrollo Sostenible (ODS) Prioritarios (Haz clic)",
+    sdgDisclaimer: "Alineado con la Agenda 2030 de la ONU (iniciativa independiente)",
+    sdgCitizenLabel: "Acción Ciudadana",
+    sdgPolicyLabel: "Impacto Político",
+    sdgModuleLabel: "Módulo Activo",
+    sdg13Title: "Acción por el Clima",
+    sdg11Title: "Ciudades y Comunidades Sostenibles",
+    sdg7Title: "Energía Asequible y No Contaminante",
+    sdg12Title: "Producción y Consumo Responsables",
+    sdg3Title: "Salud y Bienestar",
+    sdg17Title: "Alianzas para Lograr los Objetivos",
     langLabel: "Idioma",
     upgradedOs: "OS Mejorado",
     originalApp: "App Original",
@@ -313,6 +358,17 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   ar: {
     ...EN,
+    sdgKicker: "أهداف التنمية المستدامة المستهدفة (انقر على أي هدف)",
+    sdgDisclaimer: "متوافق مع أجندة الأمم المتحدة 2030 (مبادرة مستقلة)",
+    sdgCitizenLabel: "دور المواطن",
+    sdgPolicyLabel: "أثر صناع القرار",
+    sdgModuleLabel: "الوحدة النشطة",
+    sdg13Title: "العمل المناخي",
+    sdg11Title: "مدن ومجتمعات محلية مستدامة",
+    sdg7Title: "طاقة نظيفة وبأسعار معقولة",
+    sdg12Title: "الاستهلاك والإنتاج المسؤولان",
+    sdg3Title: "الصحة الجيدة والرفاه",
+    sdg17Title: "عقد الشراكات لتحقيق الأهداف",
     langLabel: "اللغة",
     upgradedOs: "النظام المطور",
     originalApp: "التطبيق الأصلي",
@@ -385,6 +441,17 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   tw: {
     ...EN,
+    sdgKicker: "UN SDG Botae 6 a Yɛreyɛ Ho Adwuma (Mia biara so hwɛ)",
+    sdgDisclaimer: "Ɛne UN 2030 Agenda nhyehyɛe hyia",
+    sdgCitizenLabel: "Ɔmanfo Dwumadi",
+    sdgPolicyLabel: "Aban Mpanimfo Mmoa",
+    sdgModuleLabel: "Adwumayɛbea",
+    sdg13Title: "Wim Nsakrae Ho Dwumadi",
+    sdg11Title: "Nkuro ne Mmpɔtam a Ɛkɔ So Daa",
+    sdg7Title: "Ahoɔden Pa a Ne Bo Nyɛ Den",
+    sdg12Title: "Adidie ne Nneɛmayɛ Pa",
+    sdg3Title: "Apɔwmuden ne Ahotɔ",
+    sdg17Title: "Nkabom Ma Botae No",
     langLabel: "Kasa",
     upgradedOs: "App Foforo",
     originalApp: "App Dedaw",
@@ -457,6 +524,17 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   sw: {
     ...EN,
+    sdgKicker: "Malengo 6 ya Maendeleo Endelevu (SDG) Tunayolenga (Bofya)",
+    sdgDisclaimer: "Inalingana na Ajenda ya UN 2030 (mpango huru)",
+    sdgCitizenLabel: "Hatua ya Mwananchi",
+    sdgPolicyLabel: "Athari za Sera",
+    sdgModuleLabel: "Moduli Husika",
+    sdg13Title: "Hatua Dhidi ya Tabianchi",
+    sdg11Title: "Miji na Jamii Endelevu",
+    sdg7Title: "Nishati Safi na Nafuu",
+    sdg12Title: "Matumizi na Uzalishaji Bora",
+    sdg3Title: "Afya Njema na Ustawi",
+    sdg17Title: "Ushirikiano kwa Malengo",
     langLabel: "Lugha",
     upgradedOs: "Mfumo Mpya",
     originalApp: "Programu Asili",
@@ -529,6 +607,17 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   pt: {
     ...EN,
+    sdgKicker: "Objetivos de Desenvolvimento Sustentável (ODS) Alvo (Clique)",
+    sdgDisclaimer: "Alinhado à Agenda 2030 da ONU (iniciativa independente)",
+    sdgCitizenLabel: "Ação Cidadã",
+    sdgPolicyLabel: "Impacto de Políticas",
+    sdgModuleLabel: "Módulo Ativo",
+    sdg13Title: "Ação Contra a Mudança Global do Clima",
+    sdg11Title: "Cidades e Comunidades Sustentáveis",
+    sdg7Title: "Energia Limpa e Acessível",
+    sdg12Title: "Consumo e Produção Responsáveis",
+    sdg3Title: "Saúde e Bem-Estar",
+    sdg17Title: "Parcerias e Meios de Implementação",
     langLabel: "Idioma",
     upgradedOs: "OS Atualizado",
     originalApp: "App Original",
@@ -601,6 +690,17 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   zh: {
     ...EN,
+    sdgKicker: "重点对标的联合国可持续发展目标（点击查看详情）",
+    sdgDisclaimer: "对标联合国 2030 议程目标（独立倡议）",
+    sdgCitizenLabel: "公民行动",
+    sdgPolicyLabel: "政策制定价值",
+    sdgModuleLabel: "对应模块",
+    sdg13Title: "气候行动",
+    sdg11Title: "可持续城市和社区",
+    sdg7Title: "经济适用的清洁能源",
+    sdg12Title: "负责任消费和生产",
+    sdg3Title: "良好健康与福祉",
+    sdg17Title: "促进目标实现的伙伴关系",
     langLabel: "语言",
     upgradedOs: "升级系统",
     originalApp: "原版应用",
