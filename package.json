@@ -17,7 +17,7 @@
     "@noble/post-quantum": "^0.7.0",
     "maplibre-gl": "^5.24.1",
     "next": "15.5.29",
-    "react": "19.2.7",
+    "react": "19.3.1",
     "react-dom": "19.2.7"
   },
   "devDependencies": {
