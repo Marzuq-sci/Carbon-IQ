@@ -45,6 +45,11 @@ jobs:
           npm run build
           touch out/.nojekyll
 
+      - name: Verify zero 404 assets in static export
+        env:
+          NEXT_PUBLIC_BASE_PATH: /${{ github.event.repository.name }}
+        run: node scripts/check-no-404.mjs
+
       - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
         with:
           path: ./out
