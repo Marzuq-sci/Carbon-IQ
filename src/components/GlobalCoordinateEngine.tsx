@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
+import { buildPinnedGoogleMapsUrl, formatDmsPair, parseCoordinateInput } from "../lib/geoVerify";
 
 interface GeoPreset {
   label: string;
@@ -227,6 +228,16 @@ export default function GlobalCoordinateEngine() {
     e.preventDefault();
     const term = query.trim();
     if (term.length < 2) return;
+    const direct = parseCoordinateInput(term);
+    if (direct) {
+      const lbl = `WGS84 (${formatDmsPair(direct.lat, direct.lng)})`;
+      setPlaceName(lbl);
+      setLatInput(direct.lat.toFixed(6));
+      setLngInput(direct.lng.toFixed(6));
+      setGeoMatches([]);
+      void fetchGlobalTelemetry(direct.lat, direct.lng, lbl);
+      return;
+    }
     setSearchingCity(true);
     setErrorMsg("");
 
@@ -295,7 +306,7 @@ export default function GlobalCoordinateEngine() {
         void fetchGlobalTelemetry(lat, lng, label);
       },
       () => setErrorMsg("Location permission denied."),
-      { enableHighAccuracy: false, timeout: 6000 }
+      { enableHighAccuracy: true, timeout: 9000, maximumAge: 0 }
     );
   };
 
@@ -320,9 +331,7 @@ export default function GlobalCoordinateEngine() {
       ? "var(--ciq-accent, #b45309)"
       : "#b91c1c";
 
-  const googleSatUrl = `https://www.google.com/maps/@${activeLat.toFixed(5)},${activeLng.toFixed(
-    5
-  )},15z/data=!3m1!1e3`;
+  const googleSatUrl = buildPinnedGoogleMapsUrl(activeLat, activeLng);
   const googleTransitUrl = `https://www.google.com/maps/dir/?api=1&destination=${activeLat.toFixed(
     5
   )},${activeLng.toFixed(5)}&travelmode=transit`;

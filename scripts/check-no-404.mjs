@@ -11,7 +11,7 @@ function extractAssetUrls(html) {
   let m;
   while ((m = attrRe.exec(html)) !== null) {
     const raw = m[1].trim();
-    if (!raw || /^(https?:|mailto:|tel:|sms:|data:|blob:|javascript:)/i.test(raw)) continue;
+    if (!raw || /^(https?:|mailto:|tel:|sms:|data:|blob:|javascript:|geo:|maps:)/i.test(raw)) continue;
     urls.add(raw);
   }
   return [...urls];
