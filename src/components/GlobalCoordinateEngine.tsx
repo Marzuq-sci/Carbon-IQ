@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import { useI18n } from "../lib/i18n";
+import LanguageSwitcher from "./LanguageSwitcher";
 
 interface GeoPreset {
   label: string;
@@ -50,7 +52,7 @@ const GLOBAL_PRESETS: GeoPreset[] = [
   { label: "Accra", region: "Ghana", lat: 5.6037, lng: -0.1870 },
   { label: "London", region: "UK", lat: 51.5072, lng: -0.1276 },
   { label: "Nairobi", region: "Kenya", lat: -1.2921, lng: 36.8219 },
-  { label: "New York", region: "USA", lat: 40.7128, lng: -74.0060 },
+  { label: "Cairo", region: "Egypt", lat: 30.0444, lng: 31.2357 },
   { label: "Sao Paulo", region: "Brazil", lat: -23.5505, lng: -46.6333 },
   { label: "Mumbai", region: "India", lat: 19.0760, lng: 72.8777 },
   { label: "Tokyo", region: "Japan", lat: 35.6762, lng: 139.6503 },
@@ -58,13 +60,8 @@ const GLOBAL_PRESETS: GeoPreset[] = [
 
 const CLIMATE_US_BENCHMARKS = [
   {
-    label: "Global Climate Dashboard",
+    label: "Global Climate Dashboard (Climate.us)",
     detail: "Atmospheric CO2, Annual Greenhouse Gas Index, surface temperature, ocean heat, sea level, and ENSO trackers.",
-    href: "https://www.climate.us/",
-  },
-  {
-    label: "Data Snapshots & Maps",
-    detail: "Macro visual baselines for pairing local street/satellite telemetry with planetary climate indicators.",
     href: "https://www.climate.us/",
   },
   {
@@ -77,35 +74,6 @@ const CLIMATE_US_BENCHMARKS = [
 function formatNum(val: number | null, digits = 1, unit = ""): string {
   if (val === null || !Number.isFinite(val)) return "—";
   return `${val.toFixed(digits)}${unit ? ` ${unit}` : ""}`;
-}
-
-function classifyExposure(pm25: number | null): { label: string; color: string; guidance: string } {
-  if (pm25 === null || !Number.isFinite(pm25)) {
-    return {
-      label: "Awaiting Telemetry",
-      color: "var(--ciq-muted, #57534e)",
-      guidance: "Query any global city or GPS coordinate to inspect satellite atmospheric readings.",
-    };
-  }
-  if (pm25 <= 15) {
-    return {
-      label: "Low Particulate Load (WHO 24h Band)",
-      color: "var(--ciq-signal, #15803d)",
-      guidance: "Favorable ambient corridor conditions for cycling, walking, and outdoor transit.",
-    };
-  }
-  if (pm25 <= 35) {
-    return {
-      label: "Moderate Soot / Aerosol Load",
-      color: "var(--ciq-accent, #b45309)",
-      guidance: "Prefer off-peak transit corridors and verify street-level peaks with local humidity-calibrated nodes.",
-    };
-  }
-  return {
-    label: "Elevated Particulate / SLCP Alert",
-    color: "#b91c1c",
-    guidance: "High PM2.5 plume detected on regional grid; shift heavy exertion indoors and use clean-air transit routes.",
-  };
 }
 
 function safeReadCache(): SatelliteSnapshot | null {
@@ -123,11 +91,12 @@ function safeWriteCache(snap: SatelliteSnapshot): void {
     if (typeof window === "undefined") return;
     window.localStorage.setItem(CACHE_KEY, JSON.stringify(snap));
   } catch {
-    // Ignore storage restrictions
+    // Ignore restricted storage
   }
 }
 
 export default function GlobalCoordinateEngine() {
+  const { t, dir, meta } = useI18n();
   const [query, setQuery] = useState<string>("");
   const [geoMatches, setGeoMatches] = useState<GeoResult[]>([]);
   const [placeName, setPlaceName] = useState<string>("Accra, Ghana");
@@ -158,9 +127,7 @@ export default function GlobalCoordinateEngine() {
           `&timezone=GMT`;
 
         const res = await fetch(camsUrl, { signal: controller.signal });
-        if (!res.ok) {
-          throw new Error(`Satellite telemetry HTTP ${res.status}`);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = (await res.json()) as { current?: Record<string, number | null | undefined> };
         const cur = data.current || {};
 
@@ -190,20 +157,15 @@ export default function GlobalCoordinateEngine() {
         const cached = safeReadCache();
         if (cached) {
           setSnapshot({ ...cached, source: "CACHED_OFFLINE" });
-          setErrorMsg(
-            "Live satellite feed unreachable (offline or blocked) — displaying last cached telemetry snapshot."
-          );
+          setErrorMsg("Offline cache loaded.");
         } else {
-          setErrorMsg(
-            "Unable to reach live CAMS satellite API right now. Google Maps satellite deep-links still work below."
-          );
+          setErrorMsg("Satellite feed unreachable right now. Google Maps deep-links remain active.");
         }
       } finally {
         clearTimeout(timer);
         setLoading(false);
       }
 
-      // Optional non-blocking Climate TRACE nearby source lookup
       try {
         const traceController = new AbortController();
         const traceTimer = setTimeout(() => traceController.abort(), 7000);
@@ -237,12 +199,11 @@ export default function GlobalCoordinateEngine() {
             );
           } else {
             setTraceAssets([]);
-            setTraceNote("No nearby point assets returned for this query — inspect the full global Climate TRACE map.");
+            setTraceNote("Inspect full global inventory on Climate TRACE.");
           }
         }
       } catch {
         setTraceAssets([]);
-        setTraceNote("Climate TRACE live lookup skipped offline — use the direct global map link below.");
       }
     },
     []
@@ -269,14 +230,14 @@ export default function GlobalCoordinateEngine() {
     try {
       const geoUrl = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(
         term
-      )}&count=5&language=en&format=json`;
+      )}&count=5&language=${encodeURIComponent(meta.geoApiLang)}&format=json`;
       const res = await fetch(geoUrl);
       if (!res.ok) throw new Error("Geocoding failed");
       const data = (await res.json()) as { results?: GeoResult[] };
       const results = Array.isArray(data.results) ? data.results : [];
       setGeoMatches(results);
       if (results.length === 0) {
-        setErrorMsg(`No global city matched "${term}". Try entering latitude and longitude directly.`);
+        setErrorMsg(`No match for "${term}".`);
       } else if (results.length === 1) {
         const r = results[0];
         const label = [r.name, r.admin1, r.country].filter(Boolean).join(", ");
@@ -287,7 +248,7 @@ export default function GlobalCoordinateEngine() {
         void fetchGlobalTelemetry(r.latitude, r.longitude, label);
       }
     } catch {
-      setErrorMsg("City search unavailable offline — select a preset or enter GPS coordinates manually.");
+      setErrorMsg("Geocoding unavailable offline.");
     } finally {
       setSearchingCity(false);
     }
@@ -307,7 +268,7 @@ export default function GlobalCoordinateEngine() {
     const lat = Number(latInput);
     const lng = Number(lngInput);
     if (!Number.isFinite(lat) || !Number.isFinite(lng) || lat < -90 || lat > 90 || lng < -180 || lng > 180) {
-      setErrorMsg("Enter valid latitude (-90 to 90) and longitude (-180 to 180).");
+      setErrorMsg("Invalid latitude/longitude.");
       return;
     }
     const label = `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
@@ -317,27 +278,44 @@ export default function GlobalCoordinateEngine() {
 
   const handleUseMyLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
-      setErrorMsg("Geolocation is unavailable in this browser.");
+      setErrorMsg("Geolocation unavailable.");
       return;
     }
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const lat = pos.coords.latitude;
         const lng = pos.coords.longitude;
-        const label = `My GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
+        const label = `GPS (${lat.toFixed(4)}, ${lng.toFixed(4)})`;
         setPlaceName(label);
         setLatInput(lat.toFixed(4));
         setLngInput(lng.toFixed(4));
         void fetchGlobalTelemetry(lat, lng, label);
       },
-      () => setErrorMsg("Location permission denied — search any city or pick a global preset."),
+      () => setErrorMsg("Location permission denied."),
       { enableHighAccuracy: false, timeout: 6000 }
     );
   };
 
   const activeLat = snapshot ? snapshot.lat : Number(latInput) || 5.6037;
   const activeLng = snapshot ? snapshot.lng : Number(lngInput) || -0.1870;
-  const exposure = classifyExposure(snapshot?.pm25 ?? null);
+
+  const pm25Val = snapshot?.pm25 ?? null;
+  const exposureLabel =
+    pm25Val === null
+      ? t.gceExpAwait
+      : pm25Val <= 15
+      ? t.gceExpLow
+      : pm25Val <= 35
+      ? t.gceExpMod
+      : t.gceExpHigh;
+  const exposureColor =
+    pm25Val === null
+      ? "var(--ciq-muted, #57534e)"
+      : pm25Val <= 15
+      ? "var(--ciq-signal, #15803d)"
+      : pm25Val <= 35
+      ? "var(--ciq-accent, #b45309)"
+      : "#b91c1c";
 
   const googleSatUrl = `https://www.google.com/maps/@${activeLat.toFixed(5)},${activeLng.toFixed(
     5
@@ -351,12 +329,9 @@ export default function GlobalCoordinateEngine() {
 
   return (
     <section
-      aria-label="Global Coordinate and Satellite Telemetry Engine"
-      style={{
-        maxWidth: 1180,
-        margin: "20px auto",
-        padding: "0 16px",
-      }}
+      dir={dir}
+      aria-label={t.gceTitle}
+      style={{ maxWidth: 1180, margin: "20px auto", padding: "0 16px" }}
     >
       <div
         style={{
@@ -372,23 +347,19 @@ export default function GlobalCoordinateEngine() {
               style={{ color: "var(--ciq-accent, #b45309)" }}
               className="text-[11px] font-bold uppercase tracking-wider"
             >
-              Global Coordinate Engine · Copernicus CAMS Satellite · Google Maps · Climate TRACE · Climate.us
+              {t.gceKicker}
             </div>
-            <h2 className="mt-1 text-lg font-bold">
-              Planetary Air, GHG &amp; Corridor Telemetry — Any City or GPS Coordinate
-            </h2>
+            <h2 className="mt-1 text-lg font-bold">{t.gceTitle}</h2>
             <p
               style={{ color: "var(--ciq-muted, #57534e)" }}
               className="mt-1 text-xs leading-relaxed"
             >
-              No hardcoded country lock-in: query any coordinate on Earth for live Copernicus CAMS
-              satellite/reanalysis air and GHG telemetry, open Google Maps Satellite and low-emission
-              corridors, cross-check Climate TRACE satellite inventories, and frame local readings
-              against macro Climate.us global baselines.
+              {t.gceSubtitle}
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <LanguageSwitcher compact />
             <span
               style={{
                 background: "var(--ciq-surface-alt, #ede5d6)",
@@ -400,27 +371,19 @@ export default function GlobalCoordinateEngine() {
               }}
               className="rounded-full border px-3 py-1 font-mono text-[11px] font-bold"
             >
-              {loading
-                ? "SYNCING SATELLITE..."
-                : snapshot?.source === "LIVE_CAMS"
-                ? "LIVE CAMS SATELLITE"
-                : "OFFLINE CACHE READY"}
+              {loading ? t.gceSyncing : snapshot?.source === "LIVE_CAMS" ? t.gceLive : t.gceOffline}
             </span>
             <button
               type="button"
               onClick={handleUseMyLocation}
-              style={{
-                background: "var(--ciq-accent, #b45309)",
-                color: "#ffffff",
-              }}
+              style={{ background: "var(--ciq-accent, #b45309)", color: "#ffffff" }}
               className="min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-semibold"
             >
-              Use My GPS
+              {t.gceUseGps}
             </button>
           </div>
         </div>
 
-        {/* Global Presets across continents */}
         <div className="mt-3 flex flex-wrap gap-1.5">
           {GLOBAL_PRESETS.map((p) => (
             <button
@@ -434,14 +397,10 @@ export default function GlobalCoordinateEngine() {
                 void fetchGlobalTelemetry(p.lat, p.lng, label);
               }}
               style={{
-                background:
-                  placeName.startsWith(p.label)
-                    ? "var(--ciq-accent, #b45309)"
-                    : "var(--ciq-surface-alt, #ede5d6)",
-                color:
-                  placeName.startsWith(p.label)
-                    ? "#ffffff"
-                    : "var(--ciq-ink, #1c1917)",
+                background: placeName.startsWith(p.label)
+                  ? "var(--ciq-accent, #b45309)"
+                  : "var(--ciq-surface-alt, #ede5d6)",
+                color: placeName.startsWith(p.label) ? "#ffffff" : "var(--ciq-ink, #1c1917)",
                 borderColor: "var(--ciq-border, #d6cbb8)",
               }}
               className="rounded-full border px-3 py-1 text-xs font-semibold transition"
@@ -451,15 +410,14 @@ export default function GlobalCoordinateEngine() {
           ))}
         </div>
 
-        {/* Search any city or enter raw Lat/Lng */}
         <div className="mt-4 grid gap-3 lg:grid-cols-2">
           <form onSubmit={handleCitySearch} className="flex flex-wrap gap-2">
             <input
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search any city worldwide (e.g. Lagos, Berlin, Jakarta, Cairo)..."
-              aria-label="Search any global city"
+              placeholder={t.gceSearchPlaceholder}
+              aria-label={t.gceLocateCity}
               style={{
                 background: "var(--ciq-bg, #f6f1e7)",
                 color: "var(--ciq-ink, #1c1917)",
@@ -470,13 +428,10 @@ export default function GlobalCoordinateEngine() {
             <button
               type="submit"
               disabled={searchingCity}
-              style={{
-                background: "var(--ciq-accent, #b45309)",
-                color: "#ffffff",
-              }}
+              style={{ background: "var(--ciq-accent, #b45309)", color: "#ffffff" }}
               className="min-h-[38px] rounded-lg px-4 py-2 text-xs font-semibold"
             >
-              {searchingCity ? "Searching..." : "Locate City"}
+              {searchingCity ? t.gceSearching : t.gceLocateCity}
             </button>
           </form>
 
@@ -485,7 +440,7 @@ export default function GlobalCoordinateEngine() {
               type="text"
               value={latInput}
               onChange={(e) => setLatInput(e.target.value)}
-              placeholder="Latitude"
+              placeholder="Lat"
               aria-label="Latitude"
               style={{
                 background: "var(--ciq-bg, #f6f1e7)",
@@ -498,7 +453,7 @@ export default function GlobalCoordinateEngine() {
               type="text"
               value={lngInput}
               onChange={(e) => setLngInput(e.target.value)}
-              placeholder="Longitude"
+              placeholder="Lng"
               aria-label="Longitude"
               style={{
                 background: "var(--ciq-bg, #f6f1e7)",
@@ -517,12 +472,11 @@ export default function GlobalCoordinateEngine() {
               }}
               className="min-h-[38px] rounded-lg border px-4 py-2 text-xs font-semibold"
             >
-              Fetch Coordinates
+              {t.gceFetchCoords}
             </button>
           </form>
         </div>
 
-        {/* City Disambiguation Picker */}
         {geoMatches.length > 0 && (
           <div className="mt-2.5 flex flex-wrap gap-2">
             {geoMatches.map((g, idx) => {
@@ -545,11 +499,8 @@ export default function GlobalCoordinateEngine() {
           </div>
         )}
 
-        {errorMsg && (
-          <p className="mt-2.5 text-xs font-semibold text-red-700">{errorMsg}</p>
-        )}
+        {errorMsg && <p className="mt-2.5 text-xs font-semibold text-red-700">{errorMsg}</p>}
 
-        {/* Active Coordinate Summary & Exposure Classification */}
         <div
           style={{
             background: "var(--ciq-bg, #f6f1e7)",
@@ -559,34 +510,27 @@ export default function GlobalCoordinateEngine() {
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-sm font-bold">
-              Active Pin: {snapshot?.placeName || placeName}{" "}
+              {t.gceActivePin}: {snapshot?.placeName || placeName}{" "}
               <span className="font-mono text-xs font-normal opacity-80">
                 ({activeLat.toFixed(4)}, {activeLng.toFixed(4)})
               </span>
             </div>
-            <div
-              style={{ color: exposure.color }}
-              className="text-xs font-bold"
-            >
-              {exposure.label}
+            <div style={{ color: exposureColor }} className="text-xs font-bold">
+              {exposureLabel}
             </div>
           </div>
-          <p
-            style={{ color: "var(--ciq-muted, #57534e)" }}
-            className="mt-1 text-xs leading-relaxed"
-          >
-            {exposure.guidance}
-          </p>
 
-          {/* Telemetry Grid */}
           <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
             {[
-              { label: "PM2.5 (Soot)", val: formatNum(snapshot?.pm25 ?? null, 1, "ug/m3") },
-              { label: "PM10 / Dust", val: formatNum(snapshot?.pm10 ?? null, 1, "ug/m3") },
-              { label: "NO2 (Exhaust)", val: formatNum(snapshot?.no2 ?? null, 1, "ug/m3") },
-              { label: "Ozone (O3)", val: formatNum(snapshot?.ozone ?? null, 1, "ug/m3") },
+              { label: "PM2.5", val: formatNum(snapshot?.pm25 ?? null, 1, "ug/m3") },
+              { label: "PM10", val: formatNum(snapshot?.pm10 ?? null, 1, "ug/m3") },
+              { label: "NO2", val: formatNum(snapshot?.no2 ?? null, 1, "ug/m3") },
+              { label: "O3", val: formatNum(snapshot?.ozone ?? null, 1, "ug/m3") },
               { label: "CO2 (CAMS)", val: formatNum(snapshot?.co2Ppm ?? null, 0, "ppm") },
-              { label: "US / EU AQI", val: `${formatNum(snapshot?.usAqi ?? null, 0)} / ${formatNum(snapshot?.euAqi ?? null, 0)}` },
+              {
+                label: "US / EU AQI",
+                val: `${formatNum(snapshot?.usAqi ?? null, 0)} / ${formatNum(snapshot?.euAqi ?? null, 0)}`,
+              },
             ].map((m) => (
               <div
                 key={m.label}
@@ -606,36 +550,17 @@ export default function GlobalCoordinateEngine() {
               </div>
             ))}
           </div>
-
-          <div
-            style={{ color: "var(--ciq-muted, #57534e)" }}
-            className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-[11px]"
-          >
-            <span>
-              Satellite grid resolution (~10-45 km CAMS reanalysis). Pair with optional humidity-calibrated
-              ESP32 street nodes for hyper-local verification.
-            </span>
-            {snapshot && (
-              <span className="font-mono">
-                UTC: {snapshot.fetchedAtUtc.slice(0, 19).replace("T", " ")}
-              </span>
-            )}
-          </div>
         </div>
 
-        {/* Google Maps Satellite & Low-Emission Corridor Deep-Links */}
         <div className="mt-3.5 flex flex-wrap gap-2">
           <a
             href={googleSatUrl}
             target="_blank"
             rel="noopener noreferrer"
-            style={{
-              background: "var(--ciq-accent, #b45309)",
-              color: "#ffffff",
-            }}
+            style={{ background: "var(--ciq-accent, #b45309)", color: "#ffffff" }}
             className="inline-flex min-h-[38px] items-center rounded-lg px-3.5 py-2 text-xs font-semibold no-underline"
           >
-            Open Google Maps Satellite View ↗
+            {t.gceOpenSat}
           </a>
           <a
             href={googleTransitUrl}
@@ -648,7 +573,7 @@ export default function GlobalCoordinateEngine() {
             }}
             className="inline-flex min-h-[38px] items-center rounded-lg border px-3.5 py-2 text-xs font-semibold no-underline"
           >
-            Google Maps Public Transit Corridor ↗
+            {t.gceOpenTransit}
           </a>
           <a
             href={googleCycleUrl}
@@ -661,11 +586,10 @@ export default function GlobalCoordinateEngine() {
             }}
             className="inline-flex min-h-[38px] items-center rounded-lg border px-3.5 py-2 text-xs font-semibold no-underline"
           >
-            Clean-Air Cycling Corridor ↗
+            {t.gceOpenCycle}
           </a>
         </div>
 
-        {/* Climate TRACE + Climate.us Macro Global Context */}
         <div className="mt-4 grid gap-3 md:grid-cols-2">
           <div
             style={{
@@ -674,16 +598,11 @@ export default function GlobalCoordinateEngine() {
             }}
             className="rounded-lg border p-3.5"
           >
-            <div className="text-xs font-bold">
-              Climate TRACE · Satellite Emissions Sources
-            </div>
+            <div className="text-xs font-bold">{t.gceTraceTitle}</div>
             {traceAssets.length > 0 ? (
               <ul className="mt-2 space-y-1.5 text-xs">
                 {traceAssets.map((a, idx) => (
-                  <li
-                    key={`${a.name}-${idx}`}
-                    className="flex flex-wrap items-center justify-between gap-2"
-                  >
+                  <li key={`${a.name}-${idx}`} className="flex flex-wrap items-center justify-between gap-2">
                     <span>
                       <strong>{a.name}</strong> ({a.sector})
                     </span>
@@ -696,12 +615,8 @@ export default function GlobalCoordinateEngine() {
                 ))}
               </ul>
             ) : (
-              <p
-                style={{ color: "var(--ciq-muted, #57534e)" }}
-                className="mt-1.5 text-xs leading-relaxed"
-              >
-                {traceNote ||
-                  "Global satellite-verified source inventory across power, transport, waste, and heavy industry."}
+              <p style={{ color: "var(--ciq-muted, #57534e)" }} className="mt-1.5 text-xs leading-relaxed">
+                {traceNote || "Global satellite-verified source inventory across power, transport, waste, and heavy industry."}
               </p>
             )}
           </div>
@@ -713,9 +628,7 @@ export default function GlobalCoordinateEngine() {
             }}
             className="rounded-lg border p-3.5"
           >
-            <div className="text-xs font-bold">
-              Climate.us &amp; Planetary Reference Baselines
-            </div>
+            <div className="text-xs font-bold">{t.gceClimateUsTitle}</div>
             <div className="mt-2 space-y-1.5">
               {CLIMATE_US_BENCHMARKS.map((item) => (
                 <div key={item.label} className="text-xs leading-relaxed">
@@ -728,9 +641,7 @@ export default function GlobalCoordinateEngine() {
                   >
                     {item.label} ↗
                   </a>{" "}
-                  <span style={{ color: "var(--ciq-muted, #57534e)" }}>
-                    — {item.detail}
-                  </span>
+                  <span style={{ color: "var(--ciq-muted, #57534e)" }}>— {item.detail}</span>
                 </div>
               ))}
             </div>

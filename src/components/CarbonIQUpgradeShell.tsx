@@ -2,6 +2,8 @@
 import * as React from "react";
 import "../styles/carboniq-tokens.css";
 import AdminTreasuryConsole from "./AdminTreasuryConsole";
+import LanguageSwitcher from "./LanguageSwitcher";
+import { useI18n } from "../lib/i18n";
 
 type ThemeKey = "harmattan" | "obsidian" | "savanna";
 type WorkspaceMode = "omni" | "legacy" | "admin";
@@ -20,8 +22,8 @@ const THEMES: { id: ThemeKey; label: string }[] = [
 const PITCH_SLIDES = [
   {
     kicker: "01 · SOVEREIGN URBAN TELEMETRY",
-    title: "CarbonIQ — Urban Carbon Economy & Telemetry OS",
-    body: "Non-custodial MRV, urban mobility intelligence, and microgrid optimization built for Greater Accra (GAMA) with offline-first edge continuity.",
+    title: "CarbonIQ — Global Carbon Economy & Telemetry OS",
+    body: "Non-custodial MRV, multi-language planetary satellite telemetry, and microgrid optimization with offline-first edge continuity.",
     metrics: [
       { label: "Routing Optimization", value: "QUBO + ST-GNN" },
       { label: "Preprint Archive", value: "DOI 10.5281/zenodo.24608640" },
@@ -31,9 +33,9 @@ const PITCH_SLIDES = [
   {
     kicker: "02 · REGULATORY BOUNDARY",
     title: "Act 987 Non-Custodial Posture & Zero Credential Surface",
-    body: "Strict separation from licensed deposit takers, e-money issuers, and payment switches under Act 987. Zero PIN, zero password, and zero OTP collection.",
+    body: "Strict separation from licensed deposit takers, e-money issuers, and payment switches under Act 987. Zero wallet passcode, password, or OTP collection.",
     metrics: [
-      { label: "Credential Surface", value: "0 PIN / 0 OTP" },
+      { label: "Credential Surface", value: "Zero Passcode / 0 OTP" },
       { label: "Treasury Bank", value: "Absa ****1742 (Invoice)" },
       { label: "Treasury MoMo", value: "MTN ****2322 (Invoice)" },
     ],
@@ -74,6 +76,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
   LegacyAppComponent,
   OmniAppComponent,
 }) => {
+  const { t, dir } = useI18n();
   const defaultPublicMode: WorkspaceMode = OmniAppComponent ? "omni" : "legacy";
 
   const [theme, setTheme] = React.useState<ThemeKey>(() => {
@@ -147,7 +150,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
   const currentSlide = PITCH_SLIDES[slideIndex];
 
   return (
-    <div className="ciq-shell" data-ciq-theme={theme}>
+    <div className="ciq-shell" data-ciq-theme={theme} dir={dir}>
       <header className="ciq-topbar">
         <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
           <span
@@ -166,6 +169,8 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
         </div>
 
         <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
+          <LanguageSwitcher compact />
+
           <div className="ciq-pill-group">
             {OmniAppComponent && (
               <button
@@ -173,7 +178,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
                 className={`ciq-btn ${mode === "omni" ? "ciq-btn-active" : ""}`}
                 onClick={() => switchMode("omni")}
               >
-                Upgraded OS
+                {t.upgradedOs}
               </button>
             )}
             <button
@@ -181,19 +186,19 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
               className={`ciq-btn ${mode === "legacy" ? "ciq-btn-active" : ""}`}
               onClick={() => switchMode("legacy")}
             >
-              Original App
+              {t.originalApp}
             </button>
           </div>
 
           <div className="ciq-pill-group">
-            {THEMES.map((t) => (
+            {THEMES.map((th) => (
               <button
-                key={t.id}
+                key={th.id}
                 type="button"
-                className={`ciq-btn ${theme === t.id ? "ciq-btn-active" : ""}`}
-                onClick={() => setTheme(t.id)}
+                className={`ciq-btn ${theme === th.id ? "ciq-btn-active" : ""}`}
+                onClick={() => setTheme(th.id)}
               >
-                {t.label}
+                {th.label}
               </button>
             ))}
           </div>
@@ -206,13 +211,13 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
               setDeckOpen(true);
             }}
           >
-            Pitch Deck ({PITCH_SLIDES.length})
+            {t.pitchDeck} ({PITCH_SLIDES.length})
           </button>
         </div>
       </header>
 
       <main>
-        <React.Suspense fallback={<div style={{ padding: 32, textAlign: "center" }}>Loading CarbonIQ...</div>}>
+        <React.Suspense fallback={<div style={{ padding: 32, textAlign: "center" }}>{t.loading}</div>}>
           {mode === "admin" ? (
             <AdminTreasuryConsole onExitAdmin={() => switchMode(defaultPublicMode)} />
           ) : mode === "omni" && OmniAppComponent ? (
@@ -224,13 +229,13 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
       </main>
 
       {deckOpen && (
-        <section className="ciq-deck-overlay" aria-modal="true" role="dialog">
+        <section className="ciq-deck-overlay" aria-modal="true" role="dialog" dir={dir}>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="ciq-mono" style={{ fontSize: 12, color: "var(--ciq-accent)" }}>
               {currentSlide.kicker}
             </span>
             <button type="button" className="ciq-btn" onClick={() => setDeckOpen(false)}>
-              Close (Esc)
+              {t.closeEsc}
             </button>
           </div>
 
@@ -249,7 +254,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
 
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="ciq-mono" style={{ fontSize: 12, color: "var(--ciq-muted)" }}>
-              Slide {slideIndex + 1} / {PITCH_SLIDES.length} · Use ← / → arrows
+              {slideIndex + 1} / {PITCH_SLIDES.length}
             </span>
             <div style={{ display: "flex", gap: 8 }}>
               <button
@@ -258,7 +263,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
                 disabled={slideIndex === 0}
                 onClick={() => setSlideIndex((i) => Math.max(i - 1, 0))}
               >
-                Previous
+                {t.previous}
               </button>
               <button
                 type="button"
@@ -266,7 +271,7 @@ export const CarbonIQUpgradeShell: React.FC<CarbonIQUpgradeShellProps> = ({
                 disabled={slideIndex === PITCH_SLIDES.length - 1}
                 onClick={() => setSlideIndex((i) => Math.min(i + 1, PITCH_SLIDES.length - 1))}
               >
-                Next Slide
+                {t.nextSlide}
               </button>
             </div>
           </div>
