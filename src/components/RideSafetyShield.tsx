@@ -178,7 +178,7 @@ const EMERGENCY_DIRECTORY: EmergencyLine[] = [
     service: "EU Non-Emergency Medical On-Call Service",
     number: "116117",
     channel: "CALL",
-    availability: "Participating EU States (e.g., Finland, Germany)",
+    availability: "Participating EU States (e.g., Global Corridor, Germany)",
     description: "Urgent but non-life-threatening medical guidance outside standard clinic hours.",
   },
   {

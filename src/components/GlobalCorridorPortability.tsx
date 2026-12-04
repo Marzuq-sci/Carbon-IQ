@@ -21,7 +21,7 @@ const CORRIDORS: Record<CorridorKey, CorridorSpec> = {
   EU_CBAM: {
     key: "EU_CBAM",
     label: "★ EU CBAM Corridor",
-    jurisdiction: "EU Single Market (Finland / Slovakia)",
+    jurisdiction: "EU Single Market (Global / EU Corridors)",
     currency: "EUR (€)",
     sampleFareOrMass: "1,420.5 kg secondary metal batch",
     co2eDeltaKg: "Gate + Hub Weighbridge Locked",

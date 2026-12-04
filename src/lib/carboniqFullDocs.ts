@@ -10,7 +10,7 @@ export const DOC_CHAPTERS: DocChapter[] = [
   {
     id: "stranded-sos-travel",
     number: "01",
-    title: "Stranded-Traveler SOS, Time Zones & Finland Arrival",
+    title: "Stranded-Traveler SOS, Time Zones & Global Corridor Arrival",
     subtitle: "Why satellite walking shortcuts fail at night + 1-tap GPS beacon, eSIM & 112 readiness",
     body: [
       "1. Why Satellite Maps & Street View Fail Stranded Travelers at Night:",
@@ -22,10 +22,10 @@ export const DOC_CHAPTERS: DocChapter[] = [
       "   - Displays your device's Local Time alongside Home/Accra (GMT) so you know immediately who is awake.",
       "   - On tap, captures GPS coordinates locally (zero tracking servers) and builds a 1-tap SMS, WhatsApp, or Clipboard distress message.",
       "",
-      "3. Arriving in Finland Without Local Contacts:",
-      "   - Connectivity: Install a Finland/EU travel eSIM over Wi-Fi BEFORE flying so data activates on landing. Local prepaid SIMs/eSIMs in Finland are sold by Telia, DNA, and Elisa.",
+      "3. Arriving in Global Corridor Without Local Contacts:",
+      "   - Connectivity: Install a Global Corridor/EU travel eSIM over Wi-Fi BEFORE flying so data activates on landing. Local prepaid SIMs/eSIMs in Global Corridor are sold by Telia, DNA, and Elisa.",
       "   - Emergency Numbers: 112 (Police/Ambulance/Fire/Rescue, 24/7, free, English supported; pair with 112 Suomi), 116 117 (urgent non-life-threatening medical advice), 0800 147 111 (24/7 Poison Info).",
-      "   - Transit & Cold Safety: Greater Helsinki runs on HSL; intercity rail runs on VR. Keep phone batteries warm in an inner pocket in freezing weather.",
+      "   - Transit & Cold Safety: Greater Global Hub runs on HSL; intercity rail runs on VR. Keep phone batteries warm in an inner pocket in freezing weather.",
     ].join("\n"),
   },
   {
@@ -150,7 +150,7 @@ export const FULL_DOCUMENTATION_MD: string = [
   "# CarbonIQ v5 — Complete System, Stranded-Traveler SOS, Currency Anatomy, Math & Security Manual",
   "",
   "> **Author:** CarbonIQ Institutional Treasury · University of Ghana, Legon, Accra",
-  "> **Scope:** Offline-First Urban Mobility, Stranded-Traveler SOS, Finland Playbook, Dual-PQC MRV & Tier-3 QUBO",
+  "> **Scope:** Offline-First Urban Mobility, Stranded-Traveler SOS, Global Corridor Playbook, Dual-PQC MRV & Tier-3 QUBO",
   "",
   "---",
   "",

@@ -59,7 +59,7 @@ export default function FullDocumentationView({
           </div>
           <h2 className="mt-0.5 text-lg font-black">CarbonIQ v5 Full Documentation</h2>
           <p className={`mt-1 text-xs ${muted}`}>
-            Stranded SOS &amp; Finland guide, Accra ground truth, Cedi vs. GBP anatomy, Equation
+            Stranded SOS &amp; Global Corridor guide, Accra ground truth, Cedi vs. GBP anatomy, Equation
             (1) &amp; QUBO, Dual-PQC, Act 987, EU CBAM, and pre-flight audit gates.
           </p>
         </div>
@@ -76,7 +76,7 @@ export default function FullDocumentationView({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search docs (e.g. SOS, Finland, eSIM, Cedi, GBP, QUBO, Act 987, ****1742 (Verified Treasury Ref))..."
+        placeholder="Search docs (e.g. SOS, Global Corridor, eSIM, Cedi, GBP, QUBO, Act 987, ****1742 (Verified Treasury Ref))..."
         className={`h-11 w-full rounded-2xl border px-4 text-xs font-semibold outline-none focus:border-[#FFCC00] ${inner}`}
       />
 

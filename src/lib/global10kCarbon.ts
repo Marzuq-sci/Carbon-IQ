@@ -39,7 +39,7 @@ export interface Global10kResult {
 
 export const GLOBAL_10K_REGIONS: Global10kRegion[] = [
   { id: "GH-ACC", name: "Greater Accra & West Africa Hub", hub: "Accra / Tema BSF & Port", unitOffset: 0, unitCount: 1600, baseIntensityFactor: 1.0, solarShare: 0.34 },
-  { id: "EU-NORD", name: "Nordic & Baltic CBAM Corridor", hub: "Helsinki / Tallinn Rail-Port", unitOffset: 1600, unitCount: 1700, baseIntensityFactor: 0.72, solarShare: 0.42 },
+  { id: "EU-NORD", name: "Nordic & Baltic CBAM Corridor", hub: "Global Hub / Tallinn Rail-Port", unitOffset: 1600, unitCount: 1700, baseIntensityFactor: 0.72, solarShare: 0.42 },
   { id: "EU-CENT", name: "Central & Western EU Freight Grid", hub: "Rotterdam / Rhine-Alpine", unitOffset: 3300, unitCount: 1800, baseIntensityFactor: 0.85, solarShare: 0.38 },
   { id: "AF-SAH", name: "Sub-Saharan & East African Corridors", hub: "Nairobi / Lagos / Kigali", unitOffset: 5100, unitCount: 1600, baseIntensityFactor: 1.12, solarShare: 0.46 },
   { id: "AS-PAC", name: "Indo-Pacific Low-Carbon Maritime & VPP", hub: "Singapore / Yokohama / Chennai", unitOffset: 6700, unitCount: 1700, baseIntensityFactor: 0.94, solarShare: 0.36 },

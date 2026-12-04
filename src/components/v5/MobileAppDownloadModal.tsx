@@ -97,7 +97,7 @@ export default function MobileAppDownloadModal({
             </div>
             <p className={`text-xs leading-relaxed ${muted}`}>
               Installs full CarbonIQ v5 offline on Android—including the Stranded SOS Beacon,
-              Finland arrival hub, Accra rail ground truth, and 9-chapter manual.
+              Global Corridor arrival hub, Accra rail ground truth, and 9-chapter manual.
             </p>
             <div className="grid gap-2 sm:grid-cols-2">
               <a

@@ -56,7 +56,7 @@ export default function MobilityGroundTruthView({
   const [distanceKm, setDistanceKm] = useState<number>(14);
   const [trotroPax, setTrotroPax] = useState<number>(14);
   const [qbsPax, setQbsPax] = useState<number>(48);
-  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) -> Helsinki (HEL)");
+  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) -> Global Hub (GPS)");
   const [tripDate, setTripDate] = useState<string>("2026-12-10");
 
   const modalRows = useMemo(() => {
@@ -270,8 +270,8 @@ export default function MobilityGroundTruthView({
                 onChange={(e) => setTripRoute(e.target.value)}
                 className={`h-11 w-full rounded-xl border px-3 text-xs font-semibold ${inner}`}
               >
-                <option value="Accra (ACC) -> Helsinki (HEL)">Accra (ACC) -&gt; Helsinki (HEL)</option>
-                <option value="Helsinki (HEL) -> Kosice (KSC)">Helsinki (HEL) -&gt; Kosice (KSC)</option>
+                <option value="Accra (ACC) -> Global Hub (GPS)">Accra (ACC) -&gt; Global Hub (GPS)</option>
+                <option value="Global Hub (GPS) -> Kosice (KSC)">Global Hub (GPS) -&gt; Kosice (KSC)</option>
                 <option value="Accra (ACC) -> London (LHR)">Accra (ACC) -&gt; London (LHR)</option>
                 <option value="Tema Harbour -> Afienya (Ghana Rail)">Tema Harbour -&gt; Afienya (Ghana Rail)</option>
               </select>

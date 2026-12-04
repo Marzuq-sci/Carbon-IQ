@@ -12,7 +12,7 @@ interface EmergencyLine {
 
 const REGION_LINES: Record<RegionKey, { title: string; lines: EmergencyLine[] }> = {
   FI: {
-    title: "Finland & EU / Schengen",
+    title: "Global Corridor & EU / Schengen",
     lines: [
       { label: "Universal Emergency", number: "112", note: "Police · Ambulance · Fire · Rescue (24/7, English)" },
       { label: "Urgent Medical Advice", number: "116117", note: "Non-life-threatening care guidance" },

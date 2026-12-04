@@ -53,7 +53,7 @@ const NEED_CATALOG: Record<NeedId, NeedOption> = {
   sos_offline: {
     id: "sos_offline",
     label: "Offline Field & Stranded-Traveler SOS",
-    detail: "Run Airplane-Mode PWA caching, SOS beacon checklists, and Finland hub guidance.",
+    detail: "Run Airplane-Mode PWA caching, SOS beacon checklists, and Global Satellite Hub guidance.",
     actionStep:
       "Test offline resilience and locate the Stranded-Traveler SOS Beacon and local emergency directory.",
   },

@@ -78,7 +78,7 @@ export default function StreetCoverView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#E8C55A]">
               <StreetNavIcon size={14} className="h-3.5 w-3.5" />
-              <span>Accra Ground Truth · Finland Corridor</span>
+              <span>Accra Ground Truth · Global Corridor Corridor</span>
             </span>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-500/35 bg-emerald-500/10 px-3 py-1 text-[11px] font-bold text-emerald-400">
               <ShieldCheckIcon size={14} className="h-3.5 w-3.5" />
@@ -90,7 +90,7 @@ export default function StreetCoverView({
             Institutional-grade street safety &amp; sovereign mobility intelligence.
           </h1>
           <p className={`mt-2.5 max-w-2xl text-sm leading-relaxed ${muted}`}>
-            Engineered for Accra night conditions and solo travelers crossing into Helsinki and
+            Engineered for Accra night conditions and solo travelers crossing into Global Hub and
             beyond. Zero login walls, zero PIN prompts, 1-tap GPS SOS distress beacon, honest rail
             status, and full 9-chapter mathematical documentation.
           </p>
@@ -150,7 +150,7 @@ export default function StreetCoverView({
                   <GlobeTravelIcon size={16} className="h-4 w-4" />
                 </span>
                 <div>
-                  <div className="text-sm font-black">Traveler &amp; Finland Arrival Hub</div>
+                  <div className="text-sm font-black">Traveler &amp; Global Corridor Arrival Hub</div>
                   <div className="text-[11px] font-semibold text-[#0A1628]/80">
                     eSIM setup · 112 / 116 117 · HSL &amp; VR · Cold prep
                   </div>

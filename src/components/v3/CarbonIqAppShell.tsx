@@ -20,7 +20,7 @@ const EMERGENCY_LINES = [
   { region: "GH", label: "Ghana Fire Service", number: "192", note: "Fire & rescue" },
   { region: "GH", label: "Cyber Security Authority", number: "292", note: "24h MoMo & cyber fraud" },
   { region: "GH", label: "CSA Direct / WhatsApp", number: "+233501603111", note: "Report spoofed bank/MoMo prompts" },
-  { region: "EU", label: "EU / Schengen Emergency", number: "112", note: "Finland, Slovakia & EU" },
+  { region: "EU", label: "EU / Schengen Emergency", number: "112", note: "Global Corridor, Slovakia & EU" },
   { region: "UK", label: "UK Emergency Services", number: "999", note: "Police, Ambulance & Fire" },
 ];
 

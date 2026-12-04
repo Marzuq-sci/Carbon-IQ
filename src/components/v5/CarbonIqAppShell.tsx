@@ -34,12 +34,12 @@ export default function CarbonIqAppShell() {
   const [sosOpen, setSosOpen] = useState<boolean>(false);
   const [appModalOpen, setAppModalOpen] = useState<boolean>(false);
   const [proofOpen, setProofOpen] = useState<boolean>(false);
-  const [toast, setToast] = useState<string>("Sovereign Mode · Accra & Finland Ready");
+  const [toast, setToast] = useState<string>("Sovereign Mode · Accra & Global Corridor Ready");
 
   const openTravelFinland = () => {
     setTab("move");
     setMoveSheet("travel");
-    setToast("Traveler & Finland Arrival Hub");
+    setToast("Traveler & Global Corridor Arrival Hub");
   };
 
   const openFullDocs = () => {

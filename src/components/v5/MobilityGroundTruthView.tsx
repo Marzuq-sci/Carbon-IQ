@@ -30,7 +30,7 @@ const GHANA_RAIL = [
 ];
 
 const GLOBAL_PARALLEL_CITIES = [
-  { city: "Helsinki & Espoo, Finland", pattern: "Integrated HSL rail/metro/tram/bus, 112 emergency & 112 Suomi, winter prep." },
+  { city: "Global Hub & Espoo, Global Corridor", pattern: "Integrated HSL rail/metro/tram/bus, 112 emergency & 112 Suomi, winter prep." },
   { city: "Accra, Ghana", pattern: "Luxury SUVs & prime offices pressed right against dormant narrow-gauge rail beds." },
   { city: "Lagos, Nigeria", pattern: "Oshodi / Agege rail reserves shared with street markets and dense road spillover." },
   { city: "Nairobi, Kenya", pattern: "Kibera & Mukuru residential buffers pressing inches from active/legacy tracks." },
@@ -55,7 +55,7 @@ export default function MobilityGroundTruthView({
   const [distanceKm, setDistanceKm] = useState<number>(14);
   const [trotroPax, setTrotroPax] = useState<number>(14);
   const [qbsPax, setQbsPax] = useState<number>(48);
-  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) -> Helsinki (HEL)");
+  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) -> Global Hub (GPS)");
   const [tripDate, setTripDate] = useState<string>("2026-12-10");
 
   const modalRows = useMemo(() => {
@@ -90,7 +90,7 @@ export default function MobilityGroundTruthView({
       "BEGIN:VEVENT",
       `DTSTART;VALUE=DATE:${cleanDate}`,
       `SUMMARY:CarbonIQ Corridor Trip: ${tripRoute}`,
-      "DESCRIPTION:Offline-first travel reminder with Finland/global readiness.",
+      "DESCRIPTION:Offline-first travel reminder with Global Corridor/global readiness.",
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
@@ -112,7 +112,7 @@ export default function MobilityGroundTruthView({
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           {(
             [
-              ["travel", "Travel & Finland"],
+              ["travel", "Travel & Global Corridor"],
               ["accra", "SUV & Accra Rail"],
               ["corridor", "Global Corridors"],
               ["trip", "Offline Trip .ics"],
@@ -274,8 +274,8 @@ export default function MobilityGroundTruthView({
                 onChange={(e) => setTripRoute(e.target.value)}
                 className={`h-11 w-full rounded-xl border px-3 text-xs font-semibold ${inner}`}
               >
-                <option value="Accra (ACC) -> Helsinki (HEL)">Accra (ACC) -&gt; Helsinki (HEL)</option>
-                <option value="Helsinki (HEL) -> Espoo / Tampere (VR/HSL)">Helsinki (HEL) -&gt; Espoo / Tampere (VR/HSL)</option>
+                <option value="Accra (ACC) -> Global Hub (GPS)">Accra (ACC) -&gt; Global Hub (GPS)</option>
+                <option value="Global Hub (GPS) -> Espoo / Tampere (VR/HSL)">Global Hub (GPS) -&gt; Espoo / Tampere (VR/HSL)</option>
                 <option value="Accra (ACC) -> London (LHR)">Accra (ACC) -&gt; London (LHR)</option>
                 <option value="Tema Harbour -> Afienya (Ghana Rail)">Tema Harbour -&gt; Afienya (Ghana Rail)</option>
               </select>
