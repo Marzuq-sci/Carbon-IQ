@@ -1,0 +1,336 @@
+/* ==========================================================================
+   CarbonIQ Aesthetic UI System — Glassmorphic Tabs, Crisp Cards & Mobile Dock
+   ========================================================================== */
+
+:root,
+[data-ciq-theme="harmattan"] {
+  --ciq-bg: #f4f6f9;
+  --ciq-surface: #ffffff;
+  --ciq-surface-alt: #eef2f6;
+  --ciq-glass: rgba(255, 255, 255, 0.84);
+  --ciq-ink: #0f172a;
+  --ciq-muted: #475569;
+  --ciq-border: #dbe3ee;
+  --ciq-accent: #0f766e;
+  --ciq-accent-soft: rgba(15, 118, 110, 0.11);
+  --ciq-signal: #15803d;
+  --ciq-shadow: 0 10px 30px -12px rgba(15, 23, 42, 0.12);
+}
+
+[data-ciq-theme="obsidian"] {
+  --ciq-bg: #070b14;
+  --ciq-surface: #0f172a;
+  --ciq-surface-alt: #162036;
+  --ciq-glass: rgba(15, 23, 42, 0.82);
+  --ciq-ink: #f8fafc;
+  --ciq-muted: #94a3b8;
+  --ciq-border: #1e2d4a;
+  --ciq-accent: #14b8a6;
+  --ciq-accent-soft: rgba(20, 184, 166, 0.16);
+  --ciq-signal: #22c55e;
+  --ciq-shadow: 0 14px 36px -12px rgba(0, 0, 0, 0.55);
+}
+
+[data-ciq-theme="savanna"] {
+  --ciq-bg: #f2f7f4;
+  --ciq-surface: #ffffff;
+  --ciq-surface-alt: #e6f1eb;
+  --ciq-glass: rgba(255, 255, 255, 0.86);
+  --ciq-ink: #0d231c;
+  --ciq-muted: #3e5c52;
+  --ciq-border: #cde0d6;
+  --ciq-accent: #166534;
+  --ciq-accent-soft: rgba(22, 101, 52, 0.11);
+  --ciq-signal: #0d9488;
+  --ciq-shadow: 0 10px 30px -12px rgba(13, 35, 28, 0.12);
+}
+
+.ciq-os-root {
+  min-height: 100vh;
+  background: var(--ciq-bg);
+  color: var(--ciq-ink);
+  transition: background-color 220ms ease, color 220ms ease;
+  padding-bottom: 88px;
+}
+
+.ciq-os-header {
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: var(--ciq-glass);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ciq-border);
+}
+
+.ciq-os-header-inner {
+  max-width: 1220px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ciq-os-toprow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ciq-os-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.ciq-os-brand-title {
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.ciq-os-brand-sub {
+  font-size: 11px;
+  color: var(--ciq-muted);
+  font-weight: 600;
+}
+
+.ciq-os-loc-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--ciq-accent-soft);
+  color: var(--ciq-accent);
+  border: 1px solid var(--ciq-border);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciq-os-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.ciq-os-theme-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 10px;
+  background: var(--ciq-surface-alt);
+  border: 1px solid var(--ciq-border);
+}
+
+.ciq-os-theme-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ciq-muted);
+  padding: 5px 9px;
+  border-radius: 7px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.ciq-os-theme-btn:hover {
+  color: var(--ciq-ink);
+}
+
+.ciq-os-theme-btn[data-active="true"] {
+  background: var(--ciq-surface);
+  color: var(--ciq-accent);
+  box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+}
+
+.ciq-os-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+
+.ciq-os-tabs-bar::-webkit-scrollbar {
+  display: none;
+}
+
+.ciq-os-tabs-list {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ciq-os-tab {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  padding: 8px 13px;
+  border-radius: 11px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ciq-muted);
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.ciq-os-tab:hover {
+  background: var(--ciq-surface-alt);
+  color: var(--ciq-ink);
+  transform: translateY(-1px);
+}
+
+.ciq-os-tab[aria-selected="true"] {
+  background: var(--ciq-accent);
+  color: #ffffff;
+  box-shadow: 0 6px 16px -6px rgba(15, 118, 110, 0.55);
+}
+
+.ciq-os-tab-badge {
+  font-size: 10px;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.22);
+  color: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciq-os-tab[aria-selected="true"] .ciq-os-tab-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #ffffff;
+}
+
+.ciq-os-all-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 7px 11px;
+  border-radius: 10px;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 160ms ease;
+}
+
+.ciq-os-all-btn[aria-pressed="true"] {
+  border-color: var(--ciq-accent);
+  background: var(--ciq-accent-soft);
+  color: var(--ciq-accent);
+}
+
+.ciq-os-mission-strip {
+  max-width: 1220px;
+  margin: 12px auto 0;
+  padding: 0 16px;
+}
+
+.ciq-os-mission-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: var(--ciq-surface);
+  border: 1px solid var(--ciq-border);
+  box-shadow: var(--ciq-shadow);
+}
+
+.ciq-os-panel-stage {
+  max-width: 1220px;
+  margin: 12px auto 0;
+  animation: ciqFadeIn 220ms ease;
+}
+
+@keyframes ciqFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ciq-os-mobile-dock {
+  display: none;
+}
+
+@media (max-width: 768px) {
+  .ciq-os-root {
+    padding-bottom: 120px;
+  }
+
+  .ciq-os-tabs-bar {
+    display: none;
+  }
+
+  .ciq-os-mobile-dock {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 48;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 2px;
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--ciq-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border-top: 1px solid var(--ciq-border);
+  }
+
+  .ciq-os-dock-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: var(--ciq-muted);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    padding: 6px 2px;
+    border-radius: 10px;
+    font-size: 10px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .ciq-os-dock-btn[aria-selected="true"] {
+    background: var(--ciq-accent-soft);
+    color: var(--ciq-accent);
+  }
+
+  /* Lift floating buttons slightly above the mobile dock so nothing collides */
+  .ciq-sos-fab,
+  button[aria-label*="Onboarding"],
+  button[aria-label*="Features"] {
+    bottom: 74px !important;
+  }
+}

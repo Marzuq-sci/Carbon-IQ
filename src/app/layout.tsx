@@ -1,11 +1,7 @@
 import NewUserOnboarding from "@/components/NewUserOnboarding";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import GlobalCoordinateEngine from "@/components/GlobalCoordinateEngine";
-import MissionBridgeBanner from "@/components/MissionBridgeBanner";
-import HighPrecisionWeatherEngine from "@/components/HighPrecisionWeatherEngine";
-import CarbonIQMapsCanvas from "@/components/CarbonIQMapsCanvas";
-
+import CarbonIQTabbedWorkspace from "@/components/CarbonIQTabbedWorkspace";
 export const metadata: Metadata = {
   title: "CarbonIQ â€” Offline-First Urban Mobility, Stranded SOS & Dual-PQC MRV",
   description: "Global platform to reduce and offset carbon emissions by uniting everyday citizens and key policymakers through verifiable satellite telemetry, clean-mobility optimization, and transparent MRV.",
@@ -29,11 +25,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body className="antialiased font-sans"><NewUserOnboarding />
-                <MissionBridgeBanner />
-        <CarbonIQMapsCanvas />
-        {children}
-        <GlobalCoordinateEngine />
-        <HighPrecisionWeatherEngine />
+<CarbonIQTabbedWorkspace>{children}</CarbonIQTabbedWorkspace>
 </body>
     </html>
   );
