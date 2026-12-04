@@ -137,36 +137,36 @@ export default function CarbonIQTabbedWorkspace({
   }> = [
     {
       id: "map",
-      label: "Interactive Map",
-      shortLabel: "Map",
+      label: t.tabMap,
+      shortLabel: t.tabMapShort,
       badge: "8-Qubit",
       icon: <IconMap size={17} />,
     },
     {
       id: "weather",
-      label: "Weather & Satellite",
-      shortLabel: "Weather",
+      label: t.tabWeather,
+      shortLabel: t.tabWeatherShort,
       badge: "4-Model AI",
       icon: <IconWeather size={17} />,
     },
     {
       id: "lab",
-      label: "QUBO Lab & Core",
-      shortLabel: "Lab",
+      label: t.tabLab,
+      shortLabel: t.tabLabShort,
       badge: "MCMC",
       icon: <IconAtom size={17} />,
     },
     {
       id: "corridors",
-      label: "Corridors & CBAM",
-      shortLabel: "CBAM",
+      label: t.tabCorridors,
+      shortLabel: t.tabCorridorsShort,
       badge: "MRV",
       icon: <IconShield size={17} />,
     },
     {
       id: "mission",
-      label: "Mission & SDGs",
-      shortLabel: "SDGs",
+      label: t.tabMission,
+      shortLabel: t.tabMissionShort,
       badge: "6 Goals",
       icon: <IconTarget size={17} />,
     },
@@ -184,13 +184,13 @@ export default function CarbonIQTabbedWorkspace({
               <div className="ciq-os-brand">
                 <IconBrandMark size={30} />
                 <div>
-                  <div className="ciq-os-brand-title">CarbonIQ Global OS</div>
+                  <div className="ciq-os-brand-title">{t.brandTitle}</div>
                   <div className="ciq-os-brand-sub">
-                    Citizens + Policymakers · Carbon Reduction &amp; Offsets
+                    {t.brandSub}
                   </div>
                 </div>
                 <span className="ciq-os-loc-chip">
-                  <IconPin size={13} />
+                  <span className="ciq-live-dot" aria-hidden="true" /><IconPin size={13} />
                   <span>{activePlace}</span>
                 </span>
               </div>
@@ -203,9 +203,9 @@ export default function CarbonIQTabbedWorkspace({
                   </span>
                   {(
                     [
-                      { id: "harmattan", label: "Light" },
-                      { id: "obsidian", label: "Dark" },
-                      { id: "savanna", label: "Eco" },
+                      { id: "harmattan", label: t.themeLight },
+                      { id: "obsidian", label: t.themeDark },
+                      { id: "savanna", label: t.themeEco },
                     ] as const
                   ).map((th) => (
                     <button
@@ -247,7 +247,7 @@ export default function CarbonIQTabbedWorkspace({
                 onClick={() => setShowAll((v) => !v)}
               >
                 <IconGrid size={14} />
-                <span>{showAll ? "Single Tab View" : "Show All"}</span>
+                <span>{showAll ? t.singleTab : t.showAll}</span>
               </button>
             </div>
           </div>
@@ -268,7 +268,7 @@ export default function CarbonIQTabbedWorkspace({
                   letterSpacing: "0.05em",
                 }}
               >
-                Global Mission
+                {t.globalMissionTag}
               </span>
               <span style={{ fontSize: 12.5, fontWeight: 700 }}>{t.missionTitle}</span>
             </div>

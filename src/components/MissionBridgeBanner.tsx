@@ -95,7 +95,7 @@ function getSdgTitle(num: SdgNum, t: TranslationDict): string {
 }
 
 export default function MissionBridgeBanner() {
-  const { t, dir } = useI18n();
+  const { t, dir, locale } = useI18n();
   const [activePillar, setActivePillar] = useState<PillarKey>("bridge");
   const [selectedSdg, setSelectedSdg] = useState<SdgNum>(13);
   const [isAdminRoute, setIsAdminRoute] = useState<boolean>(false);
@@ -259,7 +259,7 @@ export default function MissionBridgeBanner() {
                 background: "var(--ciq-bg, #f6f1e7)",
                 borderColor: activeSdg.hex,
               }}
-              className="mt-3 rounded-lg border-l-4 p-3.5"
+              className="mt-3 rounded-lg border-s-4 p-3.5"
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex flex-wrap items-center gap-2">
@@ -305,7 +305,7 @@ export default function MissionBridgeBanner() {
                   >
                     {t.sdgCitizenLabel}
                   </div>
-                  <p className="mt-1">{activeSdg.citizenAction}</p>
+                  <p className="mt-1">{locale === "en" ? activeSdg.citizenAction : t.sdgActionSummary}</p>
                 </div>
 
                 <div
@@ -321,7 +321,7 @@ export default function MissionBridgeBanner() {
                   >
                     {t.sdgPolicyLabel}
                   </div>
-                  <p className="mt-1">{activeSdg.policyLever}</p>
+                  <p className="mt-1">{locale === "en" ? activeSdg.policyLever : t.sdgPolicySummary}</p>
                 </div>
               </div>
             </div>

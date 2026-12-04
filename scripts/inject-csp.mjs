@@ -51,6 +51,10 @@ for (const filePath of htmlFiles) {
   const scriptSrc = ["'self'", ...hashes].join(" ");
   const csp = [
     "default-src 'self'",
+    "worker-src 'self' blob:",
+    "child-src 'self' blob:",
+    "img-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com https://a.basemaps.cartocdn.com https://b.basemaps.cartocdn.com https://c.basemaps.cartocdn.com https://tile.openstreetmap.org",
+    "connect-src 'self' data: blob: https://tiles.openfreemap.org https://server.arcgisonline.com https://a.basemaps.cartocdn.com https://b.basemaps.cartocdn.com https://c.basemaps.cartocdn.com https://tile.openstreetmap.org https://air-quality-api.open-meteo.com https://geocoding-api.open-meteo.com https://api.climatetrace.org https://api.open-meteo.com https://ensemble-api.open-meteo.com",
     `script-src ${scriptSrc}`,
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' data: blob:",

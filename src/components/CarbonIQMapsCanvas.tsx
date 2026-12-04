@@ -3,7 +3,6 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "maplibre-gl/dist/maplibre-gl.css";
 import { useI18n } from "../lib/i18n";
-import LanguageSwitcher from "./LanguageSwitcher";
 import {
   buildDirectionsUrl,
   buildNativeGeoUri,
@@ -329,6 +328,7 @@ export default function CarbonIQMapsCanvas() {
   const mapRef = useRef<MapInstance | null>(null);
   const markerRef = useRef<MarkerInstance | null>(null);
   const projectionRef = useRef<ProjectionMode>(projection);
+  const prevStyleRef = useRef<MapStyleMode>(styleMode);
   const showQuboRef = useRef<boolean>(showQuboRoute);
   const showHaloRef = useRef<boolean>(showAirHalo);
   const focusRef = useRef(focus);
@@ -566,6 +566,7 @@ export default function CarbonIQMapsCanvas() {
 
         map.on("style.load", () => {
           installCustomLayers(map);
+          map.resize();
           setMapReady(true);
         });
 
@@ -604,7 +605,8 @@ export default function CarbonIQMapsCanvas() {
 
   useEffect(() => {
     const map = mapRef.current;
-    if (!map) return;
+    if (!map || prevStyleRef.current === styleMode) return;
+    prevStyleRef.current = styleMode;
     setMapError("");
     map.setStyle(getStyleSource(styleMode));
   }, [styleMode]);
@@ -815,15 +817,14 @@ export default function CarbonIQMapsCanvas() {
               style={{ color: highContrast ? "#fbbf24" : "var(--ciq-accent, #0f766e)" }}
               className="text-[11px] font-bold uppercase tracking-wider"
             >
-              3D WebGL Earth Globe &amp; Google-Style Street Map · Continents · Countries · Cities · 8-Qubit QUBO
+              {t.mapKicker}
             </div>
             <h2 className="text-base font-extrabold">
-              CarbonIQ Interactive Maps &amp; 3D Earth Globe
+              {t.mapTitle}
             </h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
-            <LanguageSwitcher compact />
             <button
               type="button"
               onClick={() => setUnitSystem((u) => (u === "metric" ? "imperial" : "metric"))}
@@ -847,7 +848,7 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[34px] rounded-lg border px-2.5 py-1 text-xs font-bold"
             >
-              {highContrast ? "High-Contrast ON" : "High-Contrast"}
+              {highContrast ? t.mapHighContrastOn : t.mapHighContrast}
             </button>
           </div>
         </div>
@@ -874,7 +875,7 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[34px] rounded-lg border px-3 py-1 text-xs font-bold transition"
             >
-              3D Earth Globe
+              {t.mapGlobeBtn}
             </button>
             <button
               type="button"
@@ -886,7 +887,7 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[34px] rounded-lg border px-3 py-1 text-xs font-bold transition"
             >
-              Flat Map
+              {t.mapFlatBtn}
             </button>
 
             <span className="mx-1 opacity-30">|</span>
@@ -901,7 +902,7 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[32px] rounded-lg border px-2.5 py-1 text-[11px] font-bold"
             >
-              Space View
+              {t.mapSpaceBtn}
             </button>
             <button
               type="button"
@@ -913,7 +914,7 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[32px] rounded-lg border px-2.5 py-1 text-[11px] font-bold"
             >
-              Countries
+              {t.mapCountriesBtn}
             </button>
             <button
               type="button"
@@ -924,16 +925,16 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[32px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
             >
-              City Streets (3D)
+              {t.mapStreetsBtn}
             </button>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
             {(
               [
-                { id: "atlas", label: "Google-Style Atlas" },
-                { id: "satellite", label: "Earth Satellite" },
-                { id: "dark", label: "Dark Earth" },
+                { id: "atlas", label: t.mapAtlasBtn },
+                { id: "satellite", label: t.mapSatBtn },
+                { id: "dark", label: t.mapDarkBtn },
               ] as const
             ).map((opt) => (
               <button
@@ -1031,7 +1032,7 @@ export default function CarbonIQMapsCanvas() {
                 type="text"
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
-                placeholder="Search any country, city, or GPS (e.g. Accra, 5.6037, -0.1870)..."
+                placeholder={t.gceSearchPlaceholder}
                 aria-label={t.gceLocateCity}
                 style={{
                   flex: 1,
@@ -1135,7 +1136,7 @@ export default function CarbonIQMapsCanvas() {
                 }}
                 className="rounded-full px-3 py-1 text-[11px] font-bold shadow"
               >
-                8-Qubit Corridor {showQuboRoute ? "ON" : "OFF"}
+                {t.mapQuboBtn} {showQuboRoute ? "ON" : "OFF"}
               </button>
               <button
                 type="button"
@@ -1147,7 +1148,7 @@ export default function CarbonIQMapsCanvas() {
                 }}
                 className="rounded-full px-3 py-1 text-[11px] font-bold shadow"
               >
-                PM2.5 Plume {showAirHalo ? "ON" : "OFF"}
+                {t.mapPlumeBtn} {showAirHalo ? "ON" : "OFF"}
               </button>
             </div>
           </div>
@@ -1176,7 +1177,7 @@ export default function CarbonIQMapsCanvas() {
         <div className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs font-bold">
-              Active Pin: {placeLabel}{" "}
+              {t.gceActivePin}: {placeLabel}{" "}
               <span className="font-mono font-normal opacity-85">
                 ({verifiedHemi} · {verifiedDms} · WGS84 {focus.lat.toFixed(6)}, {focus.lng.toFixed(6)})
               </span>
@@ -1209,7 +1210,7 @@ export default function CarbonIQMapsCanvas() {
                 }}
                 className="rounded-md border px-2.5 py-1 font-mono text-[11px] font-bold"
               >
-                {copiedCoord ? "Copied WGS84 ✓" : "Copy WGS84"}
+                {copiedCoord ? t.mapCopiedWgs : t.mapCopyWgs}
               </button>
               <a
                 href={googleMapsLink}
@@ -1218,7 +1219,7 @@ export default function CarbonIQMapsCanvas() {
                 style={{ color: highContrast ? "#fbbf24" : "#1d4ed8" }}
                 className="text-xs font-bold underline"
               >
-                Exact Pin in Google Maps ↗
+                {t.mapExactPin}
               </a>
               <a
                 href={transitDirectionsUrl}
@@ -1227,7 +1228,7 @@ export default function CarbonIQMapsCanvas() {
                 style={{ color: highContrast ? "#34d399" : "#0f766e" }}
                 className="text-xs font-bold underline"
               >
-                Transit Directions ↗
+                {t.mapTransit}
               </a>
               <a
                 href={walkDirectionsUrl}
@@ -1236,14 +1237,14 @@ export default function CarbonIQMapsCanvas() {
                 style={{ color: highContrast ? "#34d399" : "#0f766e" }}
                 className="text-xs font-bold underline"
               >
-                Walk ↗
+                {t.mapWalk}
               </a>
               <a
                 href={nativeGeoUrl}
                 style={{ color: highContrast ? "#93c5fd" : "#475569" }}
                 className="text-xs font-bold underline"
               >
-                Native Maps App
+                {t.mapNativeApp}
               </a>
             </div>
           </div>
@@ -1257,7 +1258,7 @@ export default function CarbonIQMapsCanvas() {
               className="rounded-lg border-l-4 p-3 text-xs"
             >
               <div style={{ color: "var(--ciq-signal, #15803d)" }} className="text-[10px] font-bold uppercase">
-                Qubit Accuracy Audit (Exact 2⁸ = 256 States)
+                {t.mapQuboAuditTitle}
               </div>
               <div className="mt-1 font-mono text-sm font-extrabold">
                 −{qubo.emissionReductionPct.toFixed(1)}% Emission Cost · Gap {qubo.optimalityGapPct.toFixed(2)}%
@@ -1276,7 +1277,7 @@ export default function CarbonIQMapsCanvas() {
               className="rounded-lg border-l-4 p-3 text-xs"
             >
               <div style={{ color: "var(--ciq-accent, #0f766e)" }} className="text-[10px] font-bold uppercase">
-                Climate &amp; Weather Accuracy Check
+                {t.mapClimateAuditTitle}
               </div>
               <div className="mt-1 font-mono text-sm font-extrabold">
                 {tempDisplay} · {windDisplay} ·{" "}
@@ -1297,14 +1298,13 @@ export default function CarbonIQMapsCanvas() {
               className="rounded-lg border-l-4 p-3 text-xs"
             >
               <div style={{ color: highContrast ? "#60a5fa" : "#1d4ed8" }} className="text-[10px] font-bold uppercase">
-                Full Planet Coverage
+                {t.mapPlanetTitle}
               </div>
               <div className="mt-1 text-sm font-extrabold">
-                Continents · 190+ Countries · Cities · 3D Streets
+                {t.mapPlanetHeadline}
               </div>
               <p className="mt-1 text-[11px] opacity-85">
-                Click anywhere on Earth to inspect live air quality, weather consensus, and exact WGS84/DMS
-                navigation coordinates across 12 languages.
+                {t.mapPlanetDesc}
               </p>
             </div>
           </div>

@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useState } from "react";
 import { useI18n } from "../lib/i18n";
-import LanguageSwitcher from "./LanguageSwitcher";
 import { buildPinnedGoogleMapsUrl, formatDmsPair, parseCoordinateInput } from "../lib/geoVerify";
 
 interface GeoPreset {
@@ -371,7 +370,6 @@ export default function GlobalCoordinateEngine() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <LanguageSwitcher compact />
             <span
               style={{
                 background: "var(--ciq-surface-alt, #ede5d6)",
