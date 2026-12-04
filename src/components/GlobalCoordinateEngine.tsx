@@ -111,6 +111,9 @@ export default function GlobalCoordinateEngine() {
 
   const fetchGlobalTelemetry = useCallback(
     async (lat: number, lng: number, label: string) => {
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("ciq:coord-change", { detail: { lat, lng, placeName: label } }));
+      }
       setLoading(true);
       setErrorMsg("");
       setTraceNote("");

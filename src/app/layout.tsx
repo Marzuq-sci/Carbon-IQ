@@ -3,6 +3,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import GlobalCoordinateEngine from "@/components/GlobalCoordinateEngine";
 import MissionBridgeBanner from "@/components/MissionBridgeBanner";
+import HighPrecisionWeatherEngine from "@/components/HighPrecisionWeatherEngine";
 
 export const metadata: Metadata = {
   title: "CarbonIQ â€” Offline-First Urban Mobility, Stranded SOS & Dual-PQC MRV",
@@ -30,6 +31,7 @@ export default function RootLayout({
                 <MissionBridgeBanner />
         {children}
         <GlobalCoordinateEngine />
+        <HighPrecisionWeatherEngine />
 </body>
     </html>
   );

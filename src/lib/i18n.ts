@@ -103,6 +103,19 @@ export interface TranslationDict {
   sdg12Title: string;
   sdg3Title: string;
   sdg17Title: string;
+  // High-Tech Multi-Model Weather Super-Ensemble
+  wxKicker: string;
+  wxTitle: string;
+  wxSubtitle: string;
+  wxSyncing: string;
+  wxConfidence: string;
+  wxOffline: string;
+  wxRefresh: string;
+  wxConsensusTemp: string;
+  wxSolarWindow: string;
+  wxModelMatrix: string;
+  wxHourly12: string;
+  wxDaily5: string;
 }
 
 const EN: TranslationDict = {
@@ -186,12 +199,37 @@ const EN: TranslationDict = {
   sdg12Title: "Responsible Consumption & Production",
   sdg3Title: "Good Health & Well-Being",
   sdg17Title: "Partnerships for the Goals",
+  wxKicker: "High-Tech Weather Super-Ensemble · ECMWF IFS 9km · ECMWF AIFS AI · NOAA GFS · DWD ICON",
+  wxTitle: "Multi-Model AI + Physics Weather Forecast",
+  wxSubtitle:
+    "Fuses 4 independent global physics & AI models plus perturbed ensemble percentiles to quantify exact forecast confidence, solar VPP windows, storm CAPE, and PM2.5 humidity drift.",
+  wxSyncing: "SYNCING 4 MODELS...",
+  wxConfidence: "AGREEMENT",
+  wxOffline: "CACHED FORECAST",
+  wxRefresh: "Refresh Models",
+  wxConsensusTemp: "4-Model Temp",
+  wxSolarWindow: "Peak Solar VPP Window",
+  wxModelMatrix: "Live Inter-Model Comparison (Physics NWP vs. AI)",
+  wxHourly12: "Next 6 Hours (Consensus Mean)",
+  wxDaily5: "5-Day Multi-Model Outlook",
 };
 
 const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   en: EN,
   fr: {
     ...EN,
+    wxKicker: "Super-Ensemble Météo · ECMWF IFS 9km · ECMWF AIFS IA · NOAA GFS · DWD ICON",
+    wxTitle: "Prévision Météo Haute Précision IA + Physique",
+    wxSubtitle: "Fusionne 4 modèles mondiaux et un ensemble probabiliste pour la confiance, le solaire VPP et les orages.",
+    wxSyncing: "SYNCHRO 4 MODÈLES...",
+    wxConfidence: "ACCORD",
+    wxOffline: "CACHE HORS LIGNE",
+    wxRefresh: "Actualiser",
+    wxConsensusTemp: "Temp. 4 Modèles",
+    wxSolarWindow: "Fenêtre Solaire VPP",
+    wxModelMatrix: "Comparaison Inter-Modèles (Physique vs IA)",
+    wxHourly12: "Prochaines 6 Heures (Moyenne)",
+    wxDaily5: "Prévisions Multi-Modèles 5 Jours",
     sdgKicker: "Objectifs de Développement Durable (ODD) Ciblés (Cliquez pour détails)",
     sdgDisclaimer: "Aligné sur l'Agenda 2030 de l'ONU (initiative indépendante)",
     sdgCitizenLabel: "Action Citoyenne",
@@ -275,6 +313,18 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   es: {
     ...EN,
+    wxKicker: "Super-Conjunto Meteorológico · ECMWF IFS 9km · ECMWF AIFS IA · NOAA GFS · DWD ICON",
+    wxTitle: "Pronóstico Meteorológico IA + Física de Alta Precisión",
+    wxSubtitle: "Combina 4 modelos globales y un conjunto probabilístico para confianza, energía solar VPP y tormentas.",
+    wxSyncing: "SINCRONIZANDO 4 MODELOS...",
+    wxConfidence: "ACUERDO",
+    wxOffline: "CACHÉ OFFLINE",
+    wxRefresh: "Actualizar",
+    wxConsensusTemp: "Temp. 4 Modelos",
+    wxSolarWindow: "Ventana Solar VPP",
+    wxModelMatrix: "Comparación Entre Modelos (Física vs IA)",
+    wxHourly12: "Próximas 6 Horas (Consenso)",
+    wxDaily5: "Pronóstico Multi-Modelo a 5 Días",
     sdgKicker: "Objetivos de Desarrollo Sostenible (ODS) Prioritarios (Haz clic)",
     sdgDisclaimer: "Alineado con la Agenda 2030 de la ONU (iniciativa independiente)",
     sdgCitizenLabel: "Acción Ciudadana",
@@ -358,6 +408,18 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   ar: {
     ...EN,
+    wxKicker: "التنبؤ الجوي الفائق · ECMWF IFS 9km · ECMWF AIFS AI · NOAA GFS · DWD ICON",
+    wxTitle: "توقعات الطقس عالية الدقة (نماذج الفيزياء + الذكاء الاصطناعي)",
+    wxSubtitle: "يدمج 4 نماذج عالمية ومجموعة احتمالية لحساب دقة التوقعات ونوافذ الطاقة الشمسية والعواصف.",
+    wxSyncing: "مزامنة 4 نماذج...",
+    wxConfidence: "توافق",
+    wxOffline: "توقعات مخزنة",
+    wxRefresh: "تحديث النماذج",
+    wxConsensusTemp: "حرارة 4 نماذج",
+    wxSolarWindow: "ذروة الطاقة الشمسية VPP",
+    wxModelMatrix: "مقارنة مباشرة بين النماذج (فيزياء مقابل ذكاء اصطناعي)",
+    wxHourly12: "الساعات الـ 6 القادمة (متوسط)",
+    wxDaily5: "توقعات 5 أيام متعددة النماذج",
     sdgKicker: "أهداف التنمية المستدامة المستهدفة (انقر على أي هدف)",
     sdgDisclaimer: "متوافق مع أجندة الأمم المتحدة 2030 (مبادرة مستقلة)",
     sdgCitizenLabel: "دور المواطن",
@@ -441,6 +503,18 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   tw: {
     ...EN,
+    wxKicker: "Wim Nsakrae Nhwehwɛmu · ECMWF IFS 9km · AIFS AI · NOAA GFS · DWD ICON",
+    wxTitle: "Wim Tebea Ho Kɔmputa & AI Nkaebɔ a Ɛyɛ Pɛpɛɛpɛ",
+    wxSubtitle: "Ɛka wiase wim nhwehwɛmu 4 bom kyerɛ osu, owia ahoɔden bere, ne mframa ahoɔden.",
+    wxSyncing: "REHWEHWƐ NHYEHYƐE 4...",
+    wxConfidence: "GYIDI",
+    wxOffline: "OFFLINE NSƐM",
+    wxRefresh: "San Hwɛ",
+    wxConsensusTemp: "Ahuhuro (4)",
+    wxSolarWindow: "Awia Ahoɔden Bere",
+    wxModelMatrix: "Nhyehyɛe 4 Ntotoho (Physics ne AI)",
+    wxHourly12: "Nnɔnhwerew 6 a Ɛreba",
+    wxDaily5: "Nnafua 5 Wim Tebea",
     sdgKicker: "UN SDG Botae 6 a Yɛreyɛ Ho Adwuma (Mia biara so hwɛ)",
     sdgDisclaimer: "Ɛne UN 2030 Agenda nhyehyɛe hyia",
     sdgCitizenLabel: "Ɔmanfo Dwumadi",
@@ -524,6 +598,18 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   sw: {
     ...EN,
+    wxKicker: "Utabiri wa Hali ya Hewa · ECMWF IFS 9km · AIFS AI · NOAA GFS · DWD ICON",
+    wxTitle: "Utabiri Sahihi wa Hali ya Hewa (Fizikia + AI)",
+    wxSubtitle: "Inaunganisha mifumo 4 ya kimataifa na takwimu za uwezekano kwa jua la VPP na dhoruba.",
+    wxSyncing: "INASAWASISHA MIFUMO 4...",
+    wxConfidence: "UAFIAKI",
+    wxOffline: "HIFADHI OFFLINE",
+    wxRefresh: "Sasisha",
+    wxConsensusTemp: "Joto (Mifumo 4)",
+    wxSolarWindow: "Dirisha la Jua VPP",
+    wxModelMatrix: "Ulinganisho wa Mifumo 4 (Fizikia na AI)",
+    wxHourly12: "Saa 6 Zijazo (Wastani)",
+    wxDaily5: "Utabiri wa Siku 5",
     sdgKicker: "Malengo 6 ya Maendeleo Endelevu (SDG) Tunayolenga (Bofya)",
     sdgDisclaimer: "Inalingana na Ajenda ya UN 2030 (mpango huru)",
     sdgCitizenLabel: "Hatua ya Mwananchi",
@@ -607,6 +693,18 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   pt: {
     ...EN,
+    wxKicker: "Super-Conjunto Climático · ECMWF IFS 9km · AIFS IA · NOAA GFS · DWD ICON",
+    wxTitle: "Previsão Meteorológica de Alta Precisão IA + Física",
+    wxSubtitle: "Integra 4 modelos globais e conjunto probabilístico para confiança, janela solar VPP e tempestades.",
+    wxSyncing: "SINCRONIZANDO 4 MODELOS...",
+    wxConfidence: "CONSENSO",
+    wxOffline: "CACHE OFFLINE",
+    wxRefresh: "Atualizar",
+    wxConsensusTemp: "Temp. 4 Modelos",
+    wxSolarWindow: "Janela Solar VPP",
+    wxModelMatrix: "Comparação Entre Modelos (Física vs IA)",
+    wxHourly12: "Próximas 6 Horas (Média)",
+    wxDaily5: "Previsão Multi-Modelo 5 Dias",
     sdgKicker: "Objetivos de Desenvolvimento Sustentável (ODS) Alvo (Clique)",
     sdgDisclaimer: "Alinhado à Agenda 2030 da ONU (iniciativa independente)",
     sdgCitizenLabel: "Ação Cidadã",
@@ -690,6 +788,18 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
   },
   zh: {
     ...EN,
+    wxKicker: "高精度气象超级集合 · ECMWF IFS 9km · AIFS AI · NOAA GFS · DWD ICON",
+    wxTitle: "多模型 AI + 物理高精度天气预测",
+    wxSubtitle: "融合 4 个全球物理与 AI 气象模型及概率集合，量化预报置信度、光伏窗口与对流风险。",
+    wxSyncing: "正在同步 4 个模型...",
+    wxConfidence: "一致率",
+    wxOffline: "离线缓存预报",
+    wxRefresh: "刷新模型",
+    wxConsensusTemp: "4模型均值温度",
+    wxSolarWindow: "光伏 VPP 最佳窗口",
+    wxModelMatrix: "物理模型与 AI 模型实时对比",
+    wxHourly12: "未来 6 小时（多模型均值）",
+    wxDaily5: "未来 5 天多模型预报",
     sdgKicker: "重点对标的联合国可持续发展目标（点击查看详情）",
     sdgDisclaimer: "对标联合国 2030 议程目标（独立倡议）",
     sdgCitizenLabel: "公民行动",
