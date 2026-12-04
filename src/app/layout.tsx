@@ -4,6 +4,7 @@ import "./globals.css";
 import GlobalCoordinateEngine from "@/components/GlobalCoordinateEngine";
 import MissionBridgeBanner from "@/components/MissionBridgeBanner";
 import HighPrecisionWeatherEngine from "@/components/HighPrecisionWeatherEngine";
+import CarbonIQMapsCanvas from "@/components/CarbonIQMapsCanvas";
 
 export const metadata: Metadata = {
   title: "CarbonIQ â€” Offline-First Urban Mobility, Stranded SOS & Dual-PQC MRV",
@@ -29,6 +30,7 @@ export default function RootLayout({
     <html lang="en">
       <body className="antialiased font-sans"><NewUserOnboarding />
                 <MissionBridgeBanner />
+        <CarbonIQMapsCanvas />
         {children}
         <GlobalCoordinateEngine />
         <HighPrecisionWeatherEngine />

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 
-export type LocaleCode = "en" | "fr" | "es" | "ar" | "tw" | "sw" | "pt" | "zh";
+export type LocaleCode = "en" | "fr" | "es" | "ar" | "tw" | "yo" | "ha" | "sw" | "hi" | "pt" | "id" | "zh";
 
 export interface LocaleMeta {
   code: LocaleCode;
@@ -21,6 +21,10 @@ export const SUPPORTED_LOCALES: LocaleMeta[] = [
   { code: "sw", nativeName: "Kiswahili", englishName: "Swahili", dir: "ltr", geoApiLang: "en" },
   { code: "pt", nativeName: "Português", englishName: "Portuguese", dir: "ltr", geoApiLang: "pt" },
   { code: "zh", nativeName: "中文", englishName: "Chinese", dir: "ltr", geoApiLang: "zh" },
+  { code: "hi", nativeName: "हिन्दी (Hindi)", englishName: "Hindi", dir: "ltr", geoApiLang: "hi" },
+  { code: "yo", nativeName: "Yorùbá", englishName: "Yoruba", dir: "ltr", geoApiLang: "en" },
+  { code: "ha", nativeName: "Hausa", englishName: "Hausa", dir: "ltr", geoApiLang: "en" },
+  { code: "id", nativeName: "Bahasa Indonesia", englishName: "Indonesian", dir: "ltr", geoApiLang: "id" },
 ];
 
 export interface TranslationDict {
@@ -116,6 +120,8 @@ export interface TranslationDict {
   wxModelMatrix: string;
   wxHourly12: string;
   wxDaily5: string;
+  mapKicker: string;
+  mapTitle: string;
 }
 
 const EN: TranslationDict = {
@@ -212,6 +218,8 @@ const EN: TranslationDict = {
   wxModelMatrix: "Live Inter-Model Comparison (Physics NWP vs. AI)",
   wxHourly12: "Next 6 Hours (Consensus Mean)",
   wxDaily5: "5-Day Multi-Model Outlook",
+  mapKicker: "Interactive Global Maps · Satellite & Street Tiles · Exact 8-Qubit QUBO · Live Climate Accuracy",
+  mapTitle: "CarbonIQ Interactive Maps & Qubit Clean-Air Corridor Explorer",
 };
 
 const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
@@ -881,6 +889,84 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     missionPolicyBody:
       "基于匿名化的区域汇总数据与走廊仿真，精准引导气候融资、基础设施建设与碳抵消机制落地。",
   },
+  hi: {
+    ...EN,
+    langLabel: "भाषा",
+    upgradedOs: "अपग्रेडेड OS",
+    originalApp: "मूल ऐप",
+    pitchDeck: "प्रस्तुति",
+    closeEsc: "बंद करें (Esc)",
+    previous: "पिछला",
+    nextSlide: "अगला",
+    loading: "CarbonIQ लोड हो रहा है...",
+    mapKicker: "इंटरैक्टिव ग्लोबल मैप्स · सैटेलाइट · 8-क्यूबिट QUBO · सटीक जलवायु डेटा",
+    mapTitle: "CarbonIQ इंटरैक्टिव मैप्स और स्वच्छ-वायु कॉरिडोर",
+    gceUseGps: "मेरा GPS उपयोग करें",
+    gceSearchPlaceholder: "दुनिया का कोई भी शहर खोजें (जैसे मुंबई, दिल्ली, अकरा, लंदन)...",
+    gceLocateCity: "शहर खोजें",
+    gceOpenSat: "Google Maps सैटेलाइट खोलें ↗",
+    missionTitle: "नागरिकों और नीति निर्माताओं को जोड़कर कार्बन उत्सर्जन घटाना और ऑफसेट करना",
+    wxTitle: "उच्च-सटीकता AI + भौतिकी मौसम पूर्वानुमान",
+    onbTitle: "अपना CarbonIQ कार्यक्षेत्र चुनें",
+    onbGuideLabel: "गाइड",
+  },
+  yo: {
+    ...EN,
+    langLabel: "Èdè",
+    upgradedOs: "Ètò Tuntun",
+    originalApp: "Àpù Àtijọ́",
+    pitchDeck: "Àfihàn",
+    closeEsc: "Pa á dé (Esc)",
+    loading: "CarbonIQ ń ṣí...",
+    mapKicker: "Àwòrán Àgbáyé · Sátẹ́láìtì · 8-Qubit QUBO · Ìwádìí Afẹ́fẹ́",
+    mapTitle: "CarbonIQ Àwòrán Ọ̀nà Mímọ́ & Ìwádìí Afẹ́fẹ́ Àgbáyé",
+    gceUseGps: "Lo GPS Mi",
+    gceSearchPlaceholder: "Ṣàwárí ìlú èyíkéyìí (bí Èkó, Accra, London, Tokyo)...",
+    gceLocateCity: "Wá Ìlú",
+    gceOpenSat: "Ṣí Google Maps Sátẹ́láìtì ↗",
+    missionTitle: "Dídín Èéfín Carbon Kù nípa Síso Àwọn Aráàlú àti Olùṣèfilọ́wọ́ Ìlànà Pọ̀",
+    wxTitle: "Àsọtẹ́lẹ̀ Ojú-Ọjọ́ Gíga (AI + Físíìsì)",
+    onbTitle: "Ṣètò Àyè CarbonIQ Rẹ",
+    onbGuideLabel: "Ìtọ́sọ́nà",
+  },
+  ha: {
+    ...EN,
+    langLabel: "Harshe",
+    upgradedOs: "Sabon Tsari",
+    originalApp: "Tsohon App",
+    pitchDeck: "Gabatarwa",
+    closeEsc: "Rufe (Esc)",
+    loading: "Ana buɗe CarbonIQ...",
+    mapKicker: "Taswirar Duniya · Tauraron Ɗan Adam · 8-Qubit QUBO · Yanayi",
+    mapTitle: "Taswirar CarbonIQ da Hanyoyin Tsabtace Iska na Duniya",
+    gceUseGps: "Yi Amfani da GPS",
+    gceSearchPlaceholder: "Nemi kowane birni a duniya (misali Kano, Accra, Lagos, London)...",
+    gceLocateCity: "Nemo Birni",
+    gceOpenSat: "Buɗe Google Maps Satellite ↗",
+    missionTitle: "Rage da Daidaita Hayakin Carbon ta Haɗa Jama'a da Masu Tsara Manufofi",
+    wxTitle: "Hasashen Yanayi Mai Ƙarfi (AI + Kimiyya)",
+    onbTitle: "Tsara Wurin Aikin CarbonIQ",
+    onbGuideLabel: "Jagora",
+  },
+  id: {
+    ...EN,
+    langLabel: "Bahasa",
+    upgradedOs: "OS Terbaru",
+    originalApp: "Aplikasi Asli",
+    pitchDeck: "Presentasi",
+    closeEsc: "Tutup (Esc)",
+    loading: "Memuat CarbonIQ...",
+    mapKicker: "Peta Global Interaktif · Satelit · 8-Qubit QUBO · Akurasi Iklim",
+    mapTitle: "Peta Interaktif CarbonIQ & Koridor Udara Bersih",
+    gceUseGps: "Gunakan GPS Saya",
+    gceSearchPlaceholder: "Cari kota mana pun di dunia (mis. Jakarta, Surabaya, Accra, Tokyo)...",
+    gceLocateCity: "Cari Kota",
+    gceOpenSat: "Buka Satelit Google Maps ↗",
+    missionTitle: "Mengurangi & Mengimbangi Emisi Karbon dengan Menyatukan Warga dan Pembuat Kebijakan",
+    wxTitle: "Prakiraan Cuaca Presisi Tinggi (AI + Fisika)",
+    onbTitle: "Sesuaikan Ruang Kerja CarbonIQ",
+    onbGuideLabel: "Panduan",
+  },
 };
 
 const STORAGE_LOCALE_KEY = "ciq_locale_v1";
@@ -895,7 +981,7 @@ export function isLocaleCode(val: string | null | undefined): val is LocaleCode 
     val === "tw" ||
     val === "sw" ||
     val === "pt" ||
-    val === "zh"
+    val === "zh" || val === "hi" || val === "yo" || val === "ha" || val === "id"
   );
 }
 
