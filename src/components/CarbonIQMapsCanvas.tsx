@@ -9,6 +9,7 @@ import {
   buildPinnedGoogleMapsUrl,
   compassCardinal,
   formatDmsPair,
+  formatGroundResolution,
   formatHemisphereDecimal,
   haversineKm,
   initialBearingDeg,
@@ -91,7 +92,7 @@ const SATELLITE_EARTH_STYLE: StyleSpec = {
         "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}",
       ],
       tileSize: 256,
-      maxzoom: 18,
+      maxzoom: 19,
       attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
     },
     "carto-labels": {
@@ -102,7 +103,7 @@ const SATELLITE_EARTH_STYLE: StyleSpec = {
         "https://c.basemaps.cartocdn.com/rastertiles/voyager_only_labels/{z}/{x}/{y}@2x.png",
       ],
       tileSize: 256,
-      maxzoom: 18,
+      maxzoom: 19,
       attribution: "Labels © CARTO / OpenStreetMap",
     },
   },
@@ -293,6 +294,9 @@ function writeMapCache(data: LiveClimateState): void {
 export default function CarbonIQMapsCanvas() {
   const { t, dir, meta } = useI18n();
   const [focus, setFocus] = useState<{ lat: number; lng: number }>({ lat: 5.6037, lng: -0.1870 });
+  const [centerCoord, setCenterCoord] = useState<{ lat: number; lng: number }>({ lat: 5.6037, lng: -0.1870 });
+  const [cursorCoord, setCursorCoord] = useState<{ lat: number; lng: number } | null>(null);
+  const [currentZoom, setCurrentZoom] = useState<number>(2.35);
   const [placeLabel, setPlaceLabel] = useState<string>("Accra, Ghana");
   const [projection, setProjection] = useState<ProjectionMode>("globe");
   const [styleMode, setStyleMode] = useState<MapStyleMode>("atlas");
@@ -381,11 +385,11 @@ export default function CarbonIQMapsCanvas() {
       try {
         const airUrl =
           `https://air-quality-api.open-meteo.com/v1/air-quality` +
-          `?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}` +
+          `?latitude=${lat.toFixed(6)}&longitude=${lng.toFixed(6)}` +
           `&current=pm2_5,nitrogen_dioxide,carbon_dioxide&timezone=GMT`;
         const wxUrl =
           `https://api.open-meteo.com/v1/forecast` +
-          `?latitude=${lat.toFixed(4)}&longitude=${lng.toFixed(4)}` +
+          `?latitude=${lat.toFixed(6)}&longitude=${lng.toFixed(6)}` +
           `&hourly=temperature_2m,relative_humidity_2m,wind_speed_10m,precipitation,cape` +
           `&models=ecmwf_ifs,ecmwf_aifs025_single,gfs_seamless,icon_seamless&forecast_days=1&timezone=GMT`;
 
@@ -473,9 +477,9 @@ export default function CarbonIQMapsCanvas() {
         source: "ciq-halo",
         layout: { visibility: showHaloRef.current ? "visible" : "none" },
         paint: {
-          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 14, 6, 26, 12, 54],
+          "circle-radius": ["interpolate", ["linear"], ["zoom"], 1, 14, 6, 26, 12, 54, 19, 80],
           "circle-color": ["get", "color"],
-          "circle-opacity": 0.28,
+          "circle-opacity": 0.24,
           "circle-stroke-width": 2,
           "circle-stroke-color": ["get", "color"],
           "circle-stroke-opacity": 0.72,
@@ -536,7 +540,6 @@ export default function CarbonIQMapsCanvas() {
     }
   }, []);
 
-  // Initialize MapLibre GL JS v5 (dynamic client-side import for SSR/static export safety)
   useEffect(() => {
     if (isAdminRoute || !mapContainerRef.current) return;
     let disposed = false;
@@ -551,6 +554,8 @@ export default function CarbonIQMapsCanvas() {
           style: getStyleSource(styleMode),
           center: [focusRef.current.lng, focusRef.current.lat],
           zoom: 2.35,
+          minZoom: 1.2,
+          maxZoom: 22,
           pitch: 0,
           maxPitch: 70,
           attributionControl: false,
@@ -570,10 +575,24 @@ export default function CarbonIQMapsCanvas() {
           setMapReady(true);
         });
 
+        map.on("move", () => {
+          setCurrentZoom(map.getZoom());
+          const c = map.getCenter();
+          setCenterCoord({ lat: c.lat, lng: c.lng });
+        });
+
+        map.on("mousemove", (e) => {
+          setCursorCoord({ lat: e.lngLat.lat, lng: e.lngLat.lng });
+        });
+
+        map.on("mouseout", () => {
+          setCursorCoord(null);
+        });
+
         map.on("click", (e) => {
           const lat = e.lngLat.lat;
           const lng = e.lngLat.lng;
-          const lbl = `Pin (${formatHemisphereDecimal(lat, lng, 4)})`;
+          const lbl = `Pin (${lat.toFixed(6)}, ${lng.toFixed(6)})`;
           setFocus({ lat, lng });
           setPlaceLabel(lbl);
           marker.setLngLat([lng, lat]);
@@ -617,7 +636,7 @@ export default function CarbonIQMapsCanvas() {
     try {
       map.setProjection({ type: projection });
     } catch {
-      // Applies on next style load
+      // Applied on style load
     }
   }, [projection]);
 
@@ -665,7 +684,11 @@ export default function CarbonIQMapsCanvas() {
         const { lat, lng, placeName } = custom.detail;
         setFocus({ lat, lng });
         setPlaceLabel(placeName);
-        mapRef.current?.flyTo({ center: [lng, lat], zoom: Math.max(mapRef.current.getZoom(), 9.5), duration: 1100 });
+        mapRef.current?.flyTo({
+          center: [lng, lat],
+          zoom: Math.max(mapRef.current.getZoom(), 11.5),
+          duration: 1100,
+        });
         void syncClimateAndBroadcast(lat, lng, placeName, false);
       }
     };
@@ -679,9 +702,18 @@ export default function CarbonIQMapsCanvas() {
       zoom,
       pitch,
       bearing: 0,
-      duration: 1200,
+      duration: 1100,
       essential: true,
     });
+  };
+
+  const handleDropPinAtCrosshair = () => {
+    const next = { lat: centerCoord.lat, lng: centerCoord.lng };
+    const lbl = `Pinpoint (${next.lat.toFixed(8)}, ${next.lng.toFixed(8)})`;
+    setFocus(next);
+    setPlaceLabel(lbl);
+    markerRef.current?.setLngLat([next.lng, next.lat]);
+    void syncClimateAndBroadcast(next.lat, next.lng, lbl, true);
   };
 
   const handleSearch = async (e: React.FormEvent) => {
@@ -691,11 +723,12 @@ export default function CarbonIQMapsCanvas() {
 
     const direct = parseCoordinateInput(q);
     if (direct) {
-      const lbl = `WGS84 (${formatHemisphereDecimal(direct.lat, direct.lng, 4)})`;
+      const lbl = `WGS84 (${direct.lat.toFixed(8)}, ${direct.lng.toFixed(8)})`;
+      setProjection("mercator");
       setFocus(direct);
       setPlaceLabel(lbl);
       setMatches([]);
-      flyToView(direct.lat, direct.lng, 12.5, 35);
+      flyToView(direct.lat, direct.lng, 18.5, 0);
       void syncClimateAndBroadcast(direct.lat, direct.lng, lbl, true);
       return;
     }
@@ -717,7 +750,7 @@ export default function CarbonIQMapsCanvas() {
           setFocus({ lat: r.latitude, lng: r.longitude });
           setPlaceLabel(lbl);
           setMatches([]);
-          flyToView(r.latitude, r.longitude, 11.5, 30);
+          flyToView(r.latitude, r.longitude, 13.5, 25);
           void syncClimateAndBroadcast(r.latitude, r.longitude, lbl, true);
         }
       }
@@ -734,11 +767,12 @@ export default function CarbonIQMapsCanvas() {
       setUserGps({ ...next, accuracyM: acc });
       const lbl =
         acc !== null
-          ? `My GPS (±${acc}m · ${formatHemisphereDecimal(next.lat, next.lng, 4)})`
-          : `My GPS (${formatHemisphereDecimal(next.lat, next.lng, 4)})`;
+          ? `My GPS (±${acc}m · ${next.lat.toFixed(6)}, ${next.lng.toFixed(6)})`
+          : `My GPS (${next.lat.toFixed(6)}, ${next.lng.toFixed(6)})`;
+      setProjection("mercator");
       setFocus(next);
       setPlaceLabel(lbl);
-      flyToView(next.lat, next.lng, 13.5, 40);
+      flyToView(next.lat, next.lng, 18.0, 0);
       void syncClimateAndBroadcast(next.lat, next.lng, lbl, true);
     };
     navigator.geolocation.getCurrentPosition(
@@ -780,8 +814,10 @@ export default function CarbonIQMapsCanvas() {
   const transitDirectionsUrl = buildDirectionsUrl(focus.lat, focus.lng, "transit");
   const walkDirectionsUrl = buildDirectionsUrl(focus.lat, focus.lng, "walking");
   const nativeGeoUrl = buildNativeGeoUri(focus.lat, focus.lng, placeLabel);
-  const verifiedDms = formatDmsPair(focus.lat, focus.lng);
-  const verifiedHemi = formatHemisphereDecimal(focus.lat, focus.lng, 5);
+  const verifiedDms = formatDmsPair(focus.lat, focus.lng, 2);
+  const verifiedHemi = formatHemisphereDecimal(focus.lat, focus.lng, 8);
+  const groundScale = formatGroundResolution(centerCoord.lat, currentZoom);
+  const showCrosshair = currentZoom >= 14;
   const gpsVector = userGps
     ? {
         km: haversineKm(userGps.lat, userGps.lng, focus.lat, focus.lng),
@@ -819,9 +855,7 @@ export default function CarbonIQMapsCanvas() {
             >
               {t.mapKicker}
             </div>
-            <h2 className="text-base font-extrabold">
-              {t.mapTitle}
-            </h2>
+            <h2 className="text-base font-extrabold">{t.mapTitle}</h2>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5">
@@ -853,7 +887,7 @@ export default function CarbonIQMapsCanvas() {
           </div>
         </div>
 
-        {/* Globe / Flat Projection + Map Style + Camera Altitude Bar */}
+        {/* Globe / Flat Mercator Projection + Precision Altitude + Style Bar */}
         <div
           style={{
             background: highContrast ? "#0f172a" : "var(--ciq-bg, #f4f6f9)",
@@ -879,7 +913,10 @@ export default function CarbonIQMapsCanvas() {
             </button>
             <button
               type="button"
-              onClick={() => setProjection("mercator")}
+              onClick={() => {
+                setProjection("mercator");
+                if (currentZoom < 10) flyToView(focus.lat, focus.lng, 13.5, 0);
+              }}
               style={{
                 background: projection === "mercator" ? "var(--ciq-accent, #0f766e)" : "var(--ciq-surface, #ffffff)",
                 color: projection === "mercator" ? "#ffffff" : "var(--ciq-ink, #0f172a)",
@@ -918,7 +955,10 @@ export default function CarbonIQMapsCanvas() {
             </button>
             <button
               type="button"
-              onClick={() => flyToView(focus.lat, focus.lng, 13.0, 42)}
+              onClick={() => {
+                setProjection("mercator");
+                flyToView(focus.lat, focus.lng, 14.5, 40);
+              }}
               style={{
                 background: "#1d4ed8",
                 color: "#ffffff",
@@ -926,6 +966,20 @@ export default function CarbonIQMapsCanvas() {
               className="min-h-[32px] rounded-lg px-2.5 py-1 text-[11px] font-bold"
             >
               {t.mapStreetsBtn}
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setProjection("mercator");
+                flyToView(focus.lat, focus.lng, 19.2, 0);
+              }}
+              style={{
+                background: "#0f766e",
+                color: "#ffffff",
+              }}
+              className="min-h-[32px] rounded-lg px-2.5 py-1 font-mono text-[11px] font-bold"
+            >
+              Pinpoint Z19 (8-dec)
             </button>
           </div>
 
@@ -972,7 +1026,7 @@ export default function CarbonIQMapsCanvas() {
                   const lbl = `${city.label} (${city.region})`;
                   setFocus({ lat: city.lat, lng: city.lng });
                   setPlaceLabel(lbl);
-                  flyToView(city.lat, city.lng, 11.5, 30);
+                  flyToView(city.lat, city.lng, 12.5, 25);
                   void syncClimateAndBroadcast(city.lat, city.lng, lbl, true);
                 }}
                 style={{
@@ -988,7 +1042,7 @@ export default function CarbonIQMapsCanvas() {
           })}
         </div>
 
-        {/* Real Hardware-Accelerated WebGL Earth Globe & Street Map Viewport */}
+        {/* Real Hardware-Accelerated WebGL Earth Globe & High-Zoom Flat Mercator Viewport */}
         <div
           style={{
             position: "relative",
@@ -1003,14 +1057,40 @@ export default function CarbonIQMapsCanvas() {
             style={{ position: "absolute", inset: 0, width: "100%", height: "100%" }}
           />
 
-          {/* Floating Google Maps–Style Search Pill + Live Layer Chips */}
+          {/* Center Precision Reticle when zoomed into streets/buildings (Z >= 14) */}
+          {showCrosshair && (
+            <div
+              aria-hidden="true"
+              style={{
+                position: "absolute",
+                top: "50%",
+                left: "50%",
+                transform: "translate(-50%, -50%)",
+                width: 28,
+                height: 28,
+                pointerEvents: "none",
+                zIndex: 8,
+              }}
+            >
+              <svg width="28" height="28" viewBox="0 0 28 28" fill="none">
+                <circle cx="14" cy="14" r="9" stroke="#14b8a6" strokeWidth="1.8" />
+                <line x1="14" y1="0" x2="14" y2="8" stroke="#14b8a6" strokeWidth="1.8" />
+                <line x1="14" y1="20" x2="14" y2="28" stroke="#14b8a6" strokeWidth="1.8" />
+                <line x1="0" y1="14" x2="8" y2="14" stroke="#14b8a6" strokeWidth="1.8" />
+                <line x1="20" y1="14" x2="28" y2="14" stroke="#14b8a6" strokeWidth="1.8" />
+                <circle cx="14" cy="14" r="2" fill="#facc15" />
+              </svg>
+            </div>
+          )}
+
+          {/* Floating Search Pill + Layer Chips */}
           <div
             style={{
               position: "absolute",
               top: 12,
               left: 12,
               right: 12,
-              maxWidth: 460,
+              maxWidth: 470,
               zIndex: 10,
               pointerEvents: "auto",
             }}
@@ -1100,7 +1180,7 @@ export default function CarbonIQMapsCanvas() {
                         setFocus({ lat: m.latitude, lng: m.longitude });
                         setPlaceLabel(lbl);
                         setMatches([]);
-                        flyToView(m.latitude, m.longitude, 11.5, 30);
+                        flyToView(m.latitude, m.longitude, 13.5, 25);
                         void syncClimateAndBroadcast(m.latitude, m.longitude, lbl, true);
                       }}
                       style={{
@@ -1117,7 +1197,7 @@ export default function CarbonIQMapsCanvas() {
                     >
                       <strong>{lbl}</strong>{" "}
                       <span style={{ opacity: 0.7, fontFamily: "monospace" }}>
-                        ({m.latitude.toFixed(2)}°, {m.longitude.toFixed(2)}°)
+                        ({m.latitude.toFixed(5)}°, {m.longitude.toFixed(5)}°)
                       </span>
                     </button>
                   );
@@ -1150,6 +1230,55 @@ export default function CarbonIQMapsCanvas() {
               >
                 {t.mapPlumeBtn} {showAirHalo ? "ON" : "OFF"}
               </button>
+              {showCrosshair && (
+                <button
+                  type="button"
+                  onClick={handleDropPinAtCrosshair}
+                  style={{
+                    background: "#0f766e",
+                    color: "#ffffff",
+                    border: "1px solid rgba(94,234,212,0.65)",
+                  }}
+                  className="rounded-full px-3 py-1 font-mono text-[11px] font-bold shadow"
+                >
+                  + Pin Crosshair
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Live 8-Decimal WGS84 & Ground-Scale Precision HUD (Bottom-Left) */}
+          <div
+            data-ciq-precision-hud="true"
+            style={{
+              position: "absolute",
+              bottom: 42,
+              left: 12,
+              zIndex: 10,
+              background: "rgba(9, 15, 29, 0.88)",
+              backdropFilter: "blur(10px)",
+              color: "#f1f5f9",
+              border: "1px solid rgba(94, 234, 212, 0.35)",
+              borderRadius: 10,
+              padding: "7px 11px",
+              fontFamily: "monospace",
+              fontSize: 11,
+              lineHeight: 1.45,
+              fontVariantNumeric: "tabular-nums",
+              maxWidth: 360,
+            }}
+          >
+            <div style={{ color: "#5eead4", fontWeight: 800 }}>
+              {projection === "mercator" ? "Flat Web Mercator" : "3D Globe → Mercator"} · Z
+              {currentZoom.toFixed(2)} · {groundScale}
+            </div>
+            <div>
+              Pin: {focus.lat.toFixed(8)}, {focus.lng.toFixed(8)}
+            </div>
+            <div style={{ color: "#fde047" }}>
+              {cursorCoord
+                ? `Cursor: ${cursorCoord.lat.toFixed(8)}, ${cursorCoord.lng.toFixed(8)}`
+                : `Center: ${centerCoord.lat.toFixed(8)}, ${centerCoord.lng.toFixed(8)}`}
             </div>
           </div>
 
@@ -1157,15 +1286,16 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 position: "absolute",
-                bottom: 44,
-                left: 12,
+                top: 12,
+                right: 12,
                 zIndex: 10,
-                background: "rgba(15,23,42,0.9)",
+                background: "rgba(15,23,42,0.92)",
                 color: "#fde047",
                 padding: "6px 10px",
                 borderRadius: 8,
                 fontSize: 11,
                 fontWeight: 600,
+                maxWidth: 300,
               }}
             >
               {mapError}
@@ -1173,18 +1303,18 @@ export default function CarbonIQMapsCanvas() {
           )}
         </div>
 
-        {/* Verified WGS84 Coordinates, Navigation Links & Live Qubit/Climate Audit */}
+        {/* Verified 8-Decimal WGS84 Coordinates, Navigation Links & Live Qubit/Climate Audit */}
         <div className="p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="text-xs font-bold">
               {t.gceActivePin}: {placeLabel}{" "}
-              <span className="font-mono font-normal opacity-85">
-                ({verifiedHemi} · {verifiedDms} · WGS84 {focus.lat.toFixed(6)}, {focus.lng.toFixed(6)})
+              <span className="font-mono font-normal opacity-85" style={{ fontVariantNumeric: "tabular-nums" }}>
+                ({verifiedHemi} · {verifiedDms} · WGS84 {focus.lat.toFixed(8)}, {focus.lng.toFixed(8)})
               </span>
               {gpsVector && (
                 <span className="ml-2 font-mono text-[11px] font-bold" style={{ color: "var(--ciq-signal, #15803d)" }}>
-                  · {unitSystem === "imperial" ? `${(gpsVector.km * 0.621371).toFixed(1)} mi` : `${gpsVector.km.toFixed(1)} km`}{" "}
-                  @ {Math.round(gpsVector.bearing)}° {compassCardinal(gpsVector.bearing)} from your GPS
+                  · {unitSystem === "imperial" ? `${(gpsVector.km * 0.621371).toFixed(2)} mi` : `${gpsVector.km.toFixed(2)} km`}{" "}
+                  @ {Math.round(gpsVector.bearing)}° {compassCardinal(gpsVector.bearing)}
                   {userGps?.accuracyM !== null && userGps?.accuracyM !== undefined ? ` (±${userGps.accuracyM}m)` : ""}
                 </span>
               )}
@@ -1195,7 +1325,7 @@ export default function CarbonIQMapsCanvas() {
               <button
                 type="button"
                 onClick={() => {
-                  const text = `${focus.lat.toFixed(6)}, ${focus.lng.toFixed(6)} (${verifiedDms})`;
+                  const text = `${focus.lat.toFixed(8)}, ${focus.lng.toFixed(8)} (${verifiedDms})`;
                   if (typeof navigator !== "undefined" && navigator.clipboard) {
                     void navigator.clipboard.writeText(text).then(() => {
                       setCopiedCoord(true);
@@ -1253,9 +1383,9 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 background: highContrast ? "#111827" : "var(--ciq-bg, #f4f6f9)",
-                borderColor: "var(--ciq-signal, #15803d)",
+                borderInlineStart: "4px solid var(--ciq-signal, #15803d)",
               }}
-              className="rounded-lg border-l-4 p-3 text-xs"
+              className="rounded-lg p-3 text-xs"
             >
               <div style={{ color: "var(--ciq-signal, #15803d)" }} className="text-[10px] font-bold uppercase">
                 {t.mapQuboAuditTitle}
@@ -1272,9 +1402,9 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 background: highContrast ? "#111827" : "var(--ciq-bg, #f4f6f9)",
-                borderColor: "var(--ciq-accent, #0f766e)",
+                borderInlineStart: "4px solid var(--ciq-accent, #0f766e)",
               }}
-              className="rounded-lg border-l-4 p-3 text-xs"
+              className="rounded-lg p-3 text-xs"
             >
               <div style={{ color: "var(--ciq-accent, #0f766e)" }} className="text-[10px] font-bold uppercase">
                 {t.mapClimateAuditTitle}
@@ -1293,19 +1423,15 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 background: highContrast ? "#111827" : "var(--ciq-bg, #f4f6f9)",
-                borderColor: "#1d4ed8",
+                borderInlineStart: "4px solid #1d4ed8",
               }}
-              className="rounded-lg border-l-4 p-3 text-xs"
+              className="rounded-lg p-3 text-xs"
             >
               <div style={{ color: highContrast ? "#60a5fa" : "#1d4ed8" }} className="text-[10px] font-bold uppercase">
                 {t.mapPlanetTitle}
               </div>
-              <div className="mt-1 text-sm font-extrabold">
-                {t.mapPlanetHeadline}
-              </div>
-              <p className="mt-1 text-[11px] opacity-85">
-                {t.mapPlanetDesc}
-              </p>
+              <div className="mt-1 text-sm font-extrabold">{t.mapPlanetHeadline}</div>
+              <p className="mt-1 text-[11px] opacity-85">{t.mapPlanetDesc}</p>
             </div>
           </div>
         </div>

@@ -29,13 +29,28 @@ export function isValidWgs84(lat: number, lng: number): boolean {
   );
 }
 
-export function formatDmsSingle(value: number, isLat: boolean): string {
+/**
+ * Exact MapLibre GL JS (512 px world at z=0) Web Mercator ground resolution in meters/pixel.
+ */
+export function groundResolutionMetersPerPx(latDeg: number, zoom: number): number {
+  const cosLat = Math.max(0.01, Math.cos(normalizeLat(latDeg) * DEG));
+  return (78271.516964 * cosLat) / Math.pow(2, zoom);
+}
+
+export function formatGroundResolution(latDeg: number, zoom: number): string {
+  const m = groundResolutionMetersPerPx(latDeg, zoom);
+  if (m >= 1000) return `${(m / 1000).toFixed(2)} km/px`;
+  if (m >= 1) return `${m.toFixed(2)} m/px`;
+  return `${(m * 100).toFixed(1)} cm/px`;
+}
+
+export function formatDmsSingle(value: number, isLat: boolean, secDigits = 2): string {
   const hemi = isLat ? (value >= 0 ? "N" : "S") : value >= 0 ? "E" : "W";
   const abs = Math.abs(value);
   let deg = Math.floor(abs);
   const minFloat = (abs - deg) * 60;
   let min = Math.floor(minFloat);
-  let sec = Number(((minFloat - min) * 60).toFixed(1));
+  let sec = Number(((minFloat - min) * 60).toFixed(secDigits));
   if (sec >= 60) {
     sec = 0;
     min += 1;
@@ -44,31 +59,24 @@ export function formatDmsSingle(value: number, isLat: boolean): string {
     min = 0;
     deg += 1;
   }
-  return `${deg}°${String(min).padStart(2, "0")}'${sec.toFixed(1).padStart(4, "0")}"${hemi}`;
+  const padWidth = secDigits > 0 ? 3 + secDigits : 2;
+  return `${deg}°${String(min).padStart(2, "0")}'${sec.toFixed(secDigits).padStart(padWidth, "0")}"${hemi}`;
 }
 
-export function formatDmsPair(lat: number, lng: number): string {
-  return `${formatDmsSingle(lat, true)}, ${formatDmsSingle(lng, false)}`;
+export function formatDmsPair(lat: number, lng: number, secDigits = 2): string {
+  return `${formatDmsSingle(lat, true, secDigits)}, ${formatDmsSingle(lng, false, secDigits)}`;
 }
 
-export function formatHemisphereDecimal(lat: number, lng: number, digits = 5): string {
+export function formatHemisphereDecimal(lat: number, lng: number, digits = 8): string {
   const ns = lat >= 0 ? "N" : "S";
   const ew = lng >= 0 ? "E" : "W";
   return `${Math.abs(lat).toFixed(digits)}°${ns}, ${Math.abs(lng).toFixed(digits)}°${ew}`;
 }
 
-/**
- * Parses direct coordinate strings pasted into any search bar:
- *  - Signed decimal: "5.6037, -0.1870" or "5.6037 -0.1870"
- *  - Hemisphere decimal: "5.6037° N, 0.1870° W" or "5.6037N 0.1870W"
- *  - DMS: "5°36'13.3\"N 0°11'13.2\"W"
- * Returns null for ordinary city names so geocoding handles them cleanly.
- */
 export function parseCoordinateInput(raw: string): VerifiedCoord | null {
   const trimmed = raw.trim();
   if (!trimmed) return null;
 
-  // 1. DMS pair (e.g. 5°36'13.3"N, 0°11'13.2"W)
   const dmsRe =
     /^(\d{1,2})\s*[°d]\s*(\d{1,2})\s*['’m]\s*(\d{1,2}(?:\.\d+)?)\s*["”s]?\s*([NS])[\s,;]+(\d{1,3})\s*[°d]\s*(\d{1,2})\s*['’m]\s*(\d{1,2}(?:\.\d+)?)\s*["”s]?\s*([EW])$/i;
   const dms = trimmed.match(dmsRe);
@@ -80,7 +88,6 @@ export function parseCoordinateInput(raw: string): VerifiedCoord | null {
     return isValidWgs84(lat, lng) ? { lat, lng } : null;
   }
 
-  // 2. Hemisphere decimal (e.g. 5.6037° N, 0.1870° W)
   const hemiRe =
     /^([+-]?\d{1,2}(?:\.\d+)?)\s*°?\s*([NS])[\s,;]+([+-]?\d{1,3}(?:\.\d+)?)\s*°?\s*([EW])$/i;
   const hemi = trimmed.match(hemiRe);
@@ -92,7 +99,6 @@ export function parseCoordinateInput(raw: string): VerifiedCoord | null {
     return isValidWgs84(lat, lng) ? { lat, lng } : null;
   }
 
-  // 3. Plain signed decimal pair (e.g. 5.6037, -0.1870)
   const decRe = /^([+-]?\d{1,2}(?:\.\d+)?)[\s,;]+([+-]?\d{1,3}(?:\.\d+)?)$/;
   const dec = trimmed.match(decRe);
   if (dec) {
@@ -132,7 +138,7 @@ export function compassCardinal(bearingDeg: number): string {
 }
 
 export function buildPinnedGoogleMapsUrl(lat: number, lng: number): string {
-  return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(6)},${lng.toFixed(6)}`;
+  return `https://www.google.com/maps/search/?api=1&query=${lat.toFixed(8)},${lng.toFixed(8)}`;
 }
 
 export function buildDirectionsUrl(
@@ -140,12 +146,12 @@ export function buildDirectionsUrl(
   lng: number,
   mode: "transit" | "walking" | "bicycling" | "driving" = "transit"
 ): string {
-  return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(6)},${lng.toFixed(
-    6
+  return `https://www.google.com/maps/dir/?api=1&destination=${lat.toFixed(8)},${lng.toFixed(
+    8
   )}&travelmode=${mode}`;
 }
 
 export function buildNativeGeoUri(lat: number, lng: number, label: string): string {
-  const coords = `${lat.toFixed(6)},${lng.toFixed(6)}`;
+  const coords = `${lat.toFixed(8)},${lng.toFixed(8)}`;
   return `geo:${coords}?q=${coords}(${encodeURIComponent(label)})`;
 }
