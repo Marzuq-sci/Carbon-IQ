@@ -1,8 +1,9 @@
+import NewUserOnboarding from "@/components/NewUserOnboarding";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CarbonIQ — Offline-First Urban Mobility, Stranded SOS & Dual-PQC MRV",
+  title: "CarbonIQ â€” Offline-First Urban Mobility, Stranded SOS & Dual-PQC MRV",
   description:
     "Grounded on Accra streets and built for travelers crossing time zones. Offline-first SOS, Finland arrival guide, Dual-PQC MRV, and Tier-3 QUBO.",
   manifest: "./manifest.webmanifest",
@@ -24,7 +25,8 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className="antialiased font-sans">{children}</body>
+      <body className="antialiased font-sans"><NewUserOnboarding />
+        {children}</body>
     </html>
   );
 }
