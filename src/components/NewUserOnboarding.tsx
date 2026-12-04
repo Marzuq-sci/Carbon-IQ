@@ -422,6 +422,27 @@ export default function NewUserOnboarding() {
             <div className="max-h-[calc(90vh-200px)] overflow-y-auto p-5">
               {step === 0 && (
                 <div>
+                  <div
+                    data-ciq-onb-mission="true"
+                    style={{
+                      background: "var(--ciq-bg, #f6f1e7)",
+                      borderColor: "var(--ciq-signal, #15803d)",
+                    }}
+                    className="mb-3.5 rounded-lg border-l-4 p-3"
+                  >
+                    <div
+                      style={{ color: "var(--ciq-signal, #15803d)" }}
+                      className="text-[11px] font-bold uppercase tracking-wider"
+                    >
+                      {t.missionTitle}
+                    </div>
+                    <p
+                      style={{ color: "var(--ciq-muted, #57534e)" }}
+                      className="mt-1 text-xs leading-relaxed"
+                    >
+                      {t.missionSubtitle}
+                    </p>
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <h3 className="text-sm font-bold">{t.onbStep1Title}</h3>
                     <LanguageSwitcher />

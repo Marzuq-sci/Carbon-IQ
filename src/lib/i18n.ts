@@ -76,6 +76,21 @@ export interface TranslationDict {
   roleOperator: string;
   roleExporter: string;
   roleRegulator: string;
+  // Core Mission (Citizenry + Policymakers Carbon Reduction & Offset)
+  missionKicker: string;
+  missionTitle: string;
+  missionSubtitle: string;
+  missionExpand: string;
+  missionCollapse: string;
+  missionCitizenTag: string;
+  missionCitizenTitle: string;
+  missionCitizenBody: string;
+  missionBridgeTag: string;
+  missionBridgeTitle: string;
+  missionBridgeBody: string;
+  missionPolicyTag: string;
+  missionPolicyTitle: string;
+  missionPolicyBody: string;
 }
 
 const EN: TranslationDict = {
@@ -130,6 +145,24 @@ const EN: TranslationDict = {
   roleOperator: "Collector & Hub Operator",
   roleExporter: "Industrial & CBAM Exporter",
   roleRegulator: "Regulator & Policymaker",
+  missionKicker: "Core Purpose · Global Carbon Reduction & Offsetting Platform",
+  missionTitle: "Reducing & Offsetting Carbon Emissions by Uniting Citizens and Key Policymakers",
+  missionSubtitle:
+    "CarbonIQ connects everyday citizen climate actions with evidence-driven policy decisions—turning verifiable transit, recycling, clean-cooking, and energy reductions into measurable carbon offsets and cleaner air.",
+  missionExpand: "Show How It Works",
+  missionCollapse: "Compact View",
+  missionCitizenTag: "01 · Everyday Citizenry",
+  missionCitizenTitle: "Take Action & Lower Daily Emissions",
+  missionCitizenBody:
+    "Choose low-emission transit corridors, shift appliances to solar windows, sort waste, and track live satellite air quality from any city.",
+  missionBridgeTag: "02 · Shared Verification Bridge",
+  missionBridgeTitle: "Measurable Reductions & Offset Provenance",
+  missionBridgeBody:
+    "Pairs Copernicus CAMS & Climate TRACE satellite telemetry with two-stage weighbridge locks and optimization models to quantify real emissions cuts.",
+  missionPolicyTag: "03 · Key Policymakers",
+  missionPolicyTitle: "Shape High-Impact Climate Policy",
+  missionPolicyBody:
+    "Use anonymized zone-level data, corridor simulations, and transparent pre-audit provenance to direct funding, infrastructure, and carbon-offset programs.",
 };
 
 const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
@@ -187,6 +220,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "Collecteur & Centre Hub",
     roleExporter: "Exportateur Industriel / CBAM",
     roleRegulator: "Régulateur & Décideur",
+    missionKicker: "Mission Principale · Réduction & Compensation Carbone Mondiale",
+    missionTitle: "Réduire et Compenser les Émissions de Carbone en Unissant Citoyens et Décideurs",
+    missionSubtitle:
+      "CarbonIQ relie les gestes climatiques quotidiens des citoyens aux politiques publiques fondées sur des preuves pour réduire et compenser durablement les émissions de carbone.",
+    missionExpand: "Voir le fonctionnement",
+    missionCollapse: "Vue compacte",
+    missionCitizenTag: "01 · Citoyens",
+    missionCitizenTitle: "Agir et Réduire les Émissions Quotidiennes",
+    missionCitizenBody:
+      "Privilégiez les corridors bas-carbone, décalez les charges vers le solaire, triez les déchets et suivez la qualité de l'air par satellite.",
+    missionBridgeTag: "02 · Passerelle Vérifiée",
+    missionBridgeTitle: "Réductions Mesurables & Traçabilité",
+    missionBridgeBody:
+      "Combine la télémétrie satellitaire CAMS et Climate TRACE avec la double vérification en centre de pesage pour quantifier chaque baisse d'émissions.",
+    missionPolicyTag: "03 · Décideurs Clés",
+    missionPolicyTitle: "Orienter des Politiques Climatiques Efficaces",
+    missionPolicyBody:
+      "Exploitez des indicateurs anonymisés par zone et des simulations de corridors pour cibler les financements et programmes de compensation carbone.",
   },
   es: {
     ...EN,
@@ -241,6 +292,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "Recolector y Centro Hub",
     roleExporter: "Exportador Industrial / CBAM",
     roleRegulator: "Regulador y Política Pública",
+    missionKicker: "Propósito Central · Reducción y Compensación Global de Carbono",
+    missionTitle: "Reducir y Compensar Emisiones de Carbono Uniendo a la Ciudadanía y a los Responsables Políticos",
+    missionSubtitle:
+      "CarbonIQ conecta las acciones climáticas diarias de los ciudadanos con decisiones de política pública basadas en evidencia para reducir y compensar emisiones de forma medible.",
+    missionExpand: "Ver cómo funciona",
+    missionCollapse: "Vista compacta",
+    missionCitizenTag: "01 · Ciudadanía",
+    missionCitizenTitle: "Actúa y Reduce Emisiones Diarias",
+    missionCitizenBody:
+      "Usa corredores de transporte limpio, desplaza consumos a horarios solares, recicla y consulta la calidad del aire satelital en cualquier ciudad.",
+    missionBridgeTag: "02 · Puente Verificable",
+    missionBridgeTitle: "Reducciones Medibles y Trazabilidad",
+    missionBridgeBody:
+      "Une datos satelitales CAMS y Climate TRACE con verificación en dos etapas y modelos de optimización para cuantificar reducciones y compensaciones.",
+    missionPolicyTag: "03 · Responsables Políticos",
+    missionPolicyTitle: "Diseña Políticas Climáticas de Alto Impacto",
+    missionPolicyBody:
+      "Utiliza resúmenes anónimos por zona y simulaciones de corredores para dirigir inversión pública, infraestructura y programas de compensación.",
   },
   ar: {
     ...EN,
@@ -295,6 +364,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "مشغل مركز وجمع",
     roleExporter: "مصدّر صناعي / CBAM",
     roleRegulator: "جهة تنظيمية وصانع قرار",
+    missionKicker: "الهدف الأساسي · منصة عالمية لخفض وتعويض انبعاثات الكربون",
+    missionTitle: "خفض وتعويض انبعاثات الكربون عبر توحيد المواطنين وصناع القرار الرئيسيين",
+    missionSubtitle:
+      "يربط CarbonIQ الممارسات المناخية اليومية للمواطنين بقرارات السياسات العامة المبنية على البيانات لتحقيق خفض وتعويض ملموس لانبعاثات الكربون.",
+    missionExpand: "عرض طريقة العمل",
+    missionCollapse: "عرض مختصر",
+    missionCitizenTag: "01 · المواطنون",
+    missionCitizenTitle: "بادر بخفض الانبعاثات اليومية",
+    missionCitizenBody:
+      "اختر مسارات النقل النظيف، وانقل الأحمال الكهربائية إلى ساعات الطاقة الشمسية، وفرز النفايات، وتابع جودة الهواء عبر الأقمار الصناعية.",
+    missionBridgeTag: "02 · جسر التحقق المشترك",
+    missionBridgeTitle: "خفض قابل للقياس وموثوقية التعويض",
+    missionBridgeBody:
+      "يدمج بيانات الأقمار الصناعية CAMS وClimate TRACE مع التحقق ثنائي المرحلة لقياس خفض الانبعاثات بدقة وشفافية.",
+    missionPolicyTag: "03 · صناع القرار الرئيسيون",
+    missionPolicyTitle: "صياغة سياسات مناخية عالية الأثر",
+    missionPolicyBody:
+      "استفد من البيانات المجمعة المجهولة حسب المناطق ومحاكاة الممرات لتوجيه التمويل والبنية التحتية وبرامج تعويض الكربون.",
   },
   tw: {
     ...EN,
@@ -349,6 +436,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "Nwura Boaboani ne Hub",
     roleExporter: "Nneɛma Kra/Tɔn (CBAM)",
     roleRegulator: "Aban ne Mmara Hwɛfo",
+    missionKicker: "Botae Titiriw · Wiase Wisi (Carbon) Twa ne Akatua",
+    missionTitle: "Yɛretew Carbon Wisi So na Yɛapata So Denam Ɔmanfo ne Aban Mpanimfo Nkabom So",
+    missionSubtitle:
+      "CarbonIQ ka ɔmanfo da biara nneyɛe pa ne aban mpanimfo gyinaesi bom de tew wisi (carbon emissions) so na ɛma mframa pa ne carbon offsets a wotumi susuw.",
+    missionExpand: "Kyerɛ Sɛnea Ɛyɛ Adwuma",
+    missionCollapse: "Twa Mu Kakra",
+    missionCitizenTag: "01 · Ɔmanfo Nyinaa",
+    missionCitizenTitle: "Tew Da Biara Wisi So",
+    missionCitizenBody:
+      "Fa akwantuo kwan pa, fa awia ahoɔden yɛ adwuma, boaboa nwura ano, na hwɛ satellite mframa pa wɔ kuro biara mu.",
+    missionBridgeTag: "02 · Nkabom ne Adanse",
+    missionBridgeTitle: "Wisi Twa a Wotumi Susuw",
+    missionBridgeBody:
+      "Ɛde CAMS ne Climate TRACE satellite nsɛm ka weighbridge nhwehwɛmu abien ho de kyerɛ wisi a yɛatew so ampa.",
+    missionPolicyTag: "03 · Aban ne Mmara Hwɛfo",
+    missionPolicyTitle: "Yɛ Nhyehyɛe Pa Ma Wim Nsakrae",
+    missionPolicyBody:
+      "Fa mmeae nsɛm a ɛmmɔ obiara din ne akwantuo nhwehwɛmu di dwuma de boa sikasɛm, akwan pa, ne carbon-offset nhyehyɛe.",
   },
   sw: {
     ...EN,
@@ -403,6 +508,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "Mkusanyaji na Kituo",
     roleExporter: "Msafirishaji / CBAM",
     roleRegulator: "Mdhibiti na Mtunga Sera",
+    missionKicker: "Lengo Kuu · Kupunguza na Kufidia Uzalishaji wa Kaboni Duniani",
+    missionTitle: "Kupunguza na Kufidia Uzalishaji wa Kaboni kwa Kuunganisha Wananchi na Watunga Sera Wakuu",
+    missionSubtitle:
+      "CarbonIQ inaunganisha hatua za kila siku za wananchi na maamuzi ya sera yanayotegemea ushahidi ili kupunguza na kufidia hewa chafu ya kaboni kwa uwazi.",
+    missionExpand: "Onyesha Inavyofanya Kazi",
+    missionCollapse: "Mwonekano Mfupi",
+    missionCitizenTag: "01 · Wananchi",
+    missionCitizenTitle: "Chukua Hatua Kupunguza Hewa Chafu",
+    missionCitizenBody:
+      "Chagua njia safi za usafiri, hamisha matumizi ya umeme saa za jua, tenga taka, na fuatilia ubora wa hewa kwa satelaiti.",
+    missionBridgeTag: "02 · Daraja la Uthibitisho",
+    missionBridgeTitle: "Vipimo Halisi vya Kupunguza na Fidia",
+    missionBridgeBody:
+      "Inaunganisha satelaiti za CAMS na Climate TRACE na uthibitisho wa hatua mbili ili kupima punguzo halisi la kaboni.",
+    missionPolicyTag: "03 · Watunga Sera Wakuu",
+    missionPolicyTitle: "Unda Sera Zenye Matokeo Makubwa",
+    missionPolicyBody:
+      "Tumia takwimu zisizotaja watu binafsi na mifumo ya njia kuelekeza ufadhili, miundombinu, na mipango ya fidia ya kaboni.",
   },
   pt: {
     ...EN,
@@ -457,6 +580,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "Coletor e Operador de Hub",
     roleExporter: "Exportador Industrial / CBAM",
     roleRegulator: "Regulador e Gestor Público",
+    missionKicker: "Propósito Central · Redução e Compensação Global de Carbono",
+    missionTitle: "Reduzir e Compensar Emissões de Carbono Unindo Cidadãos e Formuladores de Políticas",
+    missionSubtitle:
+      "O CarbonIQ conecta ações climáticas cotidianas dos cidadãos a decisões públicas baseadas em evidências para reduzir e compensar emissões de carbono de forma mensurável.",
+    missionExpand: "Ver como funciona",
+    missionCollapse: "Visão compacta",
+    missionCitizenTag: "01 · Cidadãos",
+    missionCitizenTitle: "Aja e Reduza Emissões Diárias",
+    missionCitizenBody:
+      "Use corredores de transporte limpo, desloque cargas para janelas solares, recicle e acompanhe a qualidade do ar por satélite.",
+    missionBridgeTag: "02 · Ponte Verificável",
+    missionBridgeTitle: "Reduções Mensuráveis e Rastreabilidade",
+    missionBridgeBody:
+      "Combina dados satelitais CAMS e Climate TRACE com verificação em duas etapas para quantificar cortes reais e compensações.",
+    missionPolicyTag: "03 · Formuladores de Políticas",
+    missionPolicyTitle: "Crie Políticas Climáticas de Alto Impacto",
+    missionPolicyBody:
+      "Use resumos anônimos por zona e simulações de corredores para orientar financiamento, infraestrutura e programas de compensação.",
   },
   zh: {
     ...EN,
@@ -511,6 +652,24 @@ const DICTIONARIES: Record<LocaleCode, TranslationDict> = {
     roleOperator: "回收与枢纽运营方",
     roleExporter: "工业与 CBAM 出口方",
     roleRegulator: "监管与政策制定者",
+    missionKicker: "核心使命 · 全球碳减排与碳抵消协同平台",
+    missionTitle: "连接广大公民与核心政策制定者，全面减少并抵消碳排放",
+    missionSubtitle:
+      "CarbonIQ 将公众的日常低碳行动与循证气候政策紧密结合，把可核查的出行、回收、清洁烹饪与节能行动转化为可量化的碳减排与碳抵消成果。",
+    missionExpand: "查看运作方式",
+    missionCollapse: "精简视图",
+    missionCitizenTag: "01 · 广大公民",
+    missionCitizenTitle: "参与行动，降低日常排放",
+    missionCitizenBody:
+      "选择低碳公共交通走廊，将高耗电负荷移至光伏高峰时段，分类回收并实时查看全球任意城市的卫星空气质量。",
+    missionBridgeTag: "02 · 协同核查桥梁",
+    missionBridgeTitle: "可量化的减排与抵消溯源",
+    missionBridgeBody:
+      "结合哥白尼 CAMS 与 Climate TRACE 卫星遥测、双阶段称重核查与优化模型，透明记录真实减排与抵消进展。",
+    missionPolicyTag: "03 · 核心政策制定者",
+    missionPolicyTitle: "制定高影响力的气候政策",
+    missionPolicyBody:
+      "基于匿名化的区域汇总数据与走廊仿真，精准引导气候融资、基础设施建设与碳抵消机制落地。",
   },
 };
 
