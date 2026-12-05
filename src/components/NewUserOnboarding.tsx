@@ -213,37 +213,7 @@ export default function NewUserOnboarding() {
 
   return (
     <>
-      {/* Subtle Always-Available Launcher for New & Returning Users */}
-      <button
-        type="button"
-        onClick={() => {
-          setActiveTab("playbooks");
-          setOpen(true);
-        }}
-        style={{
-          background: "var(--ciq-surface, #ffffff)",
-          color: "var(--ciq-ink, #111418)",
-          borderColor: "var(--ciq-border-strong, #c7ccd4)",
-        }}
-        className="fixed bottom-5 left-5 z-40 flex min-h-[36px] items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition hover:opacity-95"
-        aria-label="Open CarbonIQ Onboarding and Workflow Guide"
-      >
-        <span
-          aria-hidden="true"
-          style={{
-            width: 6,
-            height: 6,
-            borderRadius: 999,
-            background: "var(--ciq-signal, #166534)",
-            display: "inline-block",
-          }}
-        />
-        <span>
-          {hydrated
-            ? `${t.onbGuideLabel} (${doneCount}/${relevantPlaybooks.length})`
-            : t.onbGuideLabel}
-        </span>
-      </button>
+      {/* Triggered natively from Sidebar, Top App Bar, Mobile More Sheet, Command Palette, and ? shortcut */}
 
       {hydrated && open && (
         <div

@@ -1,176 +1,178 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import { useI18n } from "../lib/i18n";
 
-export type HomeNavTarget = "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
+export type AppNavTarget = "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
 type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
 
 const ROLE_KEY = "ciq_audience_role_v4";
-const AUDIENCE_EVENT = "ciq:audience-change";
-const NAV_EVENT = "ciq:navigate-tab";
-const OPEN_ONBOARDING_EVENT = "ciq:open-onboarding";
+const CHECKS_KEY = "ciq_audience_checks_v5";
+const MAP_CACHE_KEY = "ciq_maps_climate_state_v1";
+const CBAM_KEY = "ciq_cbam_workbench_v2";
 
-interface InstrumentCard {
-  num: string;
-  tab: HomeNavTarget;
-  title: string;
-  spec: string;
-  description: string;
-  audience: "BOTH" | AudienceRole;
+interface CachedClimate {
+  pm25?: number | null;
+  tempC?: number | null;
+  windKmh?: number | null;
+  modelsLive?: number;
+  fetchedUtc?: string;
 }
 
-const INSTRUMENTS: InstrumentCard[] = [
+interface CachedBatch {
+  isCbamMetal?: boolean;
+  netMassKg?: number;
+  gateVerified?: boolean;
+  hubWeighbridgeVerified?: boolean;
+}
+
+interface TaskSpec {
+  id: string;
+  role: "BOTH" | AudienceRole;
+  title: string;
+  metric: string;
+  target: AppNavTarget;
+  shortcut: string;
+}
+
+const TASKS: TaskSpec[] = [
   {
-    num: "01",
-    tab: "map",
-    title: "3D Earth Globe & Precision Map",
-    spec: "Z22 · 8-Dec WGS84",
-    description:
-      "Inspect global air quality, 8-qubit clean-air corridors, and exact 8-decimal coordinates across 3D globe and flat Web Mercator projections.",
-    audience: "BOTH",
+    id: "climate_forcing",
+    role: "CLIMATE_RESEARCHER",
+    title: "Calibrate GHG vs. SLCP Forcing & Coastal RH Drift",
+    metric: "GWP20/100 · Myhre ΔF · κ(RH)",
+    target: "lab",
+    shortcut: "4",
   },
   {
-    num: "02",
-    tab: "lab",
-    title: "Climate Science Lab",
-    spec: "GWP20/100 · QUBO · MCMC",
-    description:
-      "Model CO2 radiative forcing vs. near-term SLCPs (CH4, black carbon, NOx), coastal RH sensor calibration, and custom mitigation QUBO benchmarks.",
-    audience: "CLIMATE_RESEARCHER",
+    id: "qubo_custom",
+    role: "CLIMATE_RESEARCHER",
+    title: "Benchmark Custom Mitigation QUBO & Export QASM/LaTeX",
+    metric: "Exact n≤12 · Annealing · Greedy",
+    target: "lab",
+    shortcut: "4",
   },
   {
-    num: "03",
-    tab: "csv",
-    title: "CSV-to-Results Audit Studio",
-    spec: "5-Step · GHS 15-35",
-    description:
-      "Upload fleet, microgrid, or metal-batch CSV files to compute 500-draw P10/P50/P90 uncertainty bands and export audit-ready CSV, JSON, and Markdown.",
-    audience: "BOTH",
+    id: "csv_audit",
+    role: "BOTH",
+    title: "Run 5-Step CSV Inventory & 500-Draw Monte Carlo Audit",
+    metric: "P10/P50/P90 · CSV/JSON/MD",
+    target: "csv",
+    shortcut: "3",
   },
   {
-    num: "04",
-    tab: "corridors",
-    title: "EU 2026 / UK 2027 CBAM Workbench",
-    spec: "EU 50t · UK £50k",
-    description:
-      "Track dual-regime thresholds, calculate default vs. verified secondary-scrap savings, and test two-stage Gate + Hub weighbridge locks.",
-    audience: "POLICYMAKER",
+    id: "cbam_workbench",
+    role: "POLICYMAKER",
+    title: "Verify EU 2026 (50t) / UK 2027 (£50k) CBAM Ledger Locks",
+    metric: "Default vs. Scrap Actuals",
+    target: "corridors",
+    shortcut: "6",
   },
   {
-    num: "05",
-    tab: "weather",
-    title: "4-Model Weather Super-Ensemble",
-    spec: "IFS · AIFS · GFS · ICON",
-    description:
-      "Compare independent physics and AI atmospheric models side-by-side to quantify forecast agreement, storm CAPE, and midday solar VPP windows.",
-    audience: "BOTH",
+    id: "earth_precision",
+    role: "BOTH",
+    title: "Pinpoint Station Coordinates on 3D Globe / Z22 Flat Map",
+    metric: "8-Dec WGS84 · CAMS Plume",
+    target: "map",
+    shortcut: "2",
   },
   {
-    num: "06",
-    tab: "mission",
-    title: "UN SDG & Science-Policy Bridge",
-    spec: "SDGs 13 · 11 · 7 · 12 · 3 · 17",
-    description:
-      "Map empirical GHG/SLCP research outputs directly to national transition roadmaps, 35by35 electrification, and Global Stocktake policy levers.",
-    audience: "POLICYMAKER",
+    id: "weather_sdg",
+    role: "POLICYMAKER",
+    title: "Review 4-Model Ensemble & UN SDG Policy Levers",
+    metric: "IFS · AIFS · GFS · ICON",
+    target: "mission",
+    shortcut: "7",
   },
 ];
 
-const ROLE_WORKFLOWS: Record<
-  AudienceRole,
-  Array<{ step: string; title: string; summary: string; target: HomeNavTarget; cta: string }>
-> = {
-  CLIMATE_RESEARCHER: [
-    {
-      step: "STEP 01",
-      title: "Simulate GHG vs. SLCP Forcing & RH Drift",
-      summary:
-        "Adjust CO2, CH4, black carbon, and coastal humidity parameters, then export your scenario JSON or Python calibration script.",
-      target: "lab",
-      cta: "Open Climate Lab",
-    },
-    {
-      step: "STEP 02",
-      title: "Run Exact QUBO & 500-Draw Monte Carlo",
-      summary:
-        "Upload your own QUBO matrix (exact n <= 12) or any CSV dataset to quantify P10/P50/P90 intervals and export OpenQASM 3.0 or LaTeX.",
-      target: "csv",
-      cta: "Open CSV Studio",
-    },
-    {
-      step: "STEP 03",
-      title: "Pinpoint Ground Coordinates & 4-Model Ensemble",
-      summary:
-        "Lock 8-decimal WGS84 coordinates for field monitors and verify live ECMWF IFS, AIFS AI, GFS, and ICON agreement.",
-      target: "map",
-      cta: "Open 3D Earth",
-    },
-  ],
-  POLICYMAKER: [
-    {
-      step: "STEP 01",
-      title: "Assess EU 2026 & UK 2027 CBAM Exposure",
-      summary:
-        "Test EU 50-tonne mass and UK £50k value thresholds, compare default vs. verified scrap costs, and export pre-audit verifier registers.",
-      target: "corridors",
-      cta: "Open CBAM Workbench",
-    },
-    {
-      step: "STEP 02",
-      title: "Audit Regional CSV Inventories",
-      summary:
-        "Upload municipal fleet, utility, or industrial CSV data to produce auditable baseline vs. mitigation reports with deterministic hashes.",
-      target: "csv",
-      cta: "Open CSV Studio",
-    },
-    {
-      step: "STEP 03",
-      title: "Align Air-Quality & SDG Policy Levers",
-      summary:
-        "Review anonymized corridor telemetry and map verified reductions directly to UN SDGs 13, 11, 7, 12, 3, and 17.",
-      target: "mission",
-      cta: "Open Mission & SDGs",
-    },
-  ],
-};
-
-function navigateTo(tab: HomeNavTarget) {
+function navTo(tab: AppNavTarget) {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(new CustomEvent<HomeNavTarget>(NAV_EVENT, { detail: tab }));
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.dispatchEvent(new CustomEvent<AppNavTarget>("ciq:navigate-tab", { detail: tab }));
   }
 }
 
-function openOnboarding(initialTab?: "role" | "playbooks" | "checklist" | "rules") {
+function openGuide(tab: "role" | "playbooks" | "checklist" | "rules" = "playbooks") {
   if (typeof window !== "undefined") {
-    window.dispatchEvent(
-      new CustomEvent(OPEN_ONBOARDING_EVENT, { detail: { tab: initialTab || "playbooks" } })
-    );
+    window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab } }));
   }
 }
 
 export default function CarbonIQHomePage() {
   const { dir } = useI18n();
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
+  const [checks, setChecks] = useState<Record<string, boolean>>({});
+  const [online, setOnline] = useState<boolean>(true);
+  const [activePlace, setActivePlace] = useState<string>("Accra, Ghana");
+  const [activeCoords, setActiveCoords] = useState<{ lat: number; lng: number }>({ lat: 5.6037, lng: -0.1870 });
+  const [cachedWx, setCachedWx] = useState<CachedClimate | null>(null);
+  const [cbamStats, setCbamStats] = useState<{ locked: number; total: number; tonnes: number }>({
+    locked: 2,
+    total: 3,
+    tonnes: 42.7,
+  });
 
   useEffect(() => {
-    try {
-      const saved = window.localStorage.getItem(ROLE_KEY);
-      if (saved === "CLIMATE_RESEARCHER" || saved === "POLICYMAKER") {
-        setRole(saved);
+    const loadState = () => {
+      try {
+        const savedRole = window.localStorage.getItem(ROLE_KEY);
+        if (savedRole === "CLIMATE_RESEARCHER" || savedRole === "POLICYMAKER") {
+          setRole(savedRole);
+        }
+        const savedChecks = window.localStorage.getItem(CHECKS_KEY);
+        if (savedChecks) {
+          const parsed = JSON.parse(savedChecks) as Record<string, boolean>;
+          if (parsed && typeof parsed === "object") setChecks(parsed);
+        }
+        const wxRaw = window.localStorage.getItem(MAP_CACHE_KEY);
+        if (wxRaw) setCachedWx(JSON.parse(wxRaw) as CachedClimate);
+
+        const cbamRaw = window.localStorage.getItem(CBAM_KEY);
+        if (cbamRaw) {
+          const arr = JSON.parse(cbamRaw) as CachedBatch[];
+          if (Array.isArray(arr) && arr.length > 0) {
+            const locked = arr.filter((b) => b.gateVerified && b.hubWeighbridgeVerified).length;
+            const tonnes = arr
+              .filter((b) => b.isCbamMetal)
+              .reduce((acc, b) => acc + (Number(b.netMassKg) || 0) / 1000, 0);
+            setCbamStats({ locked, total: arr.length, tonnes });
+          }
+        }
+      } catch {
+        // Ignore storage limits
       }
-    } catch {
-      // Ignore storage limits
-    }
+      setOnline(typeof navigator !== "undefined" ? navigator.onLine : true);
+    };
+
+    loadState();
+
     const onAudience = (e: Event) => {
       const custom = e as CustomEvent<AudienceRole>;
       if (custom.detail === "CLIMATE_RESEARCHER" || custom.detail === "POLICYMAKER") {
         setRole(custom.detail);
       }
     };
-    window.addEventListener(AUDIENCE_EVENT, onAudience);
-    return () => window.removeEventListener(AUDIENCE_EVENT, onAudience);
+    const onCoord = (e: Event) => {
+      const custom = e as CustomEvent<{ lat: number; lng: number; placeName: string }>;
+      if (custom.detail && Number.isFinite(custom.detail.lat)) {
+        setActiveCoords({ lat: custom.detail.lat, lng: custom.detail.lng });
+        if (custom.detail.placeName) setActivePlace(custom.detail.placeName);
+      }
+    };
+    const onNet = () => setOnline(navigator.onLine);
+
+    window.addEventListener("ciq:audience-change", onAudience);
+    window.addEventListener("ciq:coord-change", onCoord);
+    window.addEventListener("online", onNet);
+    window.addEventListener("offline", onNet);
+    window.addEventListener("focus", loadState);
+    return () => {
+      window.removeEventListener("ciq:audience-change", onAudience);
+      window.removeEventListener("ciq:coord-change", onCoord);
+      window.removeEventListener("online", onNet);
+      window.removeEventListener("offline", onNet);
+      window.removeEventListener("focus", loadState);
+    };
   }, []);
 
   const switchRole = (next: AudienceRole) => {
@@ -180,131 +182,186 @@ export default function CarbonIQHomePage() {
     } catch {
       // Ignore storage limits
     }
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent<AudienceRole>(AUDIENCE_EVENT, { detail: next }));
-    }
+    window.dispatchEvent(new CustomEvent<AudienceRole>("ciq:audience-change", { detail: next }));
   };
 
-  const workflows = ROLE_WORKFLOWS[role];
+  const toggleTask = (id: string) => {
+    const key = `${role}:${id}`;
+    setChecks((prev) => {
+      const next = { ...prev, [key]: !prev[key] };
+      try {
+        window.localStorage.setItem(CHECKS_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage limits
+      }
+      return next;
+    });
+  };
+
+  const roleTasks = useMemo(
+    () => TASKS.filter((item) => item.role === "BOTH" || item.role === role),
+    [role]
+  );
+  const doneCount = roleTasks.filter((item) => checks[`${role}:${item.id}`]).length;
+  const pctDone = roleTasks.length > 0 ? Math.round((doneCount / roleTasks.length) * 100) : 0;
 
   return (
-    <div
-      dir={dir}
-      data-ciq-home-page="true"
-      style={{ maxWidth: 1220, margin: "0 auto", padding: "12px 16px 28px" }}
-    >
-      {/* 1. Clean Observatory Hero */}
-      <section
-        style={{
-          background: "var(--ciq-surface, #ffffff)",
-          borderColor: "var(--ciq-border, #dfe2e6)",
-          borderRadius: 10,
-          borderWidth: 1,
-          borderStyle: "solid",
-          padding: "28px 28px 24px",
-        }}
-      >
-        <div className="flex flex-wrap items-start justify-between gap-6">
-          <div style={{ maxWidth: 720 }}>
-            <div
-              className="font-mono text-[11px] font-semibold uppercase tracking-widest"
-              style={{ color: "var(--ciq-accent, #0f4c3a)" }}
-            >
-              CarbonIQ · Climate Science &amp; Policy Observatory
-            </div>
-            <h1 className="mt-2.5 text-2xl font-bold tracking-tight sm:text-3xl">
-              Evidence-grade climate modeling, CSV inventory audits, and border-carbon compliance.
-            </h1>
-            <p
-              className="mt-2.5 text-sm leading-relaxed"
-              style={{ color: "var(--ciq-muted, #555c68)" }}
-            >
-              A focused, offline-ready workspace built strictly for climate researchers tackling global warming
-              and policymakers designing national mitigation roadmaps, clean-air zones, and EU 2026 / UK 2027 CBAM
-              frameworks.
-            </p>
+    <div dir={dir} data-ciq-home-page="true" className="ciq-dash-root">
+      {/* Row 1: Live Operational KPI Readouts (App Telemetry Strip, Not Marketing Copy) */}
+      <div className="ciq-dash-kpi-grid">
+        <button type="button" onClick={() => navTo("map")} className="ciq-dash-kpi">
+          <div className="ciq-dash-kpi-top">
+            <span className="ciq-dash-kpi-label">ACTIVE STATION</span>
+            <span className="ciq-dash-tag">Z22 WGS84</span>
+          </div>
+          <div className="ciq-dash-kpi-value">{activePlace}</div>
+          <div className="ciq-dash-kpi-sub">
+            {activeCoords.lat.toFixed(5)}, {activeCoords.lng.toFixed(5)} · PM2.5{" "}
+            {cachedWx?.pm25 !== null && cachedWx?.pm25 !== undefined ? `${cachedWx.pm25.toFixed(1)} µg/m³` : "Syncing"}
+          </div>
+        </button>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+        <button type="button" onClick={() => navTo("lab")} className="ciq-dash-kpi">
+          <div className="ciq-dash-kpi-top">
+            <span className="ciq-dash-kpi-label">CLIMATE ENGINE</span>
+            <span className="ciq-dash-tag">EXACT + MCMC</span>
+          </div>
+          <div className="ciq-dash-kpi-value">
+            {cachedWx?.tempC !== null && cachedWx?.tempC !== undefined
+              ? `${cachedWx.tempC.toFixed(1)} °C · ${cachedWx.modelsLive || 4} Models`
+              : "GWP20/100 · QUBO"}
+          </div>
+          <div className="ciq-dash-kpi-sub">CO2 Forcing · Coastal RH · Exact 2^n Solver</div>
+        </button>
+
+        <button type="button" onClick={() => navTo("corridors")} className="ciq-dash-kpi">
+          <div className="ciq-dash-kpi-top">
+            <span className="ciq-dash-kpi-label">CBAM REGISTER</span>
+            <span className="ciq-dash-tag">EU 50t · UK £50k</span>
+          </div>
+          <div className="ciq-dash-kpi-value">
+            {cbamStats.tonnes.toFixed(1)} t · {cbamStats.locked}/{cbamStats.total} Locked
+          </div>
+          <div className="ciq-dash-kpi-sub">Gate + Hub Weighbridge Pre-Audit Ledger</div>
+        </button>
+
+        <button type="button" onClick={() => openGuide("checklist")} className="ciq-dash-kpi">
+          <div className="ciq-dash-kpi-top">
+            <span className="ciq-dash-kpi-label">WORKFLOW STATUS</span>
+            <span className="ciq-dash-tag">{online ? "ONLINE" : "OFFLINE CACHE"}</span>
+          </div>
+          <div className="ciq-dash-kpi-value">
+            {doneCount}/{roleTasks.length} Tasks ({pctDone}%)
+          </div>
+          <div className="ciq-dash-progress">
+            <div className="ciq-dash-progress-fill" style={{ width: `${pctDone}%` }} />
+          </div>
+        </button>
+      </div>
+
+      {/* Row 2: Two-Column Application Console */}
+      <div className="ciq-dash-columns">
+        {/* Primary Column: Quick Actions + Live Workflow Queue */}
+        <div className="ciq-dash-main-col">
+          {/* Direct App Launchers */}
+          <div className="ciq-app-card">
+            <div className="ciq-app-card-head">
+              <div>
+                <div className="ciq-app-card-kicker">INSTRUMENT LAUNCHER</div>
+                <h2 className="ciq-app-card-title">Jump Directly Into an Instrument</h2>
+              </div>
               <button
                 type="button"
-                onClick={() => openOnboarding("playbooks")}
-                style={{
-                  background: "var(--ciq-btn-primary, #0f4c3a)",
-                  color: "#ffffff",
-                  borderRadius: 7,
-                  padding: "9px 16px",
-                }}
-                className="min-h-[38px] text-xs font-semibold"
+                onClick={() => window.dispatchEvent(new Event("ciq:open-palette"))}
+                className="ciq-inline-btn"
               >
-                Guided Onboarding &amp; Workflows
+                Command Palette <kbd className="ciq-kbd">Ctrl+K</kbd>
               </button>
-              <button
-                type="button"
-                onClick={() => navigateTo("csv")}
-                style={{
-                  background: "var(--ciq-surface, #ffffff)",
-                  color: "var(--ciq-ink, #111418)",
-                  border: "1px solid var(--ciq-border-strong, #c7ccd4)",
-                  borderRadius: 7,
-                  padding: "9px 16px",
-                }}
-                className="min-h-[38px] text-xs font-semibold"
-              >
-                Upload CSV Dataset →
-              </button>
-              <button
-                type="button"
-                onClick={() => navigateTo("lab")}
-                style={{
-                  background: "var(--ciq-surface-alt, #f0f1ee)",
-                  color: "var(--ciq-ink, #111418)",
-                  border: "1px solid var(--ciq-border, #dfe2e6)",
-                  borderRadius: 7,
-                  padding: "9px 14px",
-                }}
-                className="min-h-[38px] text-xs font-semibold"
-              >
-                Open Climate Lab
-              </button>
+            </div>
+
+            <div className="ciq-launcher-grid">
+              {(
+                [
+                  { tab: "map" as const, key: "2", title: "3D Earth & Z22 Map", sub: "Globe, Flat Mercator, 8-dec crosshair, CAMS" },
+                  { tab: "csv" as const, key: "3", title: "CSV Audit Studio", sub: "Upload .csv -> 500-draw MC -> Receipt & Export" },
+                  { tab: "lab" as const, key: "4", title: "Climate Science Lab", sub: "Radiative forcing, RH drift, QUBO + OpenQASM" },
+                  { tab: "corridors" as const, key: "6", title: "CBAM & Corridors", sub: "EU 2026 / UK 2027 liability & weighbridge locks" },
+                  { tab: "weather" as const, key: "5", title: "4-Model Weather", sub: "ECMWF IFS, AIFS AI, NOAA GFS, DWD ICON" },
+                  { tab: "mission" as const, key: "7", title: "UN SDG Policy Map", sub: "SDGs 13, 11, 7, 12, 3, 17 & GST2 alignment" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.tab}
+                  type="button"
+                  onClick={() => navTo(item.tab)}
+                  className="ciq-launcher-tile"
+                >
+                  <div className="ciq-launcher-tile-top">
+                    <span className="ciq-launcher-title">{item.title}</span>
+                    <kbd className="ciq-kbd">{item.key}</kbd>
+                  </div>
+                  <span className="ciq-launcher-sub">{item.sub}</span>
+                </button>
+              ))}
             </div>
           </div>
 
-          {/* Dedicated 2-Role Lens Switcher */}
-          <div
-            style={{
-              background: "var(--ciq-surface-alt, #f0f1ee)",
-              border: "1px solid var(--ciq-border, #dfe2e6)",
-              borderRadius: 8,
-              padding: 14,
-              minWidth: 270,
-              maxWidth: 340,
-            }}
-          >
-            <div
-              className="font-mono text-[10px] font-semibold uppercase tracking-wider"
-              style={{ color: "var(--ciq-muted, #555c68)" }}
-            >
-              Active Workspace Lens
+          {/* Inline Interactive Onboarding & Recurring Sprint Queue */}
+          <div className="ciq-app-card">
+            <div className="ciq-app-card-head">
+              <div>
+                <div className="ciq-app-card-kicker">
+                  GUIDED WORKFLOWS · {role === "CLIMATE_RESEARCHER" ? "CLIMATE RESEARCHER" : "POLICYMAKER"}
+                </div>
+                <h2 className="ciq-app-card-title">Active Session Checklist</h2>
+              </div>
+              <button type="button" onClick={() => openGuide("playbooks")} className="ciq-inline-btn">
+                All Playbooks &amp; Onboarding →
+              </button>
             </div>
-            <div className="mt-2 grid grid-cols-2 gap-1.5" role="group" aria-label="Workspace role selector">
+
+            <div className="ciq-task-list">
+              {roleTasks.map((task) => {
+                const done = Boolean(checks[`${role}:${task.id}`]);
+                return (
+                  <div key={task.id} className="ciq-task-row" data-done={done ? "true" : "false"}>
+                    <button
+                      type="button"
+                      aria-pressed={done}
+                      onClick={() => toggleTask(task.id)}
+                      className="ciq-task-check"
+                    >
+                      <span className="ciq-check-box">{done ? "✓" : ""}</span>
+                      <span className="ciq-task-text">
+                        <span className="ciq-task-title">{task.title}</span>
+                        <span className="ciq-task-meta">{task.metric}</span>
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navTo(task.target)}
+                      className="ciq-task-go"
+                    >
+                      Open <kbd className="ciq-kbd">{task.shortcut}</kbd>
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Right Inspector Column: Lens Switcher + Fast Actions + Local Storage Integrity */}
+        <div className="ciq-dash-side-col">
+          <div className="ciq-app-card">
+            <div className="ciq-app-card-kicker">ACTIVE WORKSPACE LENS</div>
+            <div className="ciq-segmented" role="group" aria-label="Workspace audience lens">
               <button
                 type="button"
                 aria-pressed={role === "CLIMATE_RESEARCHER"}
                 onClick={() => switchRole("CLIMATE_RESEARCHER")}
-                style={{
-                  background:
-                    role === "CLIMATE_RESEARCHER"
-                      ? "var(--ciq-surface, #ffffff)"
-                      : "transparent",
-                  color: "var(--ciq-ink, #111418)",
-                  border:
-                    role === "CLIMATE_RESEARCHER"
-                      ? "1px solid var(--ciq-accent, #0f4c3a)"
-                      : "1px solid transparent",
-                  borderRadius: 6,
-                  padding: "7px 10px",
-                }}
-                className="text-xs font-semibold"
+                data-active={role === "CLIMATE_RESEARCHER" ? "true" : "false"}
+                className="ciq-seg-btn"
               >
                 Climate Researcher
               </button>
@@ -312,258 +369,59 @@ export default function CarbonIQHomePage() {
                 type="button"
                 aria-pressed={role === "POLICYMAKER"}
                 onClick={() => switchRole("POLICYMAKER")}
-                style={{
-                  background:
-                    role === "POLICYMAKER" ? "var(--ciq-surface, #ffffff)" : "transparent",
-                  color: "var(--ciq-ink, #111418)",
-                  border:
-                    role === "POLICYMAKER"
-                      ? "1px solid var(--ciq-accent, #0f4c3a)"
-                      : "1px solid transparent",
-                  borderRadius: 6,
-                  padding: "7px 10px",
-                }}
-                className="text-xs font-semibold"
+                data-active={role === "POLICYMAKER" ? "true" : "false"}
+                className="ciq-seg-btn"
               >
                 Policymaker
               </button>
             </div>
-            <p
-              className="mt-2.5 text-[11px] leading-relaxed"
-              style={{ color: "var(--ciq-muted, #555c68)" }}
-            >
+            <p className="ciq-side-note">
               {role === "CLIMATE_RESEARCHER"
-                ? "Highlights radiative forcing, SLCP calibration, exact QUBO benchmarks, and 500-draw Monte Carlo runs."
-                : "Highlights EU 2026 / UK 2027 CBAM thresholds, verified scrap savings, regional CSV audits, and UN SDG levers."}
+                ? "Prioritizes radiative forcing, SLCP aerosol calibration, exact QUBO benchmarks, and 500-draw Monte Carlo runs."
+                : "Prioritizes EU 2026 / UK 2027 CBAM thresholds, verified scrap provenance, CSV inventory audits, and UN SDG levers."}
             </p>
-          </div>
-        </div>
-
-        {/* Compact Telemetry & Trust Metadata Strip */}
-        <div
-          style={{
-            borderTop: "1px solid var(--ciq-border, #dfe2e6)",
-            marginTop: 22,
-            paddingTop: 14,
-          }}
-          className="grid gap-3 font-mono text-[11px] sm:grid-cols-4"
-        >
-          <div>
-            <span style={{ color: "var(--ciq-muted, #555c68)" }}>PRECISION: </span>
-            <strong>WGS84 8-Dec (Z22)</strong>
-          </div>
-          <div>
-            <span style={{ color: "var(--ciq-muted, #555c68)" }}>OPTIMIZATION: </span>
-            <strong>Exact 2^n (n≤12) + MCMC</strong>
-          </div>
-          <div>
-            <span style={{ color: "var(--ciq-muted, #555c68)" }}>SECURITY: </span>
-            <strong>Zero-Custody · Hash CSP</strong>
-          </div>
-          <div>
-            <span style={{ color: "var(--ciq-muted, #555c68)" }}>LOCALIZATION: </span>
-            <strong>12 Languages + RTL</strong>
-          </div>
-        </div>
-      </section>
-
-      {/* 2. Role-Tailored Quick-Start Workflows (For New & Returning Users) */}
-      <section className="mt-6">
-        <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-          <div>
-            <div
-              className="font-mono text-[10.5px] font-semibold uppercase tracking-wider"
-              style={{ color: "var(--ciq-muted, #555c68)" }}
-            >
-              Recommended Workflow · {role === "CLIMATE_RESEARCHER" ? "Climate Researcher" : "Policymaker & Regulator"}
+            <div className="ciq-side-actions">
+              <button type="button" onClick={() => openGuide("role")} className="ciq-side-btn">
+                Role &amp; 12-Language Setup
+              </button>
+              <button type="button" onClick={() => openGuide("rules")} className="ciq-side-btn">
+                Zero-Custody &amp; Compute Scope
+              </button>
             </div>
-            <h2 className="mt-0.5 text-base font-bold">Start or Resume a Guided Sequence</h2>
           </div>
-          <button
-            type="button"
-            onClick={() => openOnboarding("checklist")}
-            style={{ color: "var(--ciq-accent, #0f4c3a)" }}
-            className="text-xs font-semibold underline"
-          >
-            Open Interactive Checklist &amp; Guide →
-          </button>
-        </div>
 
-        <div className="grid gap-3 md:grid-cols-3">
-          {workflows.map((wf) => (
-            <div
-              key={wf.step}
-              style={{
-                background: "var(--ciq-surface, #ffffff)",
-                border: "1px solid var(--ciq-border, #dfe2e6)",
-                borderRadius: 10,
-                padding: 18,
-              }}
-              className="flex flex-col justify-between gap-4"
-            >
-              <div>
-                <div
-                  className="font-mono text-[10px] font-semibold tracking-wider"
-                  style={{ color: "var(--ciq-accent, #0f4c3a)" }}
-                >
-                  {wf.step}
-                </div>
-                <h3 className="mt-1 text-sm font-bold">{wf.title}</h3>
-                <p
-                  className="mt-1.5 text-xs leading-relaxed"
-                  style={{ color: "var(--ciq-muted, #555c68)" }}
-                >
-                  {wf.summary}
-                </p>
+          <div className="ciq-app-card">
+            <div className="ciq-app-card-kicker">ON-DEVICE RUNTIME</div>
+            <div className="ciq-runtime-list">
+              <div className="ciq-runtime-row">
+                <span>Network</span>
+                <strong style={{ color: online ? "var(--ciq-signal)" : "#d97706" }}>
+                  {online ? "Connected" : "Offline Cache Mode"}
+                </strong>
               </div>
-              <button
-                type="button"
-                onClick={() => navigateTo(wf.target)}
-                style={{
-                  background: "var(--ciq-surface-alt, #f0f1ee)",
-                  color: "var(--ciq-ink, #111418)",
-                  border: "1px solid var(--ciq-border, #dfe2e6)",
-                  borderRadius: 6,
-                  padding: "7px 12px",
-                }}
-                className="w-fit text-xs font-semibold"
-              >
-                {wf.cta} →
-              </button>
+              <div className="ciq-runtime-row">
+                <span>CSV Processing</span>
+                <strong>100% Client-Side</strong>
+              </div>
+              <div className="ciq-runtime-row">
+                <span>Exact QUBO Limit</span>
+                <strong>n ≤ 12 (4,096 states)</strong>
+              </div>
+              <div className="ciq-runtime-row">
+                <span>Custody Model</span>
+                <strong>Zero-Custody (Act 987)</strong>
+              </div>
             </div>
-          ))}
-        </div>
-      </section>
-
-      {/* 3. Full Instrument Directory (Clean 2x3 Grid) */}
-      <section className="mt-7">
-        <div className="mb-3">
-          <div
-            className="font-mono text-[10.5px] font-semibold uppercase tracking-wider"
-            style={{ color: "var(--ciq-muted, #555c68)" }}
-          >
-            Workspace Modules
+            <button
+              type="button"
+              onClick={() => navTo("csv")}
+              className="ciq-primary-wide-btn"
+            >
+              Upload .csv Dataset Now →
+            </button>
           </div>
-          <h2 className="mt-0.5 text-base font-bold">Direct Access to Observatory Instruments</h2>
         </div>
-
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-          {INSTRUMENTS.map((inst) => {
-            const emphasized = inst.audience === role;
-            return (
-              <button
-                key={inst.num}
-                type="button"
-                onClick={() => navigateTo(inst.tab)}
-                style={{
-                  background: "var(--ciq-surface, #ffffff)",
-                  border: emphasized
-                    ? "1px solid var(--ciq-accent, #0f4c3a)"
-                    : "1px solid var(--ciq-border, #dfe2e6)",
-                  borderRadius: 10,
-                  padding: 18,
-                  textAlign: "start",
-                }}
-                className="flex flex-col justify-between gap-3 transition hover:opacity-95"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span
-                      className="font-mono text-[11px] font-semibold"
-                      style={{ color: "var(--ciq-muted, #555c68)" }}
-                    >
-                      {inst.num}
-                    </span>
-                    <span
-                      style={{
-                        background: emphasized
-                          ? "var(--ciq-accent-soft)"
-                          : "var(--ciq-surface-alt, #f0f1ee)",
-                        color: emphasized
-                          ? "var(--ciq-accent, #0f4c3a)"
-                          : "var(--ciq-muted, #555c68)",
-                        border: "1px solid var(--ciq-border, #dfe2e6)",
-                        borderRadius: 4,
-                        padding: "2px 7px",
-                      }}
-                      className="font-mono text-[10px] font-semibold"
-                    >
-                      {inst.spec}
-                    </span>
-                  </div>
-                  <h3 className="mt-2 text-sm font-bold">{inst.title}</h3>
-                  <p
-                    className="mt-1.5 text-xs leading-relaxed"
-                    style={{ color: "var(--ciq-muted, #555c68)" }}
-                  >
-                    {inst.description}
-                  </p>
-                </div>
-                <span
-                  className="text-xs font-semibold"
-                  style={{ color: "var(--ciq-accent, #0f4c3a)" }}
-                >
-                  Open Module →
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* 4. Ongoing Onboarding & Scope Boundaries Bar */}
-      <section
-        style={{
-          background: "var(--ciq-surface, #ffffff)",
-          border: "1px solid var(--ciq-border, #dfe2e6)",
-          borderRadius: 10,
-          padding: 18,
-          marginTop: 24,
-        }}
-        className="flex flex-wrap items-center justify-between gap-4"
-      >
-        <div style={{ maxWidth: 740 }}>
-          <div
-            className="font-mono text-[10px] font-semibold uppercase tracking-wider"
-            style={{ color: "var(--ciq-muted, #555c68)" }}
-          >
-            Always-Available Onboarding · New &amp; Returning Users
-          </div>
-          <p className="mt-1 text-xs leading-relaxed" style={{ color: "var(--ciq-muted, #555c68)" }}>
-            Reopen the interactive onboarding hub anytime from the top bar to switch languages, change between
-            Climate Researcher and Policymaker playbooks, reset your sprint checklist, or review zero-custody and
-            pre-audit compliance boundaries.
-          </p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => openOnboarding("role")}
-            style={{
-              background: "var(--ciq-surface-alt, #f0f1ee)",
-              border: "1px solid var(--ciq-border, #dfe2e6)",
-              borderRadius: 6,
-              padding: "7px 12px",
-            }}
-            className="text-xs font-semibold"
-          >
-            Role &amp; Language Setup
-          </button>
-          <button
-            type="button"
-            onClick={() => openOnboarding("rules")}
-            style={{
-              background: "var(--ciq-surface-alt, #f0f1ee)",
-              border: "1px solid var(--ciq-border, #dfe2e6)",
-              borderRadius: 6,
-              padding: "7px 12px",
-            }}
-            className="text-xs font-semibold"
-          >
-            Methodology &amp; Scope Rules
-          </button>
-        </div>
-      </section>
+      </div>
     </div>
   );
 }

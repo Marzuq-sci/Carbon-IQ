@@ -1,159 +1,409 @@
 /* ==========================================================================
-   CarbonIQ Institutional Observatory UI
-   Archival Paper / Observatory Graphite / Field Slate — Zero-Fluff Swiss Grid
+   CarbonIQ Native Application Shell CSS (Desktop 100dvh Frame + Android APK)
    ========================================================================== */
 
 :root,
-[data-ciq-theme="harmattan"] {
-  --ciq-bg: #f6f6f4;
-  --ciq-surface: #ffffff;
-  --ciq-surface-alt: #f0f1ee;
-  --ciq-header-bg: rgba(255, 255, 255, 0.96);
-  --ciq-ink: #111418;
-  --ciq-muted: #555c68;
-  --ciq-border: #dfe2e6;
-  --ciq-border-strong: #c7ccd4;
-  --ciq-accent: #0f4c3a;
-  --ciq-accent-2: #1e3a5f;
-  --ciq-accent-soft: rgba(15, 76, 58, 0.08);
-  --ciq-btn-primary: #0f4c3a;
-  --ciq-signal: #166534;
-  --ciq-shadow: 0 1px 2px rgba(17, 20, 24, 0.05);
-  --ciq-radius-lg: 10px;
-  --ciq-radius-md: 7px;
-  --ciq-radius-sm: 5px;
+[data-ciq-theme="obsidian"] {
+  --ciq-bg: #090b0f;
+  --ciq-chrome: #0d1016;
+  --ciq-surface: #12161e;
+  --ciq-surface-alt: #181e29;
+  --ciq-ink: #f1f5f9;
+  --ciq-muted: #8b95a6;
+  --ciq-border: #212836;
+  --ciq-border-strong: #313b4f;
+  --ciq-accent: #14b8a6;
+  --ciq-accent-2: #3b82f6;
+  --ciq-accent-soft: rgba(20, 184, 166, 0.12);
+  --ciq-btn-primary: #0f766e;
+  --ciq-signal: #22c55e;
+  --ciq-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 6px rgba(0, 0, 0, 0.32);
 }
 
-[data-ciq-theme="obsidian"] {
-  --ciq-bg: #0a0c0f;
-  --ciq-surface: #111419;
-  --ciq-surface-alt: #171b22;
-  --ciq-header-bg: rgba(11, 13, 17, 0.96);
-  --ciq-ink: #f1f3f5;
-  --ciq-muted: #8f98a6;
-  --ciq-border: #232832;
-  --ciq-border-strong: #323947;
-  --ciq-accent: #2dd4bf;
-  --ciq-accent-2: #60a5fa;
-  --ciq-accent-soft: rgba(45, 212, 191, 0.10);
-  --ciq-btn-primary: #0f766e;
-  --ciq-signal: #34d399;
-  --ciq-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 8px rgba(0, 0, 0, 0.35);
-  --ciq-radius-lg: 10px;
-  --ciq-radius-md: 7px;
-  --ciq-radius-sm: 5px;
+[data-ciq-theme="harmattan"] {
+  --ciq-bg: #f4f5f3;
+  --ciq-chrome: #fbfbfa;
+  --ciq-surface: #ffffff;
+  --ciq-surface-alt: #eef0ed;
+  --ciq-ink: #111418;
+  --ciq-muted: #565e6b;
+  --ciq-border: #dde1e6;
+  --ciq-border-strong: #c4cad3;
+  --ciq-accent: #0f513f;
+  --ciq-accent-2: #1d4ed8;
+  --ciq-accent-soft: rgba(15, 81, 63, 0.09);
+  --ciq-btn-primary: #0f513f;
+  --ciq-signal: #15803d;
+  --ciq-shadow: 0 1px 2px rgba(17, 20, 24, 0.06);
 }
 
 [data-ciq-theme="savanna"] {
-  --ciq-bg: #f1f3ee;
+  --ciq-bg: #eef2ec;
+  --ciq-chrome: #f7f9f6;
   --ciq-surface: #ffffff;
-  --ciq-surface-alt: #e7ece4;
-  --ciq-header-bg: rgba(255, 255, 255, 0.96);
-  --ciq-ink: #121c16;
-  --ciq-muted: #4a5d51;
-  --ciq-border: #d4ddd1;
-  --ciq-border-strong: #b7c6b3;
+  --ciq-surface-alt: #e3ebe1;
+  --ciq-ink: #101d16;
+  --ciq-muted: #465b4f;
+  --ciq-border: #d0dccd;
+  --ciq-border-strong: #b4c7b0;
   --ciq-accent: #1b4332;
-  --ciq-accent-2: #2d6a4f;
-  --ciq-accent-soft: rgba(27, 67, 50, 0.08);
+  --ciq-accent-2: #0f766e;
+  --ciq-accent-soft: rgba(27, 67, 50, 0.09);
   --ciq-btn-primary: #1b4332;
-  --ciq-signal: #1b4332;
-  --ciq-shadow: 0 1px 2px rgba(18, 28, 22, 0.05);
-  --ciq-radius-lg: 10px;
-  --ciq-radius-md: 7px;
-  --ciq-radius-sm: 5px;
+  --ciq-signal: #166534;
+  --ciq-shadow: 0 1px 2px rgba(16, 29, 22, 0.06);
 }
 
-/* Base Editorial & Scientific Typography */
-.ciq-os-root {
-  min-height: 100vh;
-  background-color: var(--ciq-bg);
-  background-image: none;
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  background: var(--ciq-bg);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Native 100dvh Desktop App Grid */
+.ciq-app-frame {
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-rows: 46px minmax(0, 1fr) 26px;
+  grid-template-areas:
+    "sidebar topbar"
+    "sidebar viewport"
+    "sidebar statusbar";
+  height: 100dvh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--ciq-bg);
   color: var(--ciq-ink);
   font-family: "Inter", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
-  text-rendering: optimizeLegibility;
-  transition: background-color 180ms ease, color 180ms ease;
-  padding-bottom: 84px;
 }
 
-.ciq-os-root h1,
-.ciq-os-root h2,
-.ciq-os-root h3 {
-  letter-spacing: -0.02em;
-  line-height: 1.25;
+.ciq-app-frame[data-sidebar-collapsed="true"] {
+  grid-template-columns: 62px minmax(0, 1fr);
 }
 
-.ciq-os-root .font-mono,
-.ciq-os-root code,
-.ciq-os-root pre {
-  font-family: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+.ciq-app-frame button {
+  touch-action: manipulation;
+  user-select: none;
+}
+
+.ciq-app-frame .font-mono,
+.ciq-app-frame code,
+.ciq-app-frame pre,
+.ciq-kbd {
+  font-family: "IBM Plex Mono", "JetBrains Mono", Consolas, ui-monospace, monospace;
   font-variant-numeric: tabular-nums;
 }
 
-/* Crisp Single-Plane Top Navigation Header */
-.ciq-os-header {
-  position: sticky;
-  top: 0;
-  z-index: 45;
-  background: var(--ciq-header-bg);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  border-bottom: 1px solid var(--ciq-border);
-  box-shadow: none;
-}
-
-.ciq-os-header-inner {
-  max-width: 1260px;
-  margin: 0 auto;
-  padding: 10px 20px 0;
+/* Sidebar Rail */
+.ciq-app-sidebar {
+  grid-area: sidebar;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  background: var(--ciq-chrome);
+  border-inline-end: 1px solid var(--ciq-border);
+  overflow: hidden;
 }
 
-.ciq-os-toprow {
+.ciq-side-brand {
+  height: 46px;
+  padding: 0 12px;
   display: flex;
-  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  border-bottom: 1px solid var(--ciq-border);
+  flex-shrink: 0;
+}
+
+.ciq-app-mark,
+.ciq-mobile-brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: var(--ciq-btn-primary);
+  color: #ffffff;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  letter-spacing: -0.04em;
+}
+
+.ciq-side-brand-name {
+  font-size: 13.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.ciq-side-brand-ver {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--ciq-muted);
+}
+
+.ciq-side-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 10px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ciq-side-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ciq-side-group-label {
+  padding: 2px 8px 4px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--ciq-muted);
+}
+
+.ciq-side-item {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ciq-muted);
+  border-radius: 7px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+
+.ciq-side-item:hover {
+  background: var(--ciq-surface-alt);
+  color: var(--ciq-ink);
+}
+
+.ciq-side-item[data-active="true"] {
+  background: var(--ciq-accent-soft);
+  border-color: var(--ciq-border);
+  color: var(--ciq-ink);
+  font-weight: 700;
+}
+
+.ciq-side-item[data-active="true"] svg {
+  color: var(--ciq-accent);
+}
+
+.ciq-side-item-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+}
+
+.ciq-side-item-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ciq-side-item-kbd {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--ciq-muted);
+  opacity: 0.7;
+}
+
+.ciq-side-footer {
+  padding: 10px 8px;
+  border-top: 1px solid var(--ciq-border);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex-shrink: 0;
+}
+
+.ciq-side-role-toggle,
+.ciq-side-theme-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--ciq-surface-alt);
+  border: 1px solid var(--ciq-border);
+}
+
+.ciq-side-theme-row {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.ciq-mini-seg {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ciq-muted);
+  font-size: 10.5px;
+  font-weight: 650;
+  padding: 4px 6px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.ciq-mini-seg[data-active="true"] {
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.ciq-side-util-btn {
+  appearance: none;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  border-radius: 7px;
+  padding: 7px 9px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ciq-side-util-btn:hover {
+  border-color: var(--ciq-border-strong);
+}
+
+.ciq-side-prefs {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 46px Native App Title & Command Bar */
+.ciq-app-topbar {
+  grid-area: topbar;
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 4px;
+  padding: 0 14px;
+  background: var(--ciq-chrome);
+  border-bottom: 1px solid var(--ciq-border);
+  min-width: 0;
 }
 
-.ciq-os-brand {
+.ciq-topbar-left,
+.ciq-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ciq-topbar-crumb {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
+  min-width: 0;
 }
 
-.ciq-os-brand-title {
-  font-size: 15px;
+.ciq-topbar-title {
+  font-size: 13px;
   font-weight: 700;
-  letter-spacing: -0.025em;
-  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ciq-os-brand-sub {
-  font-size: 11px;
+.ciq-topbar-badge {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: var(--ciq-accent-soft);
+  color: var(--ciq-accent);
+  border: 1px solid var(--ciq-border);
+}
+
+.ciq-icon-btn {
+  appearance: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ciq-icon-btn:hover {
+  border-color: var(--ciq-border-strong);
+}
+
+.ciq-cmd-trigger {
+  appearance: none;
+  flex: 1;
+  max-width: 390px;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 7px;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
   color: var(--ciq-muted);
-  font-weight: 500;
-  letter-spacing: 0.005em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  cursor: pointer;
 }
 
-.ciq-os-loc-chip {
+.ciq-cmd-trigger:hover {
+  border-color: var(--ciq-border-strong);
+  color: var(--ciq-ink);
+}
+
+.ciq-cmd-trigger-text {
+  flex: 1;
+  text-align: start;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ciq-coord-pill {
+  appearance: none;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 4px 10px;
-  border-radius: var(--ciq-radius-sm);
-  background: var(--ciq-surface-alt);
-  color: var(--ciq-ink);
-  border: 1px solid var(--ciq-border);
-  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 11px;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
+  cursor: pointer;
 }
 
 .ciq-live-dot {
@@ -162,201 +412,43 @@
   border-radius: 999px;
   background: var(--ciq-signal);
   display: inline-block;
+  flex-shrink: 0;
 }
 
-.ciq-os-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
-.ciq-os-theme-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  border-radius: var(--ciq-radius-md);
-  background: var(--ciq-surface-alt);
-  border: 1px solid var(--ciq-border);
-}
-
-.ciq-os-theme-btn {
-  appearance: none;
-  border: none;
-  background: transparent;
-  color: var(--ciq-muted);
-  padding: 4px 9px;
-  border-radius: var(--ciq-radius-sm);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: color 140ms ease, background-color 140ms ease;
-}
-
-.ciq-os-theme-btn:hover {
-  color: var(--ciq-ink);
-}
-
-.ciq-os-theme-btn[data-active="true"] {
-  background: var(--ciq-surface);
-  color: var(--ciq-ink);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
-}
-
-/* Flush Underline Tab Rail (Replaces Bubbly Gradient Pills) */
-.ciq-os-tabs-bar {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 12px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  margin-bottom: -1px;
-}
-
-.ciq-os-tabs-bar::-webkit-scrollbar {
-  display: none;
-}
-
-.ciq-os-tabs-list {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-}
-
-.ciq-os-tab {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  white-space: nowrap;
-  padding: 9px 12px 10px;
-  border: none;
-  border-bottom: 2px solid transparent;
-  border-radius: 0;
-  background: transparent;
-  color: var(--ciq-muted);
-  font-size: 12.5px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-  cursor: pointer;
-  transition: color 140ms ease, border-color 140ms ease;
-}
-
-.ciq-os-tab:hover {
-  color: var(--ciq-ink);
-  background: transparent;
-  transform: none;
-}
-
-.ciq-os-tab[aria-selected="true"] {
-  background: transparent;
-  color: var(--ciq-ink);
-  border-bottom-color: var(--ciq-accent);
-  box-shadow: none;
+.ciq-kbd {
+  font-size: 10px;
   font-weight: 700;
-}
-
-.ciq-os-tab-badge {
-  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
-  font-size: 9.5px;
-  font-weight: 600;
   padding: 1px 5px;
   border-radius: 4px;
-  border: 1px solid var(--ciq-border);
+  border: 1px solid var(--ciq-border-strong);
   background: var(--ciq-surface-alt);
   color: var(--ciq-muted);
-  letter-spacing: 0.01em;
 }
 
-.ciq-os-tab[aria-selected="true"] .ciq-os-tab-badge {
-  border-color: var(--ciq-accent);
-  background: var(--ciq-accent-soft);
-  color: var(--ciq-accent);
+/* Main Independently Scrollable Workspace Viewport */
+.ciq-app-viewport {
+  grid-area: viewport;
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  background: var(--ciq-bg);
 }
 
-.ciq-os-all-btn {
-  appearance: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  margin-bottom: 6px;
-  padding: 5px 10px;
-  border-radius: var(--ciq-radius-sm);
-  border: 1px solid var(--ciq-border);
-  background: var(--ciq-surface);
-  color: var(--ciq-muted);
-  font-size: 11px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 140ms ease, color 140ms ease;
+.ciq-app-stage {
+  padding: 14px 16px 28px;
 }
 
-.ciq-os-all-btn:hover {
-  color: var(--ciq-ink);
-  border-color: var(--ciq-border-strong);
+.ciq-app-stage section {
+  max-width: 1360px !important;
+  margin-inline: auto !important;
 }
 
-.ciq-os-all-btn[aria-pressed="true"] {
-  border-color: var(--ciq-accent);
-  background: var(--ciq-accent-soft);
-  color: var(--ciq-accent);
-}
-
-/* Remove redundant mission banner strip above data tabs so instruments command the viewport */
-.ciq-os-mission-strip {
-  display: none;
-}
-
-/* Main Stage & Unified Architectural Card Geometry */
-.ciq-os-panel-stage {
-  max-width: 1260px;
-  margin: 16px auto 0;
-  animation: ciqFadeIn 160ms ease;
-}
-
-.ciq-os-panel-stage section {
-  max-width: 1220px !important;
-}
-
-/* Normalize overly bubbly AI-template corners & drop shadows across all modules */
-.ciq-os-panel-stage section > div {
-  border-radius: var(--ciq-radius-lg) !important;
-  box-shadow: var(--ciq-shadow) !important;
-  border-width: 1px !important;
-}
-
-.ciq-os-panel-stage .rounded-2xl {
-  border-radius: var(--ciq-radius-lg) !important;
-}
-
-.ciq-os-panel-stage .rounded-xl {
-  border-radius: var(--ciq-radius-md) !important;
-}
-
-.ciq-os-panel-stage .shadow-lg,
-.ciq-os-panel-stage .shadow-md,
-.ciq-os-panel-stage .shadow-sm {
+.ciq-app-stage section > div {
+  border-radius: 9px !important;
   box-shadow: var(--ciq-shadow) !important;
 }
 
-/* Calm scientific button discipline */
-.ciq-os-panel-stage button {
-  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
-}
-
-.ciq-os-panel-stage button:focus-visible,
-.ciq-os-panel-stage input:focus-visible,
-.ciq-os-panel-stage select:focus-visible,
-.ciq-os-panel-stage textarea:focus-visible {
-  outline: 2px solid var(--ciq-accent);
-  outline-offset: 1px;
-}
-
-/* Precision Range Sliders (Replaces Jagged Browser Defaults) */
-.ciq-os-panel-stage input[type="range"] {
+.ciq-app-stage input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
   height: 4px;
@@ -365,7 +457,7 @@
   cursor: pointer;
 }
 
-.ciq-os-panel-stage input[type="range"]::-webkit-slider-thumb {
+.ciq-app-stage input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
   width: 14px;
@@ -373,45 +465,588 @@
   border-radius: 50%;
   background: var(--ciq-surface);
   border: 2px solid var(--ciq-accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
 }
 
-.ciq-os-panel-stage input[type="range"]::-moz-range-thumb {
-  width: 14px;
-  height: 14px;
-  border-radius: 50%;
+/* Desktop 26px Bottom Telemetry Status Bar */
+.ciq-app-statusbar {
+  grid-area: statusbar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  background: var(--ciq-chrome);
+  border-top: 1px solid var(--ciq-border);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  color: var(--ciq-muted);
+}
+
+.ciq-status-left,
+.ciq-status-right {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.ciq-status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  white-space: nowrap;
+}
+
+/* Live App Dashboard (Home) */
+.ciq-dash-root {
+  max-width: 1360px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ciq-dash-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ciq-dash-kpi {
+  appearance: none;
+  text-align: start;
   background: var(--ciq-surface);
-  border: 2px solid var(--ciq-accent);
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+  border: 1px solid var(--ciq-border);
+  border-radius: 9px;
+  padding: 13px 14px;
+  color: var(--ciq-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 140ms ease;
 }
 
-/* Scientific Data Tables */
-.ciq-os-panel-stage table {
-  border-collapse: collapse;
-  width: 100%;
+.ciq-dash-kpi:hover {
+  border-color: var(--ciq-accent);
+}
+
+.ciq-dash-kpi-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ciq-dash-kpi-label {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ciq-muted);
+}
+
+.ciq-dash-tag {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ciq-accent);
+  background: var(--ciq-accent-soft);
+  padding: 1px 6px;
+  border-radius: 4px;
+}
+
+.ciq-dash-kpi-value {
+  font-size: 15px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 
-.ciq-os-panel-stage thead th {
+.ciq-dash-kpi-sub {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
   font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--ciq-muted);
-  padding: 9px 12px;
-  border-bottom: 1px solid var(--ciq-border);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.ciq-os-panel-stage tbody td {
-  padding: 8px 12px;
+.ciq-dash-progress {
+  width: 100%;
+  height: 5px;
+  border-radius: 999px;
+  background: var(--ciq-surface-alt);
+  overflow: hidden;
+  margin-top: 3px;
+}
+
+.ciq-dash-progress-fill {
+  height: 100%;
+  background: var(--ciq-accent);
+  transition: width 220ms ease;
+}
+
+.ciq-dash-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 310px;
+  gap: 14px;
+  align-items: start;
+}
+
+.ciq-dash-main-col,
+.ciq-dash-side-col {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ciq-app-card {
+  background: var(--ciq-surface);
+  border: 1px solid var(--ciq-border);
+  border-radius: 9px;
+  padding: 16px;
+  box-shadow: var(--ciq-shadow);
+}
+
+.ciq-app-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ciq-app-card-kicker {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  color: var(--ciq-accent);
+}
+
+.ciq-app-card-title {
+  margin: 2px 0 0;
+  font-size: 14.5px;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+.ciq-inline-btn {
+  appearance: none;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface-alt);
+  color: var(--ciq-ink);
+  border-radius: 6px;
+  padding: 5px 10px;
+  font-size: 11px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+
+.ciq-launcher-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.ciq-launcher-tile {
+  appearance: none;
+  text-align: start;
+  background: var(--ciq-bg);
+  border: 1px solid var(--ciq-border);
+  border-radius: 8px;
+  padding: 11px 12px;
+  color: var(--ciq-ink);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.ciq-launcher-tile:hover {
+  border-color: var(--ciq-accent);
+  background: var(--ciq-surface-alt);
+}
+
+.ciq-launcher-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ciq-launcher-title {
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ciq-launcher-sub {
+  font-size: 11px;
+  color: var(--ciq-muted);
+  line-height: 1.35;
+}
+
+.ciq-task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ciq-task-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  background: var(--ciq-bg);
+  border: 1px solid var(--ciq-border);
+}
+
+.ciq-task-row[data-done="true"] {
+  border-color: var(--ciq-signal);
+  background: var(--ciq-accent-soft);
+}
+
+.ciq-task-check {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ciq-ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: start;
+  cursor: pointer;
+  flex: 1;
+  min-width: 0;
+}
+
+.ciq-check-box {
+  width: 18px;
+  height: 18px;
+  border-radius: 4px;
+  border: 1px solid var(--ciq-border-strong);
+  background: var(--ciq-surface);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.ciq-task-row[data-done="true"] .ciq-check-box {
+  background: var(--ciq-signal);
+  border-color: var(--ciq-signal);
+}
+
+.ciq-task-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.ciq-task-title {
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.ciq-task-row[data-done="true"] .ciq-task-title {
+  text-decoration: line-through;
+  opacity: 0.75;
+}
+
+.ciq-task-meta {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--ciq-muted);
+}
+
+.ciq-task-go {
+  appearance: none;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 11px;
+  font-weight: 650;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.ciq-segmented {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 7px;
+  background: var(--ciq-surface-alt);
+  border: 1px solid var(--ciq-border);
+}
+
+.ciq-seg-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: var(--ciq-muted);
+  border-radius: 5px;
+  padding: 7px 8px;
+  font-size: 11.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ciq-seg-btn[data-active="true"] {
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.16);
+}
+
+.ciq-side-note {
+  margin: 10px 0 0;
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: var(--ciq-muted);
+}
+
+.ciq-side-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.ciq-side-btn {
+  appearance: none;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-bg);
+  color: var(--ciq-ink);
+  border-radius: 6px;
+  padding: 7px 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ciq-runtime-list {
+  margin-top: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
   font-size: 11.5px;
 }
 
-.ciq-os-panel-stage tbody tr:hover {
-  background-color: var(--ciq-accent-soft);
+.ciq-runtime-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ciq-border);
 }
 
-/* Clean horizontal scrollbar suppression for compact map preset ticker */
+.ciq-runtime-row span {
+  color: var(--ciq-muted);
+}
+
+.ciq-primary-wide-btn {
+  appearance: none;
+  margin-top: 12px;
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  padding: 9px 12px;
+  background: var(--ciq-btn-primary);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Native Command Palette Modal */
+.ciq-cmd-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 16px 16px;
+}
+
+.ciq-cmd-modal {
+  width: 100%;
+  max-width: 560px;
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  border: 1px solid var(--ciq-border-strong);
+  border-radius: 10px;
+  overflow: hidden;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+}
+
+.ciq-cmd-input-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--ciq-border);
+  color: var(--ciq-muted);
+}
+
+.ciq-cmd-input {
+  flex: 1;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ciq-ink);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.ciq-cmd-list {
+  max-height: 360px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+.ciq-cmd-item {
+  appearance: none;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--ciq-ink);
+  border-radius: 6px;
+  padding: 8px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  cursor: pointer;
+  text-align: start;
+}
+
+.ciq-cmd-item[data-active="true"] {
+  background: var(--ciq-accent-soft);
+}
+
+.ciq-cmd-item-main,
+.ciq-cmd-item-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ciq-cmd-group {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--ciq-accent);
+  width: 68px;
+  flex-shrink: 0;
+}
+
+.ciq-cmd-label {
+  font-size: 12.5px;
+  font-weight: 650;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ciq-cmd-hint {
+  font-size: 11px;
+  color: var(--ciq-muted);
+  white-space: nowrap;
+}
+
+.ciq-cmd-empty {
+  padding: 20px;
+  text-align: center;
+  font-size: 12px;
+  color: var(--ciq-muted);
+}
+
+/* Mobile / Android APK Native Chrome */
+.ciq-mobile-only,
+.ciq-mobile-tabbar {
+  display: none;
+}
+
+.ciq-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 55;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: flex-end;
+}
+
+.ciq-sheet-drawer {
+  width: 100%;
+  background: var(--ciq-surface);
+  color: var(--ciq-ink);
+  border-top: 1px solid var(--ciq-border-strong);
+  border-radius: 14px 14px 0 0;
+  padding: 10px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+}
+
+.ciq-sheet-handle {
+  width: 36px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ciq-border-strong);
+  margin: 0 auto 12px;
+}
+
+.ciq-sheet-title {
+  font-size: 12px;
+  font-weight: 750;
+  margin-bottom: 10px;
+}
+
+.ciq-sheet-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.ciq-sheet-item {
+  appearance: none;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-bg);
+  color: var(--ciq-ink);
+  border-radius: 8px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.ciq-sheet-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
 .ciq-no-scrollbar {
   scrollbar-width: none;
 }
@@ -420,65 +1055,62 @@
   display: none;
 }
 
-/* Harmonize legacy inner topbar inside Lab tab */
-.ciq-os-panel-stage .ciq-topbar {
-  border-radius: var(--ciq-radius-lg);
-  margin: 10px 16px 0;
-  border: 1px solid var(--ciq-border);
-  background: var(--ciq-surface);
-  box-shadow: var(--ciq-shadow);
-}
-
-@keyframes ciqFadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(3px);
+@media (max-width: 1024px) {
+  .ciq-dash-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  .ciq-dash-columns {
+    grid-template-columns: 1fr;
+  }
+  .ciq-launcher-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 
-.ciq-os-mobile-dock {
-  display: none;
-}
-
-@media (max-width: 768px) {
-  .ciq-os-root {
-    padding-bottom: 112px;
+@media (max-width: 900px) {
+  .ciq-app-frame {
+    grid-template-columns: 1fr;
+    grid-template-rows: calc(50px + env(safe-area-inset-top, 0px)) minmax(0, 1fr) calc(60px + env(safe-area-inset-bottom, 0px));
+    grid-template-areas:
+      "topbar"
+      "viewport"
+      "mobilebar";
   }
 
-  .ciq-os-header-inner {
-    padding: 8px 14px;
+  .ciq-app-sidebar,
+  .ciq-app-statusbar,
+  .ciq-desktop-only {
+    display: none !important;
   }
 
-  .ciq-os-tabs-bar {
-    display: none;
+  .ciq-mobile-only {
+    display: inline-flex !important;
   }
 
-  .ciq-os-mobile-dock {
-    position: fixed;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    z-index: 48;
-    display: flex;
-    overflow-x: auto;
-    scrollbar-width: none;
-    justify-content: space-between;
-    gap: 2px;
-    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
-    background: var(--ciq-header-bg);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+  .ciq-app-topbar {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+
+  .ciq-cmd-trigger {
+    max-width: 170px;
+  }
+
+  .ciq-app-stage {
+    padding: 10px 10px 24px;
+  }
+
+  .ciq-mobile-tabbar {
+    grid-area: mobilebar;
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    background: var(--ciq-chrome);
     border-top: 1px solid var(--ciq-border);
+    padding: 4px 4px env(safe-area-inset-bottom, 0px);
   }
 
-  .ciq-os-dock-btn {
+  .ciq-mobile-tab-btn {
     appearance: none;
     border: none;
-    border-top: 2px solid transparent;
     background: transparent;
     color: var(--ciq-muted);
     display: flex;
@@ -486,25 +1118,17 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 8px 4px;
-    min-width: 60px;
-    flex: 1 0 auto;
-    border-radius: 0;
-    font-size: 9.5px;
-    font-weight: 600;
+    font-size: 10px;
+    font-weight: 650;
     cursor: pointer;
   }
 
-  .ciq-os-dock-btn[aria-selected="true"] {
-    border-top-color: var(--ciq-accent);
-    color: var(--ciq-ink);
-    font-weight: 700;
+  .ciq-mobile-tab-btn[data-active="true"] {
+    color: var(--ciq-accent);
+    font-weight: 750;
   }
 
-  .ciq-sos-fab,
-  button[aria-label*="Onboarding"],
-  button[aria-label*="Guide"],
-  button[aria-label*="Features"] {
-    bottom: 72px !important;
+  .ciq-launcher-grid {
+    grid-template-columns: 1fr;
   }
 }
