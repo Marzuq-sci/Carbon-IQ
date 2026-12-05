@@ -1973,3 +1973,40 @@ body {
   color: var(--ciq-ink);
   border-color: var(--ciq-border-strong);
 }
+
+.ciq-page-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ciq-page-links::-webkit-scrollbar {
+  display: none;
+}
+
+.ciq-page-link-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ciq-muted);
+  border-radius: 6px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ciq-page-link-btn:hover {
+  color: var(--ciq-ink);
+  background: var(--ciq-surface-alt);
+}
+
+.ciq-page-link-btn[data-active="true"] {
+  color: var(--ciq-ink);
+  background: var(--ciq-accent-soft);
+  border-color: var(--ciq-border);
+  font-weight: 700;
+}

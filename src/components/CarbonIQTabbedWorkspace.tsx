@@ -475,6 +475,22 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           <div className="ciq-mobile-brand-mark ciq-mobile-only" aria-hidden="true">CQ</div>
           <div className="ciq-topbar-crumb">
             <span className="ciq-topbar-title">{activeMeta.label}</span>
+          </div>
+          <nav className="ciq-page-links ciq-desktop-only" aria-label="Page links">
+            {navItems.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                data-active={activeTab === item.id ? "true" : "false"}
+                onClick={() => selectTab(item.id)}
+                className="ciq-page-link-btn"
+              >
+                {item.shortLabel}
+              </button>
+            ))}
+          </nav>
+          <div className="ciq-topbar-crumb" style={{ display: "none" }}>
+            <span className="ciq-topbar-title">{activeMeta.label}</span>
             <span className="ciq-topbar-badge">{activeMeta.badge}</span>
           </div>
         </div>
