@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import "../styles/carboniq-ui-polish.css";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
+import QuantumResearcherProPanel from "./QuantumResearcherProPanel";
 import {
   IconAtom,
   IconBrandMark,
@@ -319,6 +320,7 @@ export default function CarbonIQTabbedWorkspace({
         </div>
 
         <div role="tabpanel" hidden={!isVisible("lab")} style={{ display: isVisible("lab") ? "block" : "none" }}>
+          <QuantumResearcherProPanel />
           {children}
         </div>
 
