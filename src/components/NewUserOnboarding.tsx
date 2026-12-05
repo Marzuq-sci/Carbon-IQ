@@ -1,26 +1,85 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import { useI18n, type TranslationDict } from "../lib/i18n";
+import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 
-export type UserRole = "COMMUTER" | "RESEARCHER" | "OPERATOR" | "EXPORTER" | "REGULATOR";
-export type NeedId = "corridors" | "weather" | "qubo" | "weighbridge" | "cbam" | "policy";
+export type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
+export type OnboardingTab = "role" | "playbooks" | "checklist" | "rules";
+type NavTab = "home" | "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
 
-const SEEN_KEY = "ciq_onboarding_seen_v3";
-const ROLE_KEY = "ciq_onboarding_role_v2";
-const NEEDS_KEY = "ciq_onboarding_needs_v3";
-const CHECKS_KEY = "ciq_onboarding_checks_v3";
+const SEEN_KEY = "ciq_onboarding_seen_v5";
+const ROLE_KEY = "ciq_audience_role_v4";
+const CHECKS_KEY = "ciq_audience_checks_v5";
+const AUDIENCE_EVENT = "ciq:audience-change";
+const NAV_EVENT = "ciq:navigate-tab";
+const OPEN_ONBOARDING_EVENT = "ciq:open-onboarding";
 
-const ROLE_ORDER: UserRole[] = ["COMMUTER", "RESEARCHER", "OPERATOR", "EXPORTER", "REGULATOR"];
-const ROLE_DEFAULT_NEEDS: Record<UserRole, NeedId[]> = {
-  COMMUTER: ["corridors", "weather", "policy"],
-  RESEARCHER: ["qubo", "weather", "corridors"],
-  OPERATOR: ["weighbridge", "corridors", "weather"],
-  EXPORTER: ["cbam", "weighbridge", "policy"],
-  REGULATOR: ["policy", "cbam", "weather"],
-};
-const ALL_NEEDS: NeedId[] = ["corridors", "weather", "qubo", "weighbridge", "cbam", "policy"];
+interface PlaybookItem {
+  id: string;
+  role: "BOTH" | AudienceRole;
+  title: string;
+  targetTab: NavTab;
+  actionLabel: string;
+  instruction: string;
+}
+
+const PLAYBOOKS: PlaybookItem[] = [
+  {
+    id: "climate_forcing",
+    role: "CLIMATE_RESEARCHER",
+    title: "Radiative Forcing & SLCP Hygroscopic Calibration",
+    targetTab: "lab",
+    actionLabel: "Open Climate Lab",
+    instruction:
+      "Compare GWP20 vs. GWP100 warming impacts (CO2, CH4, Black Carbon, NOx), tune coastal RH aerosol swelling, and export reproducible JSON/Python calibration scripts.",
+  },
+  {
+    id: "qubo_custom",
+    role: "CLIMATE_RESEARCHER",
+    title: "Custom Mitigation QUBO & Exact Solver Benchmark",
+    targetTab: "lab",
+    actionLabel: "Open QUBO Studio",
+    instruction:
+      "Paste or edit a climate mitigation QUBO matrix (n <= 12 exact enumeration), benchmark against Simulated Annealing and Greedy, and export OpenQASM 3.0 or LaTeX tables.",
+  },
+  {
+    id: "csv_audit",
+    role: "BOTH",
+    title: "5-Page CSV Inventory & 500-Draw Monte Carlo Studio",
+    targetTab: "csv",
+    actionLabel: "Open CSV Studio",
+    instruction:
+      "Upload any fleet, utility, or metal-batch CSV, inspect detected numeric columns, preview P10/P50/P90 confidence bands, and download auditable CSV, JSON, and Markdown reports.",
+  },
+  {
+    id: "cbam_workbench",
+    role: "POLICYMAKER",
+    title: "EU 2026 & UK 2027 CBAM Pre-Audit Provenance",
+    targetTab: "corridors",
+    actionLabel: "Open CBAM Workbench",
+    instruction:
+      "Monitor EU 50-tonne mass and UK £50k value thresholds, test two-stage Gate + Hub weighbridge locks, and export verifier-ready JSON/CSV registers.",
+  },
+  {
+    id: "earth_precision",
+    role: "BOTH",
+    title: "3D Earth Globe, Flat Web Mercator & 8-Decimal GPS",
+    targetTab: "map",
+    actionLabel: "Open 3D Earth",
+    instruction:
+      "Switch between 3D Globe and Zoom-22 Flat Web Mercator to pinpoint monitoring stations to 8 decimal places (cm/px scale) with live CAMS air telemetry.",
+  },
+  {
+    id: "weather_sdg",
+    role: "POLICYMAKER",
+    title: "4-Model Weather Consensus & UN SDG Policy Mapping",
+    targetTab: "mission",
+    actionLabel: "Open Mission & SDGs",
+    instruction:
+      "Align verified urban air-quality and grid-electrification evidence with UN SDGs 13, 11, 7, 12, 3, and 17 ahead of national NDC and Global Stocktake reviews.",
+  },
+];
 
 function safeGet(key: string): string | null {
   try {
@@ -38,51 +97,19 @@ function safeSet(key: string, value: string): void {
   }
 }
 
-function isRole(v: string | null): v is UserRole {
-  return v === "COMMUTER" || v === "RESEARCHER" || v === "OPERATOR" || v === "EXPORTER" || v === "REGULATOR";
-}
-
-function getRoleCopy(role: UserRole, t: TranslationDict): { title: string; desc: string } {
-  if (role === "COMMUTER") return { title: t.roleCommuter, desc: t.roleCommuterDesc };
-  if (role === "RESEARCHER") return { title: t.roleResearcher, desc: t.roleResearcherDesc };
-  if (role === "OPERATOR") return { title: t.roleOperator, desc: t.roleOperatorDesc };
-  if (role === "EXPORTER") return { title: t.roleExporter, desc: t.roleExporterDesc };
-  return { title: t.roleRegulator, desc: t.roleRegulatorDesc };
-}
-
-function getNeedCopy(id: NeedId, t: TranslationDict): { label: string; inst: string } {
-  if (id === "corridors") return { label: t.needCorridorsLabel, inst: t.needCorridorsInst };
-  if (id === "weather") return { label: t.needWeatherLabel, inst: t.needWeatherInst };
-  if (id === "qubo") return { label: t.needQuboLabel, inst: t.needQuboInst };
-  if (id === "weighbridge") return { label: t.needWeighbridgeLabel, inst: t.needWeighbridgeInst };
-  if (id === "cbam") return { label: t.needCbamLabel, inst: t.needCbamInst };
-  return { label: t.needPolicyLabel, inst: t.needPolicyInst };
-}
-
 export default function NewUserOnboarding() {
   const { t, dir } = useI18n();
   const [hydrated, setHydrated] = useState(false);
   const [open, setOpen] = useState(false);
-  const [step, setStep] = useState(0);
-  const [role, setRole] = useState<UserRole>("RESEARCHER");
-  const [selectedNeeds, setSelectedNeeds] = useState<NeedId[]>(["qubo", "weather"]);
+  const [activeTab, setActiveTab] = useState<OnboardingTab>("playbooks");
+  const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
   const [completed, setCompleted] = useState<Record<string, boolean>>({});
+  const [suppressAuto, setSuppressAuto] = useState(false);
 
   useEffect(() => {
     const savedRole = safeGet(ROLE_KEY);
-    if (isRole(savedRole)) {
+    if (savedRole === "CLIMATE_RESEARCHER" || savedRole === "POLICYMAKER") {
       setRole(savedRole);
-      setSelectedNeeds(ROLE_DEFAULT_NEEDS[savedRole].slice(0, 2));
-    }
-    const savedNeeds = safeGet(NEEDS_KEY);
-    if (savedNeeds) {
-      try {
-        const parsed = JSON.parse(savedNeeds) as NeedId[];
-        const clean = Array.isArray(parsed) ? parsed.filter((id) => ALL_NEEDS.includes(id)) : [];
-        if (clean.length > 0) setSelectedNeeds(clean);
-      } catch {
-        // Ignore malformed cache
-      }
     }
     const savedChecks = safeGet(CHECKS_KEY);
     if (savedChecks) {
@@ -93,35 +120,62 @@ export default function NewUserOnboarding() {
         // Ignore malformed cache
       }
     }
-    const seen = safeGet(SEEN_KEY);
+    const seen = safeGet(SEEN_KEY) === "1";
+    setSuppressAuto(seen);
     const isAdmin = typeof window !== "undefined" && window.location.hash.toLowerCase() === "#admin";
-    if (!seen && !isAdmin) setOpen(true);
+    if (!seen && !isAdmin) {
+      setActiveTab("role");
+      setOpen(true);
+    }
     setHydrated(true);
+
+    const onAudience = (e: Event) => {
+      const custom = e as CustomEvent<AudienceRole>;
+      if (custom.detail === "CLIMATE_RESEARCHER" || custom.detail === "POLICYMAKER") {
+        setRole(custom.detail);
+      }
+    };
+    const onOpenReq = (e: Event) => {
+      const custom = e as CustomEvent<{ tab?: OnboardingTab } | undefined>;
+      if (custom.detail?.tab) {
+        setActiveTab(custom.detail.tab);
+      } else {
+        setActiveTab("playbooks");
+      }
+      setOpen(true);
+    };
+
+    window.addEventListener(AUDIENCE_EVENT, onAudience);
+    window.addEventListener(OPEN_ONBOARDING_EVENT, onOpenReq);
+    return () => {
+      window.removeEventListener(AUDIENCE_EVENT, onAudience);
+      window.removeEventListener(OPEN_ONBOARDING_EVENT, onOpenReq);
+    };
   }, []);
 
-  const totalSteps = 4;
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        safeSet(SEEN_KEY, "1");
+        setSuppressAuto(true);
+        setOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
 
-  const handleSelectRole = (next: UserRole) => {
-    const defaults = ROLE_DEFAULT_NEEDS[next].slice(0, 2);
+  const handleSelectRole = (next: AudienceRole) => {
     setRole(next);
-    setSelectedNeeds(defaults);
     safeSet(ROLE_KEY, next);
-    safeSet(NEEDS_KEY, JSON.stringify(defaults));
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent<AudienceRole>(AUDIENCE_EVENT, { detail: next }));
+    }
   };
 
-  const handleToggleNeed = (id: NeedId) => {
-    setSelectedNeeds((prev) => {
-      const next = prev.includes(id)
-        ? prev.length > 1
-          ? prev.filter((x) => x !== id)
-          : prev
-        : [...prev, id].slice(-3);
-      safeSet(NEEDS_KEY, JSON.stringify(next));
-      return next;
-    });
-  };
-
-  const handleToggleCheck = (key: string) => {
+  const handleToggleCheck = (id: string) => {
+    const key = `${role}:${id}`;
     setCompleted((prev) => {
       const next = { ...prev, [key]: !prev[key] };
       safeSet(CHECKS_KEY, JSON.stringify(next));
@@ -129,98 +183,104 @@ export default function NewUserOnboarding() {
     });
   };
 
-  const handleFinish = () => {
-    safeSet(SEEN_KEY, "1");
-    safeSet(ROLE_KEY, role);
-    safeSet(NEEDS_KEY, JSON.stringify(selectedNeeds));
-    setOpen(false);
-    setStep(0);
+  const handleResetChecklist = () => {
+    setCompleted({});
+    safeSet(CHECKS_KEY, JSON.stringify({}));
   };
 
-  useEffect(() => {
-    if (!open) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        safeSet(SEEN_KEY, "1");
-        setOpen(false);
-      } else if (e.key === "ArrowRight") {
-        setStep((s) => Math.min(totalSteps - 1, s + 1));
-      } else if (e.key === "ArrowLeft") {
-        setStep((s) => Math.max(0, s - 1));
-      }
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [open]);
+  const handleJumpToModule = (target: NavTab) => {
+    safeSet(SEEN_KEY, "1");
+    setSuppressAuto(true);
+    setOpen(false);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent<NavTab>(NAV_EVENT, { detail: target }));
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
 
-  const checklist = useMemo(
-    () =>
-      selectedNeeds.map((id) => ({
-        key: `${role}:${id}`,
-        ...getNeedCopy(id, t),
-      })),
-    [role, selectedNeeds, t]
+  const handleClose = () => {
+    safeSet(SEEN_KEY, "1");
+    setSuppressAuto(true);
+    setOpen(false);
+  };
+
+  const relevantPlaybooks = useMemo(
+    () => PLAYBOOKS.filter((p) => p.role === "BOTH" || p.role === role),
+    [role]
   );
 
-  const doneCount = checklist.filter((c) => completed[c.key]).length;
-  const activeRoleCopy = getRoleCopy(role, t);
+  const doneCount = relevantPlaybooks.filter((p) => completed[`${role}:${p.id}`]).length;
 
   return (
     <>
+      {/* Subtle Always-Available Launcher for New & Returning Users */}
       <button
         type="button"
         onClick={() => {
-          setStep(0);
+          setActiveTab("playbooks");
           setOpen(true);
         }}
         style={{
-          background: "var(--ciq-btn-primary, #0f4c3a)",
-          color: "#ffffff",
+          background: "var(--ciq-surface, #ffffff)",
+          color: "var(--ciq-ink, #111418)",
           borderColor: "var(--ciq-border-strong, #c7ccd4)",
         }}
         className="fixed bottom-5 left-5 z-40 flex min-h-[36px] items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition hover:opacity-95"
-        aria-label={t.onbTitle}
+        aria-label="Open CarbonIQ Onboarding and Workflow Guide"
       >
-        <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: "var(--ciq-signal, #34d399)", display: "inline-block" }} />
+        <span
+          aria-hidden="true"
+          style={{
+            width: 6,
+            height: 6,
+            borderRadius: 999,
+            background: "var(--ciq-signal, #166534)",
+            display: "inline-block",
+          }}
+        />
         <span>
-          {hydrated ? `${t.onbGuideLabel} (${doneCount}/${checklist.length})` : t.onbGuideLabel}
+          {hydrated
+            ? `${t.onbGuideLabel} (${doneCount}/${relevantPlaybooks.length})`
+            : t.onbGuideLabel}
         </span>
       </button>
 
       {hydrated && open && (
         <div
           dir={dir}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
+          data-ciq-onboarding-hub="true"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm"
           role="dialog"
           aria-modal="true"
           aria-labelledby="ciq-onboarding-title"
-          onClick={handleFinish}
+          onClick={handleClose}
         >
           <div
             style={{
               background: "var(--ciq-surface, #ffffff)",
-              color: "var(--ciq-ink, #0b1324)",
-              borderColor: "var(--ciq-border, #d8e2ee)",
+              color: "var(--ciq-ink, #111418)",
+              borderColor: "var(--ciq-border, #dfe2e6)",
+              borderRadius: 10,
             }}
-            className="max-h-[90vh] w-full max-w-2xl overflow-hidden rounded-2xl border shadow-2xl"
+            className="max-h-[90vh] w-full max-w-2xl overflow-hidden border shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
             <div
               style={{
-                background: "var(--ciq-surface-alt, #f1f5f9)",
-                borderColor: "var(--ciq-border, #d8e2ee)",
+                background: "var(--ciq-surface-alt, #f0f1ee)",
+                borderColor: "var(--ciq-border, #dfe2e6)",
               }}
-              className="flex flex-wrap items-start justify-between gap-3 border-b px-5 py-4"
+              className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-4"
             >
               <div>
                 <div
-                  style={{ color: "var(--ciq-accent, #0f766e)" }}
-                  className="text-[11px] font-bold uppercase tracking-wider"
+                  style={{ color: "var(--ciq-accent, #0f4c3a)" }}
+                  className="font-mono text-[10.5px] font-semibold uppercase tracking-wider"
                 >
-                  {t.onbBadge} · {step + 1} / {totalSteps}
+                  All-User Onboarding &amp; Workflow Hub · New &amp; Returning Users
                 </div>
-                <h2 id="ciq-onboarding-title" className="mt-1 text-base font-extrabold">
+                <h2 id="ciq-onboarding-title" className="mt-0.5 text-base font-bold">
                   {t.onbTitle}
                 </h2>
               </div>
@@ -229,156 +289,263 @@ export default function NewUserOnboarding() {
                 <LanguageSwitcher compact />
                 <button
                   type="button"
-                  onClick={handleFinish}
-                  aria-label={t.onbSkip}
+                  onClick={handleClose}
                   style={{
                     background: "var(--ciq-surface, #ffffff)",
-                    color: "var(--ciq-ink, #0b1324)",
-                    borderColor: "var(--ciq-border, #d8e2ee)",
+                    color: "var(--ciq-ink, #111418)",
+                    borderColor: "var(--ciq-border, #dfe2e6)",
                   }}
-                  className="min-h-[34px] rounded-lg border px-3 py-1 text-xs font-bold"
+                  className="min-h-[32px] rounded-md border px-3 py-1 text-xs font-semibold"
                 >
-                  {t.onbSkip}
+                  {t.closeEsc}
                 </button>
               </div>
             </div>
 
-            {/* Progress Bar */}
-            <div style={{ background: "var(--ciq-bg, #eef2f7)" }} className="grid grid-cols-4 gap-1.5 px-5 py-2.5">
-              {[0, 1, 2, 3].map((idx) => (
-                <button
-                  key={idx}
-                  type="button"
-                  onClick={() => setStep(idx)}
-                  aria-label={`${idx + 1}`}
-                  style={{
-                    background: idx <= step ? "var(--ciq-accent, #0f766e)" : "var(--ciq-border, #d8e2ee)",
-                  }}
-                  className="h-1.5 rounded-full transition-colors"
-                />
-              ))}
+            {/* Non-Linear Hub Navigation Bar (Returning Users Can Jump Straight to Any Section) */}
+            <div
+              style={{
+                background: "var(--ciq-surface, #ffffff)",
+                borderColor: "var(--ciq-border, #dfe2e6)",
+              }}
+              className="flex flex-wrap gap-1 border-b px-5 pt-2"
+              role="tablist"
+            >
+              {(
+                [
+                  { id: "role", label: "1. Role & Language" },
+                  { id: "playbooks", label: "2. Module Playbooks" },
+                  { id: "checklist", label: `3. Sprint Checklist (${doneCount}/${relevantPlaybooks.length})` },
+                  { id: "rules", label: "4. Security & Scope" },
+                ] as const
+              ).map((tab) => {
+                const active = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setActiveTab(tab.id)}
+                    style={{
+                      borderBottom: active
+                        ? "2px solid var(--ciq-accent, #0f4c3a)"
+                        : "2px solid transparent",
+                      color: active ? "var(--ciq-ink, #111418)" : "var(--ciq-muted, #555c68)",
+                    }}
+                    className="px-3 py-2 text-xs font-semibold transition"
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
             </div>
 
             {/* Body */}
-            <div className="max-h-[calc(90vh-205px)] overflow-y-auto p-5">
-              {step === 0 && (
+            <div className="max-h-[calc(90vh-210px)] overflow-y-auto p-5">
+              {activeTab === "role" && (
                 <div>
-                  <div
-                    data-ciq-onb-mission="true"
-                    style={{
-                      background: "var(--ciq-bg, #eef2f7)",
-                      
-                    }}
-                    className="mb-4 rounded-xl p-3.5"
-                  >
-                    <div
-                      style={{ color: "var(--ciq-signal, #15803d)" }}
-                      className="text-xs font-extrabold"
-                    >
-                      {t.missionTitle}
-                    </div>
-                    <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-xs leading-relaxed">
-                      {t.missionSubtitle}
-                    </p>
-                    <div data-ciq-onb-sdgs="true" className="mt-2 flex flex-wrap gap-1.5">
-                      {[
-                        { label: "SDG 13", bg: "#3F7E44", fg: "#FFFFFF" },
-                        { label: "SDG 11", bg: "#FD9D24", fg: "#111827" },
-                        { label: "SDG 7", bg: "#FCC30B", fg: "#111827" },
-                        { label: "SDG 12", bg: "#BF8B2E", fg: "#111827" },
-                        { label: "SDG 3", bg: "#4C9F38", fg: "#FFFFFF" },
-                        { label: "SDG 17", bg: "#19486A", fg: "#FFFFFF" },
-                      ].map((g) => (
-                        <span
-                          key={g.label}
-                          style={{ background: g.bg, color: g.fg }}
-                          className="rounded px-2 py-0.5 font-mono text-[10px] font-extrabold"
-                        >
-                          {g.label}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-extrabold">{t.onbStep1Title}</h3>
+                    <h3 className="text-sm font-bold">{t.onbStep1Title}</h3>
                     <LanguageSwitcher />
                   </div>
-                  <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-xs leading-relaxed">
-                    {t.onbStep1Sub}
+                  <p style={{ color: "var(--ciq-muted, #555c68)" }} className="mt-1 text-xs leading-relaxed">
+                    {t.onbStep1Sub} Switch roles anytime as your work moves between scientific modeling and policy
+                    review.
                   </p>
 
-                  <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
-                    {ROLE_ORDER.map((r) => {
-                      const info = getRoleCopy(r, t);
-                      const active = role === r;
-                      return (
-                        <button
-                          key={r}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => handleSelectRole(r)}
-                          style={{
-                            background: active ? "var(--ciq-accent-soft)" : "var(--ciq-bg, #eef2f7)",
-                            borderColor: active ? "var(--ciq-accent, #0f766e)" : "var(--ciq-border, #d8e2ee)",
-                            borderWidth: active ? 2 : 1,
-                          }}
-                          className="rounded-xl p-3 text-start transition"
-                        >
-                          <div className="text-xs font-extrabold">{info.title}</div>
-                          <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-[11px] leading-relaxed">
-                            {info.desc}
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <button
+                      type="button"
+                      aria-pressed={role === "CLIMATE_RESEARCHER"}
+                      onClick={() => handleSelectRole("CLIMATE_RESEARCHER")}
+                      style={{
+                        background:
+                          role === "CLIMATE_RESEARCHER"
+                            ? "var(--ciq-accent-soft)"
+                            : "var(--ciq-bg, #f6f6f4)",
+                        borderColor:
+                          role === "CLIMATE_RESEARCHER"
+                            ? "var(--ciq-accent, #0f4c3a)"
+                            : "var(--ciq-border, #dfe2e6)",
+                      }}
+                      className="rounded-lg border p-4 text-start transition"
+                    >
+                      <div
+                        style={{ color: "var(--ciq-accent, #0f4c3a)" }}
+                        className="font-mono text-[10px] font-semibold uppercase"
+                      >
+                        01 · Climate Science &amp; Optimization
+                      </div>
+                      <div className="mt-1 text-sm font-bold">Climate Researcher</div>
+                      <p style={{ color: "var(--ciq-muted, #555c68)" }} className="mt-1 text-xs leading-relaxed">
+                        GHG/SLCP radiative forcing, hygroscopic optical PM2.5 calibration, custom QUBO benchmarks,
+                        and 500-draw Monte Carlo uncertainty exports.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      aria-pressed={role === "POLICYMAKER"}
+                      onClick={() => handleSelectRole("POLICYMAKER")}
+                      style={{
+                        background:
+                          role === "POLICYMAKER" ? "var(--ciq-accent-soft)" : "var(--ciq-bg, #f6f6f4)",
+                        borderColor:
+                          role === "POLICYMAKER"
+                            ? "var(--ciq-accent, #0f4c3a)"
+                            : "var(--ciq-border, #dfe2e6)",
+                      }}
+                      className="rounded-lg border p-4 text-start transition"
+                    >
+                      <div
+                        style={{ color: "var(--ciq-accent, #0f4c3a)" }}
+                        className="font-mono text-[10px] font-semibold uppercase"
+                      >
+                        02 · Governance, NDC &amp; Trade Policy
+                      </div>
+                      <div className="mt-1 text-sm font-bold">Policymaker &amp; Regulator</div>
+                      <p style={{ color: "var(--ciq-muted, #555c68)" }} className="mt-1 text-xs leading-relaxed">
+                        EU 2026 / UK 2027 CBAM thresholds, verified scrap provenance, anonymized corridor air
+                        telemetry, and UN SDG 13/11/7/12/3/17 reporting.
+                      </p>
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "playbooks" && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold">
+                      Direct Module Playbooks ({role === "CLIMATE_RESEARCHER" ? "Climate Researcher" : "Policymaker"})
+                    </h3>
+                    <span style={{ color: "var(--ciq-muted, #555c68)" }} className="text-[11px]">
+                      Click any action to jump straight into that tool
+                    </span>
+                  </div>
+
+                  <div className="mt-3.5 space-y-2.5">
+                    {relevantPlaybooks.map((pb) => (
+                      <div
+                        key={pb.id}
+                        style={{
+                          background: "var(--ciq-bg, #f6f6f4)",
+                          borderColor: "var(--ciq-border, #dfe2e6)",
+                        }}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3.5"
+                      >
+                        <div style={{ maxWidth: 440 }}>
+                          <div className="text-xs font-bold">{pb.title}</div>
+                          <p
+                            style={{ color: "var(--ciq-muted, #555c68)" }}
+                            className="mt-1 text-[11px] leading-relaxed"
+                          >
+                            {pb.instruction}
                           </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleJumpToModule(pb.targetTab)}
+                          style={{
+                            background: "var(--ciq-btn-primary, #0f4c3a)",
+                            color: "#ffffff",
+                          }}
+                          className="min-h-[32px] shrink-0 rounded-md px-3 py-1.5 text-xs font-semibold"
+                        >
+                          {pb.actionLabel} →
                         </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {activeTab === "checklist" && (
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <h3 className="text-sm font-bold">
+                        Interactive Sprint Checklist ({doneCount}/{relevantPlaybooks.length} {t.onbCompleted})
+                      </h3>
+                      <p style={{ color: "var(--ciq-muted, #555c68)" }} className="mt-0.5 text-xs">
+                        Track recurring research or policy audits on this device and reset anytime for a new cycle.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleResetChecklist}
+                      style={{
+                        background: "var(--ciq-surface-alt, #f0f1ee)",
+                        borderColor: "var(--ciq-border, #dfe2e6)",
+                      }}
+                      className="rounded-md border px-2.5 py-1 text-[11px] font-semibold"
+                    >
+                      Reset Checklist
+                    </button>
+                  </div>
+
+                  <div className="mt-3.5 space-y-2">
+                    {relevantPlaybooks.map((item, idx) => {
+                      const done = Boolean(completed[`${role}:${item.id}`]);
+                      return (
+                        <div
+                          key={item.id}
+                          style={{
+                            background: done ? "var(--ciq-accent-soft)" : "var(--ciq-bg, #f6f6f4)",
+                            borderColor: done
+                              ? "var(--ciq-signal, #166534)"
+                              : "var(--ciq-border, #dfe2e6)",
+                          }}
+                          className="flex items-start justify-between gap-3 rounded-lg border p-3"
+                        >
+                          <button
+                            type="button"
+                            aria-pressed={done}
+                            onClick={() => handleToggleCheck(item.id)}
+                            className="flex flex-1 items-start gap-3 text-start"
+                          >
+                            <span
+                              style={{
+                                background: done
+                                  ? "var(--ciq-signal, #166534)"
+                                  : "var(--ciq-surface, #ffffff)",
+                                color: done ? "#ffffff" : "var(--ciq-ink, #111418)",
+                                border: "1px solid var(--ciq-border-strong, #c7ccd4)",
+                              }}
+                              className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded text-[11px] font-bold"
+                            >
+                              {done ? "✓" : idx + 1}
+                            </span>
+                            <div className="text-xs leading-relaxed">
+                              <div className={done ? "font-bold line-through opacity-75" : "font-bold"}>
+                                {item.title}
+                              </div>
+                              <div style={{ color: "var(--ciq-muted, #555c68)" }} className="mt-0.5 text-[11px]">
+                                {item.instruction}
+                              </div>
+                            </div>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => handleJumpToModule(item.targetTab)}
+                            style={{ color: "var(--ciq-accent, #0f4c3a)" }}
+                            className="shrink-0 text-[11px] font-semibold underline"
+                          >
+                            Open →
+                          </button>
+                        </div>
                       );
                     })}
                   </div>
                 </div>
               )}
 
-              {step === 1 && (
+              {activeTab === "rules" && (
                 <div>
-                  <h3 className="text-sm font-extrabold">
-                    {t.onbStep2Title} ({activeRoleCopy.title})
-                  </h3>
-                  <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-xs leading-relaxed">
-                    {t.onbStep2Sub}
-                  </p>
-                  <div className="mt-3.5 grid gap-2.5 sm:grid-cols-2">
-                    {ALL_NEEDS.map((id) => {
-                      const copy = getNeedCopy(id, t);
-                      const active = selectedNeeds.includes(id);
-                      return (
-                        <button
-                          key={id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => handleToggleNeed(id)}
-                          style={{
-                            background: active ? "var(--ciq-accent-soft)" : "var(--ciq-bg, #eef2f7)",
-                            borderColor: active ? "var(--ciq-accent, #0f766e)" : "var(--ciq-border, #d8e2ee)",
-                            borderWidth: active ? 2 : 1,
-                          }}
-                          className="rounded-xl p-3 text-start transition"
-                        >
-                          <div className="text-xs font-extrabold">
-                            {active ? "✓ " : "+ "}
-                            {copy.label}
-                          </div>
-                          <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-[11px] leading-relaxed">
-                            {copy.inst}
-                          </p>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              {step === 2 && (
-                <div>
-                  <h3 className="text-sm font-extrabold">{t.onbStep3Title}</h3>
-                  <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-xs leading-relaxed">
+                  <h3 className="text-sm font-bold">{t.onbStep3Title}</h3>
+                  <p style={{ color: "var(--ciq-muted, #555c68)" }} className="mt-1 text-xs leading-relaxed">
                     {t.onbStep3Sub}
                   </p>
                   <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
@@ -391,12 +558,12 @@ export default function NewUserOnboarding() {
                       <div
                         key={rule.title}
                         style={{
-                          background: "var(--ciq-bg, #eef2f7)",
-                          borderColor: "var(--ciq-border, #d8e2ee)",
+                          background: "var(--ciq-bg, #f6f6f4)",
+                          borderColor: "var(--ciq-border, #dfe2e6)",
                         }}
-                        className="rounded-xl border p-3.5"
+                        className="rounded-lg border p-3.5"
                       >
-                        <div style={{ color: "var(--ciq-accent, #0f766e)" }} className="text-xs font-extrabold">
+                        <div style={{ color: "var(--ciq-accent, #0f4c3a)" }} className="text-xs font-bold">
                           {rule.title}
                         </div>
                         <p className="mt-1 text-xs leading-relaxed opacity-90">{rule.body}</p>
@@ -405,111 +572,37 @@ export default function NewUserOnboarding() {
                   </div>
                 </div>
               )}
-
-              {step === 3 && (
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h3 className="text-sm font-extrabold">
-                      {t.onbStep4Title} — {activeRoleCopy.title}
-                    </h3>
-                    <span style={{ color: "var(--ciq-signal, #15803d)" }} className="text-xs font-extrabold">
-                      {doneCount} / {checklist.length} {t.onbCompleted}
-                    </span>
-                  </div>
-                  <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-xs leading-relaxed">
-                    {t.onbStep4Sub}
-                  </p>
-                  <div className="mt-3.5 space-y-2.5">
-                    {checklist.map((item, idx) => {
-                      const done = Boolean(completed[item.key]);
-                      return (
-                        <button
-                          key={item.key}
-                          type="button"
-                          aria-pressed={done}
-                          onClick={() => handleToggleCheck(item.key)}
-                          style={{
-                            background: done ? "var(--ciq-accent-soft)" : "var(--ciq-bg, #eef2f7)",
-                            borderColor: done ? "var(--ciq-signal, #15803d)" : "var(--ciq-border, #d8e2ee)",
-                          }}
-                          className="flex w-full items-start gap-3 rounded-xl border p-3.5 text-start transition"
-                        >
-                          <span
-                            style={{
-                              background: done ? "var(--ciq-signal, #15803d)" : "var(--ciq-accent, #0f766e)",
-                              color: "#ffffff",
-                            }}
-                            className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[11px] font-extrabold"
-                          >
-                            {done ? "✓" : idx + 1}
-                          </span>
-                          <div className="text-xs leading-relaxed">
-                            <div className="font-extrabold">{item.label}</div>
-                            <div
-                              style={{ color: "var(--ciq-muted, #475569)" }}
-                              className={done ? "mt-0.5 line-through opacity-75" : "mt-0.5"}
-                            >
-                              {item.inst}
-                            </div>
-                          </div>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
             </div>
 
             {/* Footer */}
             <div
               style={{
-                background: "var(--ciq-surface-alt, #f1f5f9)",
-                borderColor: "var(--ciq-border, #d8e2ee)",
+                background: "var(--ciq-surface-alt, #f0f1ee)",
+                borderColor: "var(--ciq-border, #dfe2e6)",
               }}
-              className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3.5"
+              className="flex flex-wrap items-center justify-between gap-2 border-t px-5 py-3"
             >
+              <label className="flex items-center gap-2 text-[11px] font-medium">
+                <input
+                  type="checkbox"
+                  checked={suppressAuto}
+                  onChange={(e) => {
+                    const checked = e.target.checked;
+                    setSuppressAuto(checked);
+                    safeSet(SEEN_KEY, checked ? "1" : "0");
+                  }}
+                />
+                <span>Don&apos;t auto-open on startup (always accessible via top Guide button)</span>
+              </label>
+
               <button
                 type="button"
-                disabled={step === 0}
-                onClick={() => setStep((s) => Math.max(0, s - 1))}
-                style={{
-                  background: "var(--ciq-surface, #ffffff)",
-                  color: "var(--ciq-ink, #0b1324)",
-                  borderColor: "var(--ciq-border, #d8e2ee)",
-                }}
-                className="min-h-[36px] rounded-lg border px-3.5 py-1.5 text-xs font-bold disabled:opacity-40"
+                onClick={handleClose}
+                style={{ background: "var(--ciq-btn-primary, #0f4c3a)", color: "#ffffff" }}
+                className="min-h-[34px] rounded-md px-4 py-1.5 text-xs font-semibold"
               >
-                {t.onbBack}
+                {t.onbEnterWorkspace}
               </button>
-
-              <span style={{ color: "var(--ciq-muted, #475569)" }} className="hidden text-[11px] sm:inline">
-                {t.onbKbHint}
-              </span>
-
-              <div className="flex items-center gap-2">
-                {step < totalSteps - 1 ? (
-                  <button
-                    type="button"
-                    onClick={() => setStep((s) => Math.min(totalSteps - 1, s + 1))}
-                    style={{
-                      background: "var(--ciq-btn-primary, #0f4c3a)",
-                      color: "#ffffff",
-                    }}
-                    className="min-h-[36px] rounded-lg px-4 py-1.5 text-xs font-bold"
-                  >
-                    {t.onbNext}
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleFinish}
-                    style={{ background: "var(--ciq-signal, #15803d)", color: "#ffffff" }}
-                    className="min-h-[36px] rounded-lg px-4 py-1.5 text-xs font-bold"
-                  >
-                    {t.onbEnterWorkspace}
-                  </button>
-                )}
-              </div>
             </div>
           </div>
         </div>

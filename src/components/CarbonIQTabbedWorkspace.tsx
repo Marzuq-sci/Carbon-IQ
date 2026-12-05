@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import "../styles/carboniq-ui-polish.css";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
+import CarbonIQHomePage from "./CarbonIQHomePage";
 import ClimateScienceLabWorkbench from "./ClimateScienceLabWorkbench";
 import CsvResultsWizard from "./CsvResultsWizard";
 import QuantumResearcherProPanel from "./QuantumResearcherProPanel";
@@ -12,6 +13,7 @@ import {
   IconBrandMark,
   IconGrid,
   IconCsvUpload,
+  IconHome,
   IconMap,
   IconPalette,
   IconPin,
@@ -27,7 +29,7 @@ import HighPrecisionWeatherEngine from "./HighPrecisionWeatherEngine";
 import GlobalCorridorPortability from "./GlobalCorridorPortability";
 import EuCbamProvenancePanel from "./EuCbamProvenancePanel";
 
-type WorkspaceTab = "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
+type WorkspaceTab = "home" | "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
 type ThemeKey = "harmattan" | "obsidian" | "savanna";
 
 const THEME_STORAGE = "ciq_theme";
@@ -48,7 +50,7 @@ export default function CarbonIQTabbedWorkspace({
   children: React.ReactNode;
 }) {
   const { t, dir } = useI18n();
-  const [activeTab, setActiveTab] = useState<WorkspaceTab>("map");
+  const [activeTab, setActiveTab] = useState<WorkspaceTab>("home");
   const [showAll, setShowAll] = useState<boolean>(false);
   const [theme, setTheme] = useState<ThemeKey>("harmattan");
   const [activePlace, setActivePlace] = useState<string>("Accra, Ghana");
@@ -66,6 +68,7 @@ export default function CarbonIQTabbedWorkspace({
 
       const savedTab = window.localStorage.getItem(TAB_STORAGE) as WorkspaceTab | null;
       if (
+        savedTab === "home" ||
         savedTab === "map" ||
         savedTab === "csv" ||
         savedTab === "weather" ||
@@ -141,6 +144,13 @@ export default function CarbonIQTabbedWorkspace({
     icon: React.ReactNode;
   }> = [
     {
+      id: "home",
+      label: "Home",
+      shortLabel: "Home",
+      badge: "Start",
+      icon: <IconHome size={17} />,
+    },
+    {
       id: "map",
       label: t.tabMap,
       shortLabel: t.tabMapShort,
@@ -184,6 +194,33 @@ export default function CarbonIQTabbedWorkspace({
     },
   ];
 
+
+  useEffect(() => {
+    const onNav = (e: Event) => {
+      const custom = e as CustomEvent<WorkspaceTab>;
+      const target = custom.detail;
+      if (
+        target === "home" ||
+        target === "map" ||
+        target === "csv" ||
+        target === "weather" ||
+        target === "lab" ||
+        target === "corridors" ||
+        target === "mission"
+      ) {
+        setShowAll(false);
+        setActiveTab(target);
+        try {
+          window.localStorage.setItem("ciq_workspace_tab_v2", target);
+        } catch {
+          // Ignore storage limits
+        }
+      }
+    };
+    window.addEventListener("ciq:navigate-tab", onNav);
+    return () => window.removeEventListener("ciq:navigate-tab", onNav);
+  }, []);
+
   const isVisible = (tabId: WorkspaceTab) =>
     isAdminRoute ? tabId === "lab" : showAll || activeTab === tabId;
 
@@ -208,6 +245,20 @@ export default function CarbonIQTabbedWorkspace({
               </div>
 
               <div className="ciq-os-controls">
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }))}
+                style={{
+                  background: "var(--ciq-surface, #ffffff)",
+                  color: "var(--ciq-ink, #111418)",
+                  border: "1px solid var(--ciq-border, #dfe2e6)",
+                  borderRadius: 6,
+                  padding: "4px 10px",
+                }}
+                className="min-h-[30px] text-[11px] font-semibold"
+              >
+                {t.onbGuideLabel}
+              </button>
                 <LanguageSwitcher compact />
                 <div className="ciq-os-theme-pill" role="group" aria-label="Theme selector">
                   <span style={{ display: "inline-flex", padding: "0 4px", color: "var(--ciq-muted)" }}>
@@ -321,6 +372,10 @@ export default function CarbonIQTabbedWorkspace({
 
       {/* Tab Panels: CSS-toggled so live state persists AND static out/index.html retains all modules */}
       <div className="ciq-os-panel-stage">
+        <div role="tabpanel" hidden={!isVisible("home")} style={{ display: isVisible("home") ? "block" : "none" }}>
+          <CarbonIQHomePage />
+        </div>
+
         <div role="tabpanel" hidden={!isVisible("map")} style={{ display: isVisible("map") ? "block" : "none" }}>
           <RegistryFaultBoundary moduleName="Interactive Maps & Qubit Corridor Explorer" storageKeysToClear={["ciq_maps_climate_state_v1"]}><CarbonIQMapsCanvas /></RegistryFaultBoundary>
         </div>
