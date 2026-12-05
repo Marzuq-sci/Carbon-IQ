@@ -4,6 +4,7 @@ import React, { useEffect, useState } from "react";
 import "../styles/carboniq-ui-polish.css";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
+import ClimateScienceLabWorkbench from "./ClimateScienceLabWorkbench";
 import CsvResultsWizard from "./CsvResultsWizard";
 import QuantumResearcherProPanel from "./QuantumResearcherProPanel";
 import {
@@ -164,7 +165,7 @@ export default function CarbonIQTabbedWorkspace({
       id: "lab",
       label: t.tabLab,
       shortLabel: t.tabLabShort,
-      badge: "MCMC",
+      badge: "GHG·SLCP",
       icon: <IconAtom size={17} />,
     },
     {
@@ -334,6 +335,7 @@ export default function CarbonIQTabbedWorkspace({
         </div>
 
         <div role="tabpanel" hidden={!isVisible("lab")} style={{ display: isVisible("lab") ? "block" : "none" }}>
+          <ClimateScienceLabWorkbench />
           <QuantumResearcherProPanel />
           {children}
         </div>

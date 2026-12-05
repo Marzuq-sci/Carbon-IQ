@@ -24,19 +24,9 @@ interface SolverBenchmark {
 const PRO_STORAGE_KEY = "ciq_researcher_pro_pass_v1";
 
 const PRESET_MATRICES: Record<string, { label: string; description: string; matrix: number[][] }> = {
-  maxcut4: {
-    label: "4-Qubit Max-Cut Benchmark",
-    description: "Weighted 4-node graph cut mapped to QUBO (exact 16 states).",
-    matrix: [
-      [-3, 2, 2, 0],
-      [2, -4, 1, 2],
-      [2, 1, -4, 2],
-      [0, 2, 2, -3],
-    ],
-  },
-  fleet6: {
-    label: "6-Qubit Low-Emission Fleet Dispatch",
-    description: "PM2.5-penalized corridor assignment with junction conflict couplings (exact 64 states).",
+  slcp6: {
+    label: "6-Qubit SLCP & Black Carbon Abatement",
+    description: "Idling-amplified PM2.5/NOx corridor Hamiltonian W_ij = alpha*d_ij + beta*iota*(phi_BC*E_PM25 + phi_NOx*E_NOx).",
     matrix: [
       [-4.2, 5.0, 0.8, 0.0, 0.4, 0.0],
       [5.0, -2.9, 0.0, 0.7, 0.0, 0.5],
@@ -46,9 +36,21 @@ const PRESET_MATRICES: Record<string, { label: string; description: string; matr
       [0.0, 0.5, 0.0, 0.9, 5.0, -2.7],
     ],
   },
+  ch4_6: {
+    label: "6-Qubit Landfill Methane (CH4) Diversion",
+    description: "Maximizes GWP20 avoided anaerobic CH4 across urban dumpsites and aerobic BSF bioconversion hubs.",
+    matrix: [
+      [-5.4, 6.2, 0.5, 0.0, 0.6, 0.0],
+      [6.2, -3.1, 0.0, 0.5, 0.0, 0.4],
+      [0.5, 0.0, -5.8, 6.2, 0.7, 0.0],
+      [0.0, 0.5, 6.2, -3.4, 0.0, 0.6],
+      [0.6, 0.0, 0.7, 0.0, -5.1, 6.2],
+      [0.0, 0.4, 0.0, 0.6, 6.2, -2.9],
+    ],
+  },
   vpp8: {
-    label: "8-Qubit Solar Microgrid Peak Shaving",
-    description: "4 flexible appliances x 2 time windows with peak-coincidence repulsion (exact 256 states).",
+    label: "8-Qubit Solar Grid Decarbonization",
+    description: "Shifts evening thermal fossil-fuel electricity peaks into midday solar irradiance windows.",
     matrix: [
       [-6.5, 8.0, 1.4, 0.0, 1.2, 0.0, 1.1, 0.0],
       [8.0, -4.1, 0.0, 0.4, 0.0, 0.3, 0.0, 0.3],
@@ -335,9 +337,9 @@ function downloadFile(filename: string, content: string, mime: string): void {
 
 export default function QuantumResearcherProPanel() {
   const { dir } = useI18n();
-  const [presetKey, setPresetKey] = useState<string>("fleet6");
+  const [presetKey, setPresetKey] = useState<string>("slcp6");
   const [matrixText, setMatrixText] = useState<string>(
-    JSON.stringify(PRESET_MATRICES.fleet6.matrix, null, 2)
+    JSON.stringify(PRESET_MATRICES.slcp6.matrix, null, 2)
   );
   const [proUnlocked, setProUnlocked] = useState<boolean>(false);
   const [voucherInput, setVoucherInput] = useState<string>("");
@@ -418,7 +420,7 @@ export default function QuantumResearcherProPanel() {
                 }}
                 className="rounded-full border px-3 py-0.5 text-[11px] font-bold"
               >
-                Researcher Pro Studio · Custom QUBO / Ising Workbench
+                Climate Scientist QUBO Studio · Global Warming Mitigation Hamiltonians
               </span>
               <span
                 style={{
@@ -431,7 +433,7 @@ export default function QuantumResearcherProPanel() {
               </span>
             </div>
             <h2 className="mt-2 text-lg font-extrabold">
-              Bring-Your-Own QUBO Matrix, Head-to-Head Solvers &amp; Publication QPU Exports
+              Climate Mitigation QUBO Solver, SLCP/Grid Benchmarks &amp; Publication QPU Exports
             </h2>
             <p style={{ color: "var(--ciq-muted, #475569)" }} className="mt-1 text-xs leading-relaxed">
               Paste your own symmetric QUBO matrix (JSON or CSV) to run exact enumeration ($n \le 12$), Greedy, and
@@ -444,12 +446,12 @@ export default function QuantumResearcherProPanel() {
             style={{ background: "var(--ciq-bg, #eef2f7)", borderColor: "var(--ciq-border, #d8e2ee)" }}
             className="rounded-xl border p-3 text-xs"
           >
-            <div className="font-extrabold">Researcher Pro Pass</div>
+            <div className="font-extrabold">Climate Scientist Pro Pass</div>
             <div className="mt-0.5 font-mono text-sm font-extrabold" style={{ color: "var(--ciq-accent, #0f766e)" }}>
               $29 / mo · €27 · ₵450
             </div>
             <div style={{ color: "var(--ciq-muted, #475569)" }} className="text-[11px]">
-              Custom QUBO exports · 10k-unit recipes · RH Spectral Pack
+              SLCP/VPP/CH4 QUBO exports · 10k-node climate scripts · LaTeX tables
             </div>
           </div>
         </div>
