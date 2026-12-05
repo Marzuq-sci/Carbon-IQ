@@ -6,6 +6,7 @@ import { useI18n } from "../lib/i18n";
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 type PackageId = "footprint" | "monte_carlo" | "cbam";
 type UnlockMode = "MOMO_TX_REF" | "CIQ1_VOUCHER" | "SAMPLE_PREVIEW";
+type DisplayCurrency = "USD" | "EUR" | "GBP" | "GHS";
 
 interface ParsedCsv {
   filename: string;
@@ -525,6 +526,7 @@ export default function CsvResultsWizard() {
   const [parsedCsv, setParsedCsv] = useState<ParsedCsv | null>(null);
   const [uploadError, setUploadError] = useState<string>("");
   const [selectedPkg, setSelectedPkg] = useState<PackageId>("monte_carlo");
+  const [displayCurrency, setDisplayCurrency] = useState<DisplayCurrency>("USD");
   const [payerName, setPayerName] = useState<string>("");
   const [payerContact, setPayerContact] = useState<string>("");
   const [txReference, setTxReference] = useState<string>("");
@@ -533,6 +535,12 @@ export default function CsvResultsWizard() {
   const [receipt, setReceipt] = useState<ReceiptRecord | null>(null);
 
   const activePkg = PACKAGES.find((p) => p.id === selectedPkg) || PACKAGES[0];
+  const formatModestPrice = (pkg: PackageSpec) => {
+    if (displayCurrency === "USD") return pkg.priceUsd;
+    if (displayCurrency === "EUR") return pkg.priceEur;
+    if (displayCurrency === "GBP") return `£${(pkg.priceGhs * 0.08).toFixed(2)}`;
+    return `GHS ${pkg.priceGhs}`;
+  };
 
   const analysis = useMemo(
     () => (parsedCsv ? runCsvAnalysis(parsedCsv, selectedPkg) : null),
@@ -768,7 +776,7 @@ export default function CsvResultsWizard() {
                 }}
                 className="inline-flex rounded-full border px-3 py-0.5 text-[11px] font-bold"
               >
-                Self-Serve CSV Studio · Modest Pay-Per-Run (GHS 15 – 35)
+                Worldwide CSV Studio · Modest Pay-Per-Run ({formatModestPrice(PACKAGES[0])} – {formatModestPrice(PACKAGES[2])})
               </span>
               <h2 className="mt-2 text-lg font-extrabold">
                 Upload Any `.csv` → Run Optimization &amp; Audit → Pay a Modest Fee → Download Full Results
@@ -779,6 +787,23 @@ export default function CsvResultsWizard() {
               </p>
             </div>
 
+            <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Display currency">
+              {(["USD", "EUR", "GBP", "GHS"] as const).map((cur) => (
+                <button
+                  key={cur}
+                  type="button"
+                  onClick={() => setDisplayCurrency(cur)}
+                  style={{
+                    background: displayCurrency === cur ? "var(--ciq-btn-primary, #0f766e)" : "var(--ciq-surface, #ffffff)",
+                    color: displayCurrency === cur ? "#ffffff" : "var(--ciq-ink, #0b1324)",
+                    borderColor: "var(--ciq-border, #d8e2ee)",
+                  }}
+                  className="rounded-md border px-2 py-1 font-mono text-[10.5px] font-bold"
+                >
+                  {cur}
+                </button>
+              ))}
+            </div>
             {parsedCsv && (
               <div
                 style={{ background: "var(--ciq-surface, #ffffff)", borderColor: "var(--ciq-border, #d8e2ee)" }}

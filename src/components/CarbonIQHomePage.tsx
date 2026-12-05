@@ -5,18 +5,86 @@ import { useI18n } from "../lib/i18n";
 
 export type AppNavTarget = "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
 type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
+type RegionId = "GLOBAL" | "AFRICA" | "EUROPE" | "AMERICAS" | "ASIA_PACIFIC" | "MENA";
 
 const ROLE_KEY = "ciq_audience_role_v4";
+const REGION_KEY = "ciq_world_region_v1";
 const CHECKS_KEY = "ciq_audience_checks_v5";
 const MAP_CACHE_KEY = "ciq_maps_climate_state_v1";
 const CBAM_KEY = "ciq_cbam_workbench_v2";
+
+interface RegionPreset {
+  id: RegionId;
+  label: string;
+  station: string;
+  lat: number;
+  lng: number;
+  carbonRegime: string;
+  focusMetric: string;
+}
+
+const WORLD_REGIONS: RegionPreset[] = [
+  {
+    id: "GLOBAL",
+    label: "Global",
+    station: "Global Reference (WMO-GAW)",
+    lat: 15.0,
+    lng: 12.0,
+    carbonRegime: "Paris NDC 3.0 · COP31 35by35 · EU/UK CBAM",
+    focusMetric: "+1.47 °C (2026) · ~427 ppm CO2",
+  },
+  {
+    id: "AFRICA",
+    label: "Africa",
+    station: "Accra, Ghana",
+    lat: 5.6037,
+    lng: -0.1870,
+    carbonRegime: "Clean-Air Corridors · S. Africa Carbon Tax · CBAM Export",
+    focusMetric: "Coastal RH 75-90% · SLCP Black Carbon",
+  },
+  {
+    id: "EUROPE",
+    label: "Europe",
+    station: "Brussels, Belgium",
+    lat: 50.8503,
+    lng: 4.3517,
+    carbonRegime: "EU CBAM Definitive (Q3 €82.32/t) · UK CBAM Jan 2027",
+    focusMetric: "50t EU Mass Gate · Norway/Iceland Jan 2027",
+  },
+  {
+    id: "AMERICAS",
+    label: "Americas",
+    station: "New York, USA",
+    lat: 40.7128,
+    lng: -74.0060,
+    carbonRegime: "WCI / RGGI Cap-and-Trade · Methane & Grid Decarb",
+    focusMetric: "VPP Peak Shaving · Urban NOx / O3",
+  },
+  {
+    id: "ASIA_PACIFIC",
+    label: "Asia-Pacific",
+    station: "Tokyo, Japan",
+    lat: 35.6762,
+    lng: 139.6503,
+    carbonRegime: "China National ETS · Japan GX-ETS · India CCTS",
+    focusMetric: "Art. 9 Carbon Price Relief · Steel/Alum",
+  },
+  {
+    id: "MENA",
+    label: "MENA",
+    station: "Cairo, Egypt",
+    lat: 30.0444,
+    lng: 31.2357,
+    carbonRegime: "Türkiye ETS Pilot (2026-27) · Solar VPP Expansion",
+    focusMetric: "Extreme Heat / Dust PM2.5 · Export CBAM",
+  },
+];
 
 interface CachedClimate {
   pm25?: number | null;
   tempC?: number | null;
   windKmh?: number | null;
   modelsLive?: number;
-  fetchedUtc?: string;
 }
 
 interface CachedBatch {
@@ -39,7 +107,7 @@ const TASKS: TaskSpec[] = [
   {
     id: "climate_forcing",
     role: "CLIMATE_RESEARCHER",
-    title: "Calibrate GHG vs. SLCP Forcing & Coastal RH Drift",
+    title: "Calibrate GHG vs. SLCP Forcing (427 ppm) & Coastal RH Drift",
     metric: "GWP20/100 · Myhre ΔF · κ(RH)",
     target: "lab",
     shortcut: "4",
@@ -55,23 +123,23 @@ const TASKS: TaskSpec[] = [
   {
     id: "csv_audit",
     role: "BOTH",
-    title: "Run 5-Step CSV Inventory & 500-Draw Monte Carlo Audit",
-    metric: "P10/P50/P90 · CSV/JSON/MD",
+    title: "Run 5-Step Worldwide CSV Inventory & 500-Draw Monte Carlo",
+    metric: "USD/EUR/GBP/GHS · P10/P50/P90",
     target: "csv",
     shortcut: "3",
   },
   {
     id: "cbam_workbench",
     role: "POLICYMAKER",
-    title: "Verify EU 2026 (50t) / UK 2027 (£50k) CBAM Ledger Locks",
-    metric: "Default vs. Scrap Actuals",
+    title: "Evaluate EU 2026 / UK 2027 CBAM & Art. 9 Foreign ETS Relief",
+    metric: "€82.32 Q3 · 8 Qualifying Schemes",
     target: "corridors",
     shortcut: "6",
   },
   {
     id: "earth_precision",
     role: "BOTH",
-    title: "Pinpoint Station Coordinates on 3D Globe / Z22 Flat Map",
+    title: "Pinpoint Global Stations on 3D Globe / Z22 Flat Map",
     metric: "8-Dec WGS84 · CAMS Plume",
     target: "map",
     shortcut: "2",
@@ -79,7 +147,7 @@ const TASKS: TaskSpec[] = [
   {
     id: "weather_sdg",
     role: "POLICYMAKER",
-    title: "Review 4-Model Ensemble & UN SDG Policy Levers",
+    title: "Align 4-Model Ensemble & COP31 35by35 / UN SDG Levers",
     metric: "IFS · AIFS · GFS · ICON",
     target: "mission",
     shortcut: "7",
@@ -101,6 +169,7 @@ function openGuide(tab: "role" | "playbooks" | "checklist" | "rules" = "playbook
 export default function CarbonIQHomePage() {
   const { dir } = useI18n();
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
+  const [regionId, setRegionId] = useState<RegionId>("GLOBAL");
   const [checks, setChecks] = useState<Record<string, boolean>>({});
   const [online, setOnline] = useState<boolean>(true);
   const [activePlace, setActivePlace] = useState<string>("Accra, Ghana");
@@ -116,9 +185,9 @@ export default function CarbonIQHomePage() {
     const loadState = () => {
       try {
         const savedRole = window.localStorage.getItem(ROLE_KEY);
-        if (savedRole === "CLIMATE_RESEARCHER" || savedRole === "POLICYMAKER") {
-          setRole(savedRole);
-        }
+        if (savedRole === "CLIMATE_RESEARCHER" || savedRole === "POLICYMAKER") setRole(savedRole);
+        const savedReg = window.localStorage.getItem(REGION_KEY) as RegionId | null;
+        if (savedReg && WORLD_REGIONS.some((r) => r.id === savedReg)) setRegionId(savedReg);
         const savedChecks = window.localStorage.getItem(CHECKS_KEY);
         if (savedChecks) {
           const parsed = JSON.parse(savedChecks) as Record<string, boolean>;
@@ -126,7 +195,6 @@ export default function CarbonIQHomePage() {
         }
         const wxRaw = window.localStorage.getItem(MAP_CACHE_KEY);
         if (wxRaw) setCachedWx(JSON.parse(wxRaw) as CachedClimate);
-
         const cbamRaw = window.localStorage.getItem(CBAM_KEY);
         if (cbamRaw) {
           const arr = JSON.parse(cbamRaw) as CachedBatch[];
@@ -148,9 +216,7 @@ export default function CarbonIQHomePage() {
 
     const onAudience = (e: Event) => {
       const custom = e as CustomEvent<AudienceRole>;
-      if (custom.detail === "CLIMATE_RESEARCHER" || custom.detail === "POLICYMAKER") {
-        setRole(custom.detail);
-      }
+      if (custom.detail === "CLIMATE_RESEARCHER" || custom.detail === "POLICYMAKER") setRole(custom.detail);
     };
     const onCoord = (e: Event) => {
       const custom = e as CustomEvent<{ lat: number; lng: number; placeName: string }>;
@@ -185,6 +251,20 @@ export default function CarbonIQHomePage() {
     window.dispatchEvent(new CustomEvent<AudienceRole>("ciq:audience-change", { detail: next }));
   };
 
+  const selectRegion = (r: RegionPreset) => {
+    setRegionId(r.id);
+    setActivePlace(r.station);
+    setActiveCoords({ lat: r.lat, lng: r.lng });
+    try {
+      window.localStorage.setItem(REGION_KEY, r.id);
+    } catch {
+      // Ignore storage limits
+    }
+    window.dispatchEvent(
+      new CustomEvent("ciq:coord-change", { detail: { lat: r.lat, lng: r.lng, placeName: r.station } })
+    );
+  };
+
   const toggleTask = (id: string) => {
     const key = `${role}:${id}`;
     setChecks((prev) => {
@@ -198,6 +278,7 @@ export default function CarbonIQHomePage() {
     });
   };
 
+  const activeRegion = WORLD_REGIONS.find((r) => r.id === regionId) || WORLD_REGIONS[0];
   const roleTasks = useMemo(
     () => TASKS.filter((item) => item.role === "BOTH" || item.role === role),
     [role]
@@ -207,11 +288,46 @@ export default function CarbonIQHomePage() {
 
   return (
     <div dir={dir} data-ciq-home-page="true" className="ciq-dash-root">
-      {/* Row 1: Live Operational KPI Readouts (App Telemetry Strip, Not Marketing Copy) */}
+      {/* Row 0: Worldwide Observatory Bar (WMO 2026 Indicators + 6-Region Switcher) */}
+      <div className="ciq-world-bar" data-ciq-worldwide-bar="true">
+        <div className="ciq-world-metrics">
+          <span className="ciq-world-pill">
+            <strong>WMO 2026</strong> +1.47 °C Anomaly
+          </span>
+          <span className="ciq-world-pill">
+            <strong>CO₂</strong> ~427 ppm
+          </span>
+          <span className="ciq-world-pill">
+            <strong>N₂O</strong> 339.1 ppb
+          </span>
+          <span className="ciq-world-pill">
+            <strong>COP31</strong> 35% Elec. by 2035
+          </span>
+          <span className="ciq-world-pill">
+            <strong>EU CBAM Q3</strong> €82.32/t
+          </span>
+        </div>
+
+        <div className="ciq-region-strip" role="group" aria-label="Worldwide region switcher">
+          {WORLD_REGIONS.map((r) => (
+            <button
+              key={r.id}
+              type="button"
+              data-active={r.id === regionId ? "true" : "false"}
+              onClick={() => selectRegion(r)}
+              className="ciq-region-btn"
+            >
+              {r.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Row 1: Live Operational KPI Readouts */}
       <div className="ciq-dash-kpi-grid">
         <button type="button" onClick={() => navTo("map")} className="ciq-dash-kpi">
           <div className="ciq-dash-kpi-top">
-            <span className="ciq-dash-kpi-label">ACTIVE STATION</span>
+            <span className="ciq-dash-kpi-label">OBSERVATORY STATION ({activeRegion.label.toUpperCase()})</span>
             <span className="ciq-dash-tag">Z22 WGS84</span>
           </div>
           <div className="ciq-dash-kpi-value">{activePlace}</div>
@@ -231,23 +347,23 @@ export default function CarbonIQHomePage() {
               ? `${cachedWx.tempC.toFixed(1)} °C · ${cachedWx.modelsLive || 4} Models`
               : "GWP20/100 · QUBO"}
           </div>
-          <div className="ciq-dash-kpi-sub">CO2 Forcing · Coastal RH · Exact 2^n Solver</div>
+          <div className="ciq-dash-kpi-sub">{activeRegion.focusMetric}</div>
         </button>
 
         <button type="button" onClick={() => navTo("corridors")} className="ciq-dash-kpi">
           <div className="ciq-dash-kpi-top">
-            <span className="ciq-dash-kpi-label">CBAM REGISTER</span>
-            <span className="ciq-dash-tag">EU 50t · UK £50k</span>
+            <span className="ciq-dash-kpi-label">GLOBAL BORDER CARBON</span>
+            <span className="ciq-dash-tag">EU · UK · ART.9</span>
           </div>
           <div className="ciq-dash-kpi-value">
             {cbamStats.tonnes.toFixed(1)} t · {cbamStats.locked}/{cbamStats.total} Locked
           </div>
-          <div className="ciq-dash-kpi-sub">Gate + Hub Weighbridge Pre-Audit Ledger</div>
+          <div className="ciq-dash-kpi-sub">{activeRegion.carbonRegime}</div>
         </button>
 
         <button type="button" onClick={() => openGuide("checklist")} className="ciq-dash-kpi">
           <div className="ciq-dash-kpi-top">
-            <span className="ciq-dash-kpi-label">WORKFLOW STATUS</span>
+            <span className="ciq-dash-kpi-label">SESSION PROGRESS</span>
             <span className="ciq-dash-tag">{online ? "ONLINE" : "OFFLINE CACHE"}</span>
           </div>
           <div className="ciq-dash-kpi-value">
@@ -261,13 +377,12 @@ export default function CarbonIQHomePage() {
 
       {/* Row 2: Two-Column Application Console */}
       <div className="ciq-dash-columns">
-        {/* Primary Column: Quick Actions + Live Workflow Queue */}
         <div className="ciq-dash-main-col">
           {/* Direct App Launchers */}
           <div className="ciq-app-card">
             <div className="ciq-app-card-head">
               <div>
-                <div className="ciq-app-card-kicker">INSTRUMENT LAUNCHER</div>
+                <div className="ciq-app-card-kicker">WORLDWIDE INSTRUMENT LAUNCHER</div>
                 <h2 className="ciq-app-card-title">Jump Directly Into an Instrument</h2>
               </div>
               <button
@@ -282,12 +397,12 @@ export default function CarbonIQHomePage() {
             <div className="ciq-launcher-grid">
               {(
                 [
-                  { tab: "map" as const, key: "2", title: "3D Earth & Z22 Map", sub: "Globe, Flat Mercator, 8-dec crosshair, CAMS" },
-                  { tab: "csv" as const, key: "3", title: "CSV Audit Studio", sub: "Upload .csv -> 500-draw MC -> Receipt & Export" },
-                  { tab: "lab" as const, key: "4", title: "Climate Science Lab", sub: "Radiative forcing, RH drift, QUBO + OpenQASM" },
-                  { tab: "corridors" as const, key: "6", title: "CBAM & Corridors", sub: "EU 2026 / UK 2027 liability & weighbridge locks" },
+                  { tab: "map" as const, key: "2", title: "3D Earth & Z22 Map", sub: "190+ countries, Z22 Mercator, 8-dec crosshair, CAMS" },
+                  { tab: "csv" as const, key: "3", title: "CSV Audit Studio", sub: "Upload .csv -> 500-draw MC -> USD/EUR/GBP/GHS export" },
+                  { tab: "lab" as const, key: "4", title: "Climate Science Lab", sub: "427 ppm forcing, RH drift, QUBO + OpenQASM 3.0" },
+                  { tab: "corridors" as const, key: "6", title: "Global CBAM & ETS", sub: "EU 2026, UK 2027 & Art. 9 foreign carbon price relief" },
                   { tab: "weather" as const, key: "5", title: "4-Model Weather", sub: "ECMWF IFS, AIFS AI, NOAA GFS, DWD ICON" },
-                  { tab: "mission" as const, key: "7", title: "UN SDG Policy Map", sub: "SDGs 13, 11, 7, 12, 3, 17 & GST2 alignment" },
+                  { tab: "mission" as const, key: "7", title: "UN SDG Policy Map", sub: "SDGs 13, 11, 7, 12, 3, 17 & COP31 35by35" },
                 ] as const
               ).map((item) => (
                 <button
@@ -306,7 +421,7 @@ export default function CarbonIQHomePage() {
             </div>
           </div>
 
-          {/* Inline Interactive Onboarding & Recurring Sprint Queue */}
+          {/* Interactive Onboarding & Recurring Sprint Queue */}
           <div className="ciq-app-card">
             <div className="ciq-app-card-head">
               <div>
@@ -351,7 +466,7 @@ export default function CarbonIQHomePage() {
           </div>
         </div>
 
-        {/* Right Inspector Column: Lens Switcher + Fast Actions + Local Storage Integrity */}
+        {/* Right Inspector Column */}
         <div className="ciq-dash-side-col">
           <div className="ciq-app-card">
             <div className="ciq-app-card-kicker">ACTIVE WORKSPACE LENS</div>
@@ -377,8 +492,8 @@ export default function CarbonIQHomePage() {
             </div>
             <p className="ciq-side-note">
               {role === "CLIMATE_RESEARCHER"
-                ? "Prioritizes radiative forcing, SLCP aerosol calibration, exact QUBO benchmarks, and 500-draw Monte Carlo runs."
-                : "Prioritizes EU 2026 / UK 2027 CBAM thresholds, verified scrap provenance, CSV inventory audits, and UN SDG levers."}
+                ? "Prioritizes WMO 427 ppm forcing, SLCP calibration, exact QUBO benchmarks, and 500-draw Monte Carlo runs."
+                : "Prioritizes EU 2026 / UK 2027 CBAM, Art. 9 foreign ETS deductions, CSV audits, and COP31/SDG levers."}
             </p>
             <div className="ciq-side-actions">
               <button type="button" onClick={() => openGuide("role")} className="ciq-side-btn">
@@ -391,7 +506,7 @@ export default function CarbonIQHomePage() {
           </div>
 
           <div className="ciq-app-card">
-            <div className="ciq-app-card-kicker">ON-DEVICE RUNTIME</div>
+            <div className="ciq-app-card-kicker">NATIVE APP &amp; OFFLINE ACCESS</div>
             <div className="ciq-runtime-list">
               <div className="ciq-runtime-row">
                 <span>Network</span>
@@ -400,24 +515,24 @@ export default function CarbonIQHomePage() {
                 </strong>
               </div>
               <div className="ciq-runtime-row">
-                <span>CSV Processing</span>
-                <strong>100% Client-Side</strong>
+                <span>Platforms</span>
+                <strong>PWA · Android APK</strong>
               </div>
               <div className="ciq-runtime-row">
-                <span>Exact QUBO Limit</span>
-                <strong>n ≤ 12 (4,096 states)</strong>
+                <span>Languages</span>
+                <strong>12 Global + RTL</strong>
               </div>
               <div className="ciq-runtime-row">
-                <span>Custody Model</span>
-                <strong>Zero-Custody (Act 987)</strong>
+                <span>Deep Links</span>
+                <strong>#view=map|lab|csv</strong>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => navTo("csv")}
+              onClick={() => window.dispatchEvent(new Event("ciq:open-app-access"))}
               className="ciq-primary-wide-btn"
             >
-              Upload .csv Dataset Now →
+              Install App / Get Android APK →
             </button>
           </div>
         </div>

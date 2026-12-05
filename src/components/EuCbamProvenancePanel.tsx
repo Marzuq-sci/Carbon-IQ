@@ -25,6 +25,17 @@ interface ChainBatch {
   recordedUtc: string;
 }
 
+const FOREIGN_CARBON_SCHEMES = [
+  { id: "none", label: "None / Unpriced Origin (€0/t)", eurPerT: 0 },
+  { id: "cn_ets", label: "China National ETS — Steel/Alum/Cement (~€11.50/t)", eurPerT: 11.5 },
+  { id: "za_tax", label: "South Africa Carbon Tax (~€10.20/t)", eurPerT: 10.2 },
+  { id: "jp_gx", label: "Japan GX-ETS Qualifying Rate (~€8.40/t)", eurPerT: 8.4 },
+  { id: "in_ccts", label: "India Carbon Credit Trading Scheme — CCTS (~€6.50/t)", eurPerT: 6.5 },
+  { id: "tr_ets", label: "Türkiye ETS 2026-27 Pilot (100% free alloc. €0/t)", eurPerT: 0 },
+  { id: "tw_fee", label: "Taiwan Carbon Fee (~€8.80/t)", eurPerT: 8.8 },
+  { id: "ch_ets", label: "Swiss ETS — CHETS (Linked / Exempt ~€68.00/t)", eurPerT: 68.0 },
+];
+
 const CBAM_STORAGE_KEY = "ciq_cbam_workbench_v2";
 
 const CN_PRESETS = [
@@ -149,7 +160,8 @@ export default function EuCbamProvenancePanel() {
   const { lt, dir } = useLabI18n();
   const [regime, setRegime] = useState<RegimeMode>("EU_2026");
   const [selectedScope, setSelectedScope] = useState<ScopeFilter>("ALL");
-  const [euEtsPriceEur, setEuEtsPriceEur] = useState<number>(78);
+  const [euEtsPriceEur, setEuEtsPriceEur] = useState<number>(82.32);
+  const [foreignSchemeId, setForeignSchemeId] = useState<string>("none");
   const [ukSteelRateGbp, setUkSteelRateGbp] = useState<number>(9.69);
   const [ukAlumRateGbp, setUkAlumRateGbp] = useState<number>(9.79);
   const [batches, setBatches] = useState<ChainBatch[]>(INITIAL_BATCHES);
@@ -248,14 +260,16 @@ export default function EuCbamProvenancePanel() {
       totalDefaultTco2 += defTco2;
       totalActualTco2 += actTco2;
 
+      const foreignCreditEur = FOREIGN_CARBON_SCHEMES.find((s) => s.id === foreignSchemeId)?.eurPerT || 0;
       if (regime === "EU_2026") {
-        const netRate = Math.max(0, euEtsPriceEur - b.carbonPricePaidEurPerT);
+        const netRate = Math.max(0, euEtsPriceEur - Math.max(b.carbonPricePaidEurPerT, foreignCreditEur));
         defaultCost += defTco2 * netRate;
         verifiedActualCost += actTco2 * netRate;
       } else {
-        const ukRate = b.cnCode.startsWith("76") ? ukAlumRateGbp : ukSteelRateGbp;
-        defaultCost += defTco2 * ukRate;
-        verifiedActualCost += actTco2 * ukRate;
+        const ukBase = b.cnCode.startsWith("76") ? ukAlumRateGbp : ukSteelRateGbp;
+        const ukNetRate = Math.max(0, ukBase - foreignCreditEur * 0.85);
+        defaultCost += defTco2 * ukNetRate;
+        verifiedActualCost += actTco2 * ukNetRate;
       }
     }
 
@@ -271,7 +285,7 @@ export default function EuCbamProvenancePanel() {
       savings: Math.max(0, defaultCost - verifiedActualCost),
       lockedCount: batches.filter((b) => b.gateVerified && b.hubWeighbridgeVerified).length,
     };
-  }, [batches, regime, euEtsPriceEur, ukSteelRateGbp, ukAlumRateGbp]);
+  }, [batches, regime, euEtsPriceEur, ukSteelRateGbp, ukAlumRateGbp, foreignSchemeId]);
 
   const filtered = batches.filter((b) => {
     if (selectedScope === "CBAM") return b.isCbamMetal;
@@ -555,7 +569,7 @@ export default function EuCbamProvenancePanel() {
             />
             <span className="font-mono">€{euEtsPriceEur}/t</span>
             <span style={{ color: "var(--ciq-muted, #475569)" }} className="text-[11px] font-normal">
-              (2026 declaration due 30 Sep 2027)
+              (Q3 2026 €82.32/t · Norway/Iceland join 1 Jan 2027 · Decl. 30 Sep 2027)
             </span>
           </label>
         ) : (
@@ -583,7 +597,7 @@ export default function EuCbamProvenancePanel() {
               />
             </label>
             <span style={{ color: "var(--ciq-muted, #475569)" }} className="text-[11px] font-normal">
-              (Illustrative HMRC Oct 2026 rates; 6-yr net-kg records from 1 Jan 2027)
+              (Starts 1 Jan 2027 · First return 31 May 2028 · HMRC Qualifying Relief)
             </span>
           </div>
         )}
@@ -625,6 +639,30 @@ export default function EuCbamProvenancePanel() {
             Export Register CSV
           </button>
         </div>
+      </div>
+
+      <div
+        style={{ background: "var(--ciq-bg, #eef2f7)", borderColor: "var(--ciq-border, #d8e2ee)" }}
+        className="mt-2.5 flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-xs"
+      >
+        <label className="flex flex-wrap items-center gap-2 font-bold">
+          <span>Qualifying Foreign Carbon Price Deduction (EU IR 2026/2498 Art. 9 &amp; HMRC):</span>
+          <select
+            value={foreignSchemeId}
+            onChange={(e) => setForeignSchemeId(e.target.value)}
+            style={{ background: "var(--ciq-surface, #ffffff)", borderColor: "var(--ciq-border, #d8e2ee)" }}
+            className="rounded-lg border px-2.5 py-1 font-mono text-[11px] font-semibold"
+          >
+            {FOREIGN_CARBON_SCHEMES.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <span style={{ color: "var(--ciq-muted, #475569)" }} className="font-mono text-[10.5px]">
+          5% materiality threshold · Certified operator report required
+        </span>
       </div>
 
       {/* Add Batch Drawer */}

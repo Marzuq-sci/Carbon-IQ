@@ -7,6 +7,7 @@ import CarbonIQHomePage from "./CarbonIQHomePage";
 import CarbonIQMapsCanvas from "./CarbonIQMapsCanvas";
 import CsvResultsWizard from "./CsvResultsWizard";
 import CarbonIQCommandPalette from "./CarbonIQCommandPalette";
+import AppAccessDrawer from "./AppAccessDrawer";
 import GlobalCoordinateEngine from "./GlobalCoordinateEngine";
 import ClimateScienceLabWorkbench from "./ClimateScienceLabWorkbench";
 import QuantumResearcherProPanel from "./QuantumResearcherProPanel";
@@ -149,8 +150,14 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
     setMoreSheetOpen(false);
     try {
       window.localStorage.setItem(TAB_KEY, next);
+      if (window.location.hash.toLowerCase() !== "#admin") {
+        const targetHash = `#view=${next}`;
+        if (window.location.hash !== targetHash) {
+          window.history.pushState(null, "", targetHash);
+        }
+      }
     } catch {
-      // Ignore storage limits
+      // Ignore storage or history limits
     }
     if (next === "map") {
       requestAnimationFrame(() => {
@@ -180,7 +187,13 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
   useEffect(() => {
     const syncAdmin = () => {
-      setIsAdmin(typeof window !== "undefined" && window.location.hash.toLowerCase() === "#admin");
+      if (typeof window === "undefined") return;
+      const h = window.location.hash.toLowerCase();
+      setIsAdmin(h === "#admin");
+      const m = h.match(/^#view=(home|map|csv|weather|lab|corridors|mission)$/);
+      if (m) {
+        setActiveTab(m[1] as WorkspaceTab);
+      }
     };
     syncAdmin();
 
@@ -332,6 +345,8 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       className="ciq-app-frame"
     >
       {/* 1. Desktop Native Left Navigation Rail / Sidebar */}
+      <a href="#ciq-main-viewport" className="ciq-skip-link">Skip to workspace</a>
+      <span className="sr-only" aria-live="polite">{activeMeta.label}</span>
       <aside className="ciq-app-sidebar" aria-label="Primary App Navigation">
         <div className="ciq-side-brand">
           <div className="ciq-app-mark" aria-hidden="true">CQ</div>
@@ -466,6 +481,14 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         <div className="ciq-topbar-right">
           <button
             type="button"
+            onClick={() => window.dispatchEvent(new Event("ciq:open-app-access"))}
+            className="ciq-inline-btn"
+            title="Install standalone app or download Android APK"
+          >
+            App / APK
+          </button>
+          <button
+            type="button"
             onClick={() => selectTab("map")}
             className="ciq-coord-pill ciq-desktop-only"
             title="Active station coordinates"
@@ -486,7 +509,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       </header>
 
       {/* 3. Independently Scrollable Application Viewport */}
-      <main className="ciq-app-viewport">
+      <main id="ciq-main-viewport" className="ciq-app-viewport">
         <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
             <CarbonIQHomePage />
@@ -614,6 +637,17 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               </button>
             </div>
 
+            <button
+              type="button"
+              onClick={() => {
+                setMoreSheetOpen(false);
+                window.dispatchEvent(new Event("ciq:open-app-access"));
+              }}
+              className="ciq-primary-wide-btn"
+              style={{ marginTop: 0, marginBottom: 12 }}
+            >
+              Install App / Download Android APK
+            </button>
             <div className="ciq-sheet-controls">
               <div className="ciq-side-role-toggle">
                 <button
@@ -660,6 +694,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
       {/* 7. Global Ctrl+K Command Palette */}
       <CarbonIQCommandPalette />
+      <AppAccessDrawer />
     </div>
   );
 }

@@ -24,7 +24,7 @@ export default function ClimateScienceLabWorkbench() {
   const [ch4TonYr, setCh4TonYr] = useState<number>(620);
   const [bcTonYr, setBcTonYr] = useState<number>(18);
   const [noxTonYr, setNoxTonYr] = useState<number>(140);
-  const [ambientCo2Ppm, setAmbientCo2Ppm] = useState<number>(426);
+  const [ambientCo2Ppm, setAmbientCo2Ppm] = useState<number>(427);
   const [ecsDegC, setEcsDegC] = useState<number>(3.0);
 
   // Module B: Coastal Hygroscopic PM2.5 Optical Calibration State
@@ -163,7 +163,7 @@ print(f"Raw PM2.5={${rawPm25}} ug/m3 at RH={${rhPct}}% -> Calibrated={correct_pm
               }}
               className="inline-flex rounded-full border px-3 py-0.5 text-[11px] font-bold"
             >
-              Climate Science Lab · Atmospheric Physics · GHG + SLCP Radiative Forcing
+              Climate Science Lab · WMO 2026 Baseline (+1.47 °C · 427 ppm CO2 · 339.1 ppb N2O)
             </span>
             <h2 className="mt-2 text-lg font-extrabold">
               Global Warming Mitigation Physics, SLCP Forcing &amp; Sensor Calibration Workbench
