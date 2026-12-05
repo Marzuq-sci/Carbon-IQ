@@ -405,7 +405,7 @@ export default function QuantumResearcherProPanel() {
           background: "var(--ciq-surface, #ffffff)",
           color: "var(--ciq-ink, #0b1324)",
           borderColor: "var(--ciq-border, #d8e2ee)",
-          borderInlineStart: "4px solid var(--ciq-accent-2, #1d4ed8)",
+          
         }}
         className="rounded-2xl border p-5 shadow-sm"
       >

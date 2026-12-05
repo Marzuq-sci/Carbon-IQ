@@ -1014,7 +1014,7 @@ export default function CarbonIQMapsCanvas() {
             background: highContrast ? "#0b1220" : "var(--ciq-surface, #ffffff)",
             borderColor: "var(--ciq-border, #dbe3ee)",
           }}
-          className="flex flex-wrap gap-1.5 border-b px-4 py-2"
+          className="ciq-no-scrollbar flex flex-nowrap items-center gap-1.5 overflow-x-auto border-b px-4 py-2"
         >
           {CONTINENT_PRESETS.map((city) => {
             const active = placeLabel.startsWith(city.label);
@@ -1034,7 +1034,7 @@ export default function CarbonIQMapsCanvas() {
                   color: active ? "#ffffff" : "var(--ciq-ink, #0f172a)",
                   borderColor: "var(--ciq-border, #dbe3ee)",
                 }}
-                className="rounded-full border px-2.5 py-0.5 text-[11px] font-semibold transition"
+                className="shrink-0 rounded-md border px-2.5 py-1 text-[11px] font-medium transition"
               >
                 {city.label} · {city.region}
               </button>
@@ -1046,10 +1046,10 @@ export default function CarbonIQMapsCanvas() {
         <div
           style={{
             position: "relative",
-            height: 520,
+            height: 560,
             width: "100%",
             background:
-              "radial-gradient(circle at center, #0d2137 0%, #050d1a 72%, #02050b 100%)",
+              "#090e17",
           }}
         >
           <div
@@ -1258,7 +1258,7 @@ export default function CarbonIQMapsCanvas() {
               background: "rgba(9, 15, 29, 0.88)",
               backdropFilter: "blur(10px)",
               color: "#f1f5f9",
-              border: "1px solid rgba(94, 234, 212, 0.35)",
+              border: "1px solid rgba(255, 255, 255, 0.14)",
               borderRadius: 10,
               padding: "7px 11px",
               fontFamily: "monospace",
@@ -1383,9 +1383,9 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 background: highContrast ? "#111827" : "var(--ciq-bg, #f4f6f9)",
-                borderInlineStart: "4px solid var(--ciq-signal, #15803d)",
+                
               }}
-              className="rounded-lg p-3 text-xs"
+              className="rounded-lg border p-3 text-xs"
             >
               <div style={{ color: "var(--ciq-signal, #15803d)" }} className="text-[10px] font-bold uppercase">
                 {t.mapQuboAuditTitle}
@@ -1402,7 +1402,7 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 background: highContrast ? "#111827" : "var(--ciq-bg, #f4f6f9)",
-                borderInlineStart: "4px solid var(--ciq-accent, #0f766e)",
+                
               }}
               className="rounded-lg p-3 text-xs"
             >
@@ -1423,7 +1423,7 @@ export default function CarbonIQMapsCanvas() {
             <div
               style={{
                 background: highContrast ? "#111827" : "var(--ciq-bg, #f4f6f9)",
-                borderInlineStart: "4px solid #1d4ed8",
+                
               }}
               className="rounded-lg p-3 text-xs"
             >

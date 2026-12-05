@@ -145,7 +145,7 @@ print(f"Raw PM2.5={${rawPm25}} ug/m3 at RH={${rhPct}}% -> Calibrated={correct_pm
           background: "var(--ciq-surface, #ffffff)",
           color: "var(--ciq-ink, #0b1324)",
           borderColor: "var(--ciq-border, #d8e2ee)",
-          borderInlineStart: "4px solid var(--ciq-signal, #15803d)",
+          
         }}
         className="rounded-2xl border p-5 shadow-sm"
       >

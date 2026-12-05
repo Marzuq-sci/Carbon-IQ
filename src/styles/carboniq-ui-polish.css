@@ -1,87 +1,115 @@
 /* ==========================================================================
-   CarbonIQ Flagship Telemetry OS UI — Precision Aesthetics & Logical RTL
+   CarbonIQ Institutional Observatory UI
+   Archival Paper / Observatory Graphite / Field Slate — Zero-Fluff Swiss Grid
    ========================================================================== */
 
 :root,
 [data-ciq-theme="harmattan"] {
-  --ciq-bg: #eef2f7;
-  --ciq-bg-mesh: radial-gradient(1200px 520px at 8% -10%, rgba(15, 118, 110, 0.12), transparent 62%),
-                 radial-gradient(900px 460px at 94% -5%, rgba(29, 78, 216, 0.10), transparent 60%);
+  --ciq-bg: #f6f6f4;
   --ciq-surface: #ffffff;
-  --ciq-surface-alt: #f1f5f9;
-  --ciq-glass: rgba(255, 255, 255, 0.80);
-  --ciq-ink: #0b1324;
-  --ciq-muted: #475569;
-  --ciq-border: #d8e2ee;
-  --ciq-accent: #0f766e;
-  --ciq-accent-2: #1d4ed8;
-  --ciq-accent-soft: rgba(15, 118, 110, 0.11);
-  --ciq-signal: #15803d;
-  --ciq-shadow: 0 18px 42px -20px rgba(11, 19, 36, 0.22), 0 2px 6px rgba(11, 19, 36, 0.05);
+  --ciq-surface-alt: #f0f1ee;
+  --ciq-header-bg: rgba(255, 255, 255, 0.96);
+  --ciq-ink: #111418;
+  --ciq-muted: #555c68;
+  --ciq-border: #dfe2e6;
+  --ciq-border-strong: #c7ccd4;
+  --ciq-accent: #0f4c3a;
+  --ciq-accent-2: #1e3a5f;
+  --ciq-accent-soft: rgba(15, 76, 58, 0.08);
+  --ciq-btn-primary: #0f4c3a;
+  --ciq-signal: #166534;
+  --ciq-shadow: 0 1px 2px rgba(17, 20, 24, 0.05);
+  --ciq-radius-lg: 10px;
+  --ciq-radius-md: 7px;
+  --ciq-radius-sm: 5px;
 }
 
 [data-ciq-theme="obsidian"] {
-  --ciq-bg: #050914;
-  --ciq-bg-mesh: radial-gradient(1100px 500px at 12% -10%, rgba(20, 184, 166, 0.18), transparent 60%),
-                 radial-gradient(900px 460px at 90% -10%, rgba(59, 130, 246, 0.16), transparent 58%);
-  --ciq-surface: #0c1425;
-  --ciq-surface-alt: #131f38;
-  --ciq-glass: rgba(10, 17, 32, 0.82);
-  --ciq-ink: #f8fafc;
-  --ciq-muted: #94a3b8;
-  --ciq-border: #1e2f50;
-  --ciq-accent: #14b8a6;
+  --ciq-bg: #0a0c0f;
+  --ciq-surface: #111419;
+  --ciq-surface-alt: #171b22;
+  --ciq-header-bg: rgba(11, 13, 17, 0.96);
+  --ciq-ink: #f1f3f5;
+  --ciq-muted: #8f98a6;
+  --ciq-border: #232832;
+  --ciq-border-strong: #323947;
+  --ciq-accent: #2dd4bf;
   --ciq-accent-2: #60a5fa;
-  --ciq-accent-soft: rgba(20, 184, 166, 0.16);
-  --ciq-signal: #22c55e;
-  --ciq-shadow: 0 22px 50px -18px rgba(0, 0, 0, 0.72), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --ciq-accent-soft: rgba(45, 212, 191, 0.10);
+  --ciq-btn-primary: #0f766e;
+  --ciq-signal: #34d399;
+  --ciq-shadow: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 2px 8px rgba(0, 0, 0, 0.35);
+  --ciq-radius-lg: 10px;
+  --ciq-radius-md: 7px;
+  --ciq-radius-sm: 5px;
 }
 
 [data-ciq-theme="savanna"] {
-  --ciq-bg: #edf5f0;
-  --ciq-bg-mesh: radial-gradient(1100px 500px at 10% -10%, rgba(22, 101, 52, 0.14), transparent 62%),
-                 radial-gradient(900px 460px at 92% -10%, rgba(13, 148, 136, 0.12), transparent 60%);
+  --ciq-bg: #f1f3ee;
   --ciq-surface: #ffffff;
-  --ciq-surface-alt: #e4f0e9;
-  --ciq-glass: rgba(255, 255, 255, 0.84);
-  --ciq-ink: #0a2018;
-  --ciq-muted: #395a4e;
-  --ciq-border: #c5ddd0;
-  --ciq-accent: #166534;
-  --ciq-accent-2: #0d9488;
-  --ciq-accent-soft: rgba(22, 101, 52, 0.11);
-  --ciq-signal: #0d9488;
-  --ciq-shadow: 0 18px 42px -20px rgba(10, 32, 24, 0.22), 0 2px 6px rgba(10, 32, 24, 0.05);
+  --ciq-surface-alt: #e7ece4;
+  --ciq-header-bg: rgba(255, 255, 255, 0.96);
+  --ciq-ink: #121c16;
+  --ciq-muted: #4a5d51;
+  --ciq-border: #d4ddd1;
+  --ciq-border-strong: #b7c6b3;
+  --ciq-accent: #1b4332;
+  --ciq-accent-2: #2d6a4f;
+  --ciq-accent-soft: rgba(27, 67, 50, 0.08);
+  --ciq-btn-primary: #1b4332;
+  --ciq-signal: #1b4332;
+  --ciq-shadow: 0 1px 2px rgba(18, 28, 22, 0.05);
+  --ciq-radius-lg: 10px;
+  --ciq-radius-md: 7px;
+  --ciq-radius-sm: 5px;
 }
 
+/* Base Editorial & Scientific Typography */
 .ciq-os-root {
   min-height: 100vh;
   background-color: var(--ciq-bg);
-  background-image: var(--ciq-bg-mesh);
-  background-attachment: fixed;
+  background-image: none;
   color: var(--ciq-ink);
-  transition: background-color 240ms ease, color 240ms ease;
-  padding-bottom: 92px;
+  font-family: "Inter", "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  transition: background-color 180ms ease, color 180ms ease;
+  padding-bottom: 84px;
 }
 
+.ciq-os-root h1,
+.ciq-os-root h2,
+.ciq-os-root h3 {
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+.ciq-os-root .font-mono,
+.ciq-os-root code,
+.ciq-os-root pre {
+  font-family: "IBM Plex Mono", "JetBrains Mono", "SFMono-Regular", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp Single-Plane Top Navigation Header */
 .ciq-os-header {
   position: sticky;
   top: 0;
   z-index: 45;
-  background: var(--ciq-glass);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  background: var(--ciq-header-bg);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border-bottom: 1px solid var(--ciq-border);
-  box-shadow: 0 8px 26px -18px rgba(0, 0, 0, 0.35);
+  box-shadow: none;
 }
 
 .ciq-os-header-inner {
-  max-width: 1240px;
+  max-width: 1260px;
   margin: 0 auto;
-  padding: 11px 18px;
+  padding: 10px 20px 0;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
 .ciq-os-toprow {
@@ -89,49 +117,50 @@
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
+  padding-bottom: 4px;
 }
 
 .ciq-os-brand {
   display: inline-flex;
   align-items: center;
-  gap: 11px;
+  gap: 10px;
 }
 
 .ciq-os-brand-title {
-  font-size: 16px;
-  font-weight: 850;
-  letter-spacing: -0.02em;
-  line-height: 1.1;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
 }
 
 .ciq-os-brand-sub {
   font-size: 11px;
   color: var(--ciq-muted);
-  font-weight: 600;
-  margin-top: 1px;
+  font-weight: 500;
+  letter-spacing: 0.005em;
 }
 
 .ciq-os-loc-chip {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 5px 11px;
-  border-radius: 999px;
-  background: var(--ciq-accent-soft);
-  color: var(--ciq-accent);
+  padding: 4px 10px;
+  border-radius: var(--ciq-radius-sm);
+  background: var(--ciq-surface-alt);
+  color: var(--ciq-ink);
   border: 1px solid var(--ciq-border);
+  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
 
 .ciq-live-dot {
-  width: 7px;
-  height: 7px;
+  width: 6px;
+  height: 6px;
   border-radius: 999px;
   background: var(--ciq-signal);
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.25);
   display: inline-block;
 }
 
@@ -145,9 +174,9 @@
 .ciq-os-theme-pill {
   display: inline-flex;
   align-items: center;
-  gap: 3px;
-  padding: 3px;
-  border-radius: 11px;
+  gap: 2px;
+  padding: 2px;
+  border-radius: var(--ciq-radius-md);
   background: var(--ciq-surface-alt);
   border: 1px solid var(--ciq-border);
 }
@@ -157,12 +186,12 @@
   border: none;
   background: transparent;
   color: var(--ciq-muted);
-  padding: 5px 10px;
-  border-radius: 8px;
+  padding: 4px 9px;
+  border-radius: var(--ciq-radius-sm);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 160ms ease;
+  transition: color 140ms ease, background-color 140ms ease;
 }
 
 .ciq-os-theme-btn:hover {
@@ -171,18 +200,19 @@
 
 .ciq-os-theme-btn[data-active="true"] {
   background: var(--ciq-surface);
-  color: var(--ciq-accent);
-  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+  color: var(--ciq-ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
 }
 
+/* Flush Underline Tab Rail (Replaces Bubbly Gradient Pills) */
 .ciq-os-tabs-bar {
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   justify-content: space-between;
-  gap: 8px;
+  gap: 12px;
   overflow-x: auto;
   scrollbar-width: none;
-  padding-bottom: 2px;
+  margin-bottom: -1px;
 }
 
 .ciq-os-tabs-bar::-webkit-scrollbar {
@@ -192,7 +222,7 @@
 .ciq-os-tabs-list {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 2px;
 }
 
 .ciq-os-tab {
@@ -201,42 +231,49 @@
   align-items: center;
   gap: 7px;
   white-space: nowrap;
-  padding: 8px 14px;
-  border-radius: 12px;
-  border: 1px solid transparent;
+  padding: 9px 12px 10px;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
   background: transparent;
   color: var(--ciq-muted);
   font-size: 12.5px;
-  font-weight: 750;
+  font-weight: 600;
+  letter-spacing: -0.01em;
   cursor: pointer;
-  transition: all 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: color 140ms ease, border-color 140ms ease;
 }
 
 .ciq-os-tab:hover {
-  background: var(--ciq-surface-alt);
   color: var(--ciq-ink);
-  transform: translateY(-1px);
+  background: transparent;
+  transform: none;
 }
 
 .ciq-os-tab[aria-selected="true"] {
-  background: linear-gradient(135deg, var(--ciq-accent) 0%, var(--ciq-accent-2) 100%);
-  color: #ffffff;
-  box-shadow: 0 8px 20px -8px rgba(15, 118, 110, 0.65);
+  background: transparent;
+  color: var(--ciq-ink);
+  border-bottom-color: var(--ciq-accent);
+  box-shadow: none;
+  font-weight: 700;
 }
 
 .ciq-os-tab-badge {
-  font-size: 10px;
-  font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 999px;
-  background: rgba(148, 163, 184, 0.22);
-  color: inherit;
-  font-variant-numeric: tabular-nums;
+  font-family: "IBM Plex Mono", "JetBrains Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 600;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface-alt);
+  color: var(--ciq-muted);
+  letter-spacing: 0.01em;
 }
 
 .ciq-os-tab[aria-selected="true"] .ciq-os-tab-badge {
-  background: rgba(255, 255, 255, 0.22);
-  color: #ffffff;
+  border-color: var(--ciq-accent);
+  background: var(--ciq-accent-soft);
+  color: var(--ciq-accent);
 }
 
 .ciq-os-all-btn {
@@ -245,15 +282,21 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  padding: 7px 12px;
-  border-radius: 10px;
+  margin-bottom: 6px;
+  padding: 5px 10px;
+  border-radius: var(--ciq-radius-sm);
   border: 1px solid var(--ciq-border);
   background: var(--ciq-surface);
-  color: var(--ciq-ink);
-  font-size: 11.5px;
-  font-weight: 700;
+  color: var(--ciq-muted);
+  font-size: 11px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 160ms ease;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.ciq-os-all-btn:hover {
+  color: var(--ciq-ink);
+  border-color: var(--ciq-border-strong);
 }
 
 .ciq-os-all-btn[aria-pressed="true"] {
@@ -262,42 +305,125 @@
   color: var(--ciq-accent);
 }
 
+/* Remove redundant mission banner strip above data tabs so instruments command the viewport */
 .ciq-os-mission-strip {
-  max-width: 1240px;
-  margin: 14px auto 0;
-  padding: 0 18px;
+  display: none;
 }
 
-.ciq-os-mission-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
-  border-radius: 14px;
-  background: var(--ciq-surface);
-  border: 1px solid var(--ciq-border);
-  border-inline-start: 4px solid var(--ciq-accent);
-  box-shadow: var(--ciq-shadow);
-}
-
+/* Main Stage & Unified Architectural Card Geometry */
 .ciq-os-panel-stage {
-  max-width: 1240px;
-  margin: 12px auto 0;
-  animation: ciqFadeIn 220ms ease;
+  max-width: 1260px;
+  margin: 16px auto 0;
+  animation: ciqFadeIn 160ms ease;
 }
 
-/* Harmonize all section cards inside the OS shell so every module shares top-tier depth */
+.ciq-os-panel-stage section {
+  max-width: 1220px !important;
+}
+
+/* Normalize overly bubbly AI-template corners & drop shadows across all modules */
 .ciq-os-panel-stage section > div {
+  border-radius: var(--ciq-radius-lg) !important;
   box-shadow: var(--ciq-shadow) !important;
-  border-radius: 18px !important;
+  border-width: 1px !important;
 }
 
-/* Harmonize nested legacy topbar inside Lab tab so there are no clunky double navbars */
+.ciq-os-panel-stage .rounded-2xl {
+  border-radius: var(--ciq-radius-lg) !important;
+}
+
+.ciq-os-panel-stage .rounded-xl {
+  border-radius: var(--ciq-radius-md) !important;
+}
+
+.ciq-os-panel-stage .shadow-lg,
+.ciq-os-panel-stage .shadow-md,
+.ciq-os-panel-stage .shadow-sm {
+  box-shadow: var(--ciq-shadow) !important;
+}
+
+/* Calm scientific button discipline */
+.ciq-os-panel-stage button {
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease, opacity 140ms ease;
+}
+
+.ciq-os-panel-stage button:focus-visible,
+.ciq-os-panel-stage input:focus-visible,
+.ciq-os-panel-stage select:focus-visible,
+.ciq-os-panel-stage textarea:focus-visible {
+  outline: 2px solid var(--ciq-accent);
+  outline-offset: 1px;
+}
+
+/* Precision Range Sliders (Replaces Jagged Browser Defaults) */
+.ciq-os-panel-stage input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ciq-border-strong);
+  cursor: pointer;
+}
+
+.ciq-os-panel-stage input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ciq-surface);
+  border: 2px solid var(--ciq-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+.ciq-os-panel-stage input[type="range"]::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--ciq-surface);
+  border: 2px solid var(--ciq-accent);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+}
+
+/* Scientific Data Tables */
+.ciq-os-panel-stage table {
+  border-collapse: collapse;
+  width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciq-os-panel-stage thead th {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--ciq-muted);
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--ciq-border);
+}
+
+.ciq-os-panel-stage tbody td {
+  padding: 8px 12px;
+  font-size: 11.5px;
+}
+
+.ciq-os-panel-stage tbody tr:hover {
+  background-color: var(--ciq-accent-soft);
+}
+
+/* Clean horizontal scrollbar suppression for compact map preset ticker */
+.ciq-no-scrollbar {
+  scrollbar-width: none;
+}
+
+.ciq-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Harmonize legacy inner topbar inside Lab tab */
 .ciq-os-panel-stage .ciq-topbar {
-  border-radius: 14px;
-  margin: 8px 16px 0;
+  border-radius: var(--ciq-radius-lg);
+  margin: 10px 16px 0;
   border: 1px solid var(--ciq-border);
   background: var(--ciq-surface);
   box-shadow: var(--ciq-shadow);
@@ -306,7 +432,7 @@
 @keyframes ciqFadeIn {
   from {
     opacity: 0;
-    transform: translateY(5px);
+    transform: translateY(3px);
   }
   to {
     opacity: 1;
@@ -320,7 +446,11 @@
 
 @media (max-width: 768px) {
   .ciq-os-root {
-    padding-bottom: 128px;
+    padding-bottom: 112px;
+  }
+
+  .ciq-os-header-inner {
+    padding: 8px 14px;
   }
 
   .ciq-os-tabs-bar {
@@ -336,16 +466,17 @@
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 2px;
-    padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
-    background: var(--ciq-glass);
-    backdrop-filter: blur(18px);
-    -webkit-backdrop-filter: blur(18px);
+    padding: 6px 6px calc(6px + env(safe-area-inset-bottom, 0px));
+    background: var(--ciq-header-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     border-top: 1px solid var(--ciq-border);
   }
 
   .ciq-os-dock-btn {
     appearance: none;
     border: none;
+    border-top: 2px solid transparent;
     background: transparent;
     color: var(--ciq-muted);
     display: flex;
@@ -353,22 +484,23 @@
     align-items: center;
     justify-content: center;
     gap: 3px;
-    padding: 6px 2px;
-    border-radius: 10px;
-    font-size: 10px;
-    font-weight: 700;
+    padding: 6px 2px 4px;
+    border-radius: 0;
+    font-size: 9.5px;
+    font-weight: 600;
     cursor: pointer;
   }
 
   .ciq-os-dock-btn[aria-selected="true"] {
-    background: var(--ciq-accent-soft);
-    color: var(--ciq-accent);
+    border-top-color: var(--ciq-accent);
+    color: var(--ciq-ink);
+    font-weight: 700;
   }
 
   .ciq-sos-fab,
   button[aria-label*="Onboarding"],
   button[aria-label*="Guide"],
   button[aria-label*="Features"] {
-    bottom: 76px !important;
+    bottom: 72px !important;
   }
 }

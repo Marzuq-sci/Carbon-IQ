@@ -343,7 +343,7 @@ export default function MissionBridgeBanner() {
                       borderColor: selected
                         ? "var(--ciq-accent, #b45309)"
                         : "var(--ciq-border, #d6cbb8)",
-                      borderWidth: selected ? 2 : 1,
+                      borderWidth: 1,
                     }}
                     className="rounded-lg p-3.5 text-left transition"
                   >

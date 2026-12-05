@@ -174,14 +174,14 @@ export default function NewUserOnboarding() {
           setOpen(true);
         }}
         style={{
-          background: "linear-gradient(135deg, var(--ciq-accent, #0f766e), var(--ciq-accent-2, #1d4ed8))",
+          background: "var(--ciq-btn-primary, #0f4c3a)",
           color: "#ffffff",
-          borderColor: "rgba(255,255,255,0.3)",
+          borderColor: "var(--ciq-border-strong, #c7ccd4)",
         }}
-        className="fixed bottom-5 left-5 z-40 flex min-h-[42px] items-center gap-2 rounded-full border px-4 py-2 text-xs font-bold shadow-xl transition hover:opacity-95"
+        className="fixed bottom-5 left-5 z-40 flex min-h-[36px] items-center gap-2 rounded-lg border px-3.5 py-1.5 text-xs font-semibold shadow-sm transition hover:opacity-95"
         aria-label={t.onbTitle}
       >
-        <span aria-hidden="true">★</span>
+        <span aria-hidden="true" style={{ width: 6, height: 6, borderRadius: 999, background: "var(--ciq-signal, #34d399)", display: "inline-block" }} />
         <span>
           {hydrated ? `${t.onbGuideLabel} (${doneCount}/${checklist.length})` : t.onbGuideLabel}
         </span>
@@ -267,7 +267,7 @@ export default function NewUserOnboarding() {
                     data-ciq-onb-mission="true"
                     style={{
                       background: "var(--ciq-bg, #eef2f7)",
-                      borderInlineStart: "4px solid var(--ciq-signal, #15803d)",
+                      
                     }}
                     className="mb-4 rounded-xl p-3.5"
                   >
@@ -492,7 +492,7 @@ export default function NewUserOnboarding() {
                     type="button"
                     onClick={() => setStep((s) => Math.min(totalSteps - 1, s + 1))}
                     style={{
-                      background: "linear-gradient(135deg, var(--ciq-accent, #0f766e), var(--ciq-accent-2, #1d4ed8))",
+                      background: "var(--ciq-btn-primary, #0f4c3a)",
                       color: "#ffffff",
                     }}
                     className="min-h-[36px] rounded-lg px-4 py-1.5 text-xs font-bold"

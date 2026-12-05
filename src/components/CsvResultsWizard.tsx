@@ -842,7 +842,7 @@ export default function CsvResultsWizard() {
                   background: "var(--ciq-bg, #eef2f7)",
                   borderColor: "var(--ciq-accent, #0f766e)",
                 }}
-                className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed p-8 text-center"
+                className="flex flex-col items-center justify-center rounded-xl border border-dashed p-8 text-center"
               >
                 <div
                   style={{ background: "var(--ciq-accent-soft)", color: "var(--ciq-accent, #0f766e)" }}
@@ -858,7 +858,7 @@ export default function CsvResultsWizard() {
 
                 <label
                   style={{
-                    background: "linear-gradient(135deg, var(--ciq-accent, #0f766e), var(--ciq-accent-2, #1d4ed8))",
+                    background: "var(--ciq-btn-primary, #0f4c3a)",
                     color: "#ffffff",
                   }}
                   className="mt-4 inline-flex min-h-[40px] cursor-pointer items-center rounded-xl px-5 py-2 text-xs font-extrabold shadow"
@@ -987,7 +987,7 @@ export default function CsvResultsWizard() {
                         style={{
                           background: active ? "var(--ciq-accent-soft)" : "var(--ciq-bg, #eef2f7)",
                           borderColor: active ? "var(--ciq-accent, #0f766e)" : "var(--ciq-border, #d8e2ee)",
-                          borderWidth: active ? 2 : 1,
+                          borderWidth: 1,
                         }}
                         className="flex flex-col justify-between rounded-xl p-4 text-start transition"
                       >
@@ -1024,7 +1024,7 @@ export default function CsvResultsWizard() {
                   type="button"
                   onClick={() => setStep(3)}
                   style={{
-                    background: "linear-gradient(135deg, var(--ciq-accent, #0f766e), var(--ciq-accent-2, #1d4ed8))",
+                    background: "var(--ciq-btn-primary, #0f4c3a)",
                     color: "#ffffff",
                   }}
                   className="min-h-[40px] rounded-xl px-5 py-2 text-xs font-extrabold shadow"
@@ -1129,7 +1129,7 @@ export default function CsvResultsWizard() {
                   type="button"
                   onClick={() => setStep(4)}
                   style={{
-                    background: "linear-gradient(135deg, var(--ciq-accent, #0f766e), var(--ciq-accent-2, #1d4ed8))",
+                    background: "var(--ciq-btn-primary, #0f4c3a)",
                     color: "#ffffff",
                   }}
                   className="min-h-[40px] rounded-xl px-5 py-2 text-xs font-extrabold shadow"
