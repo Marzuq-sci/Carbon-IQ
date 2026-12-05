@@ -2256,186 +2256,43 @@ body {
 
 
 /* ==========================================================================
-   Font Size & Legibility Bump (Top Bar, Map Controls, Chips & Status Bar)
+   Safe Font-Size Bump & Single-Line Topbar Controls (No Grid Overrides)
    ========================================================================== */
 .ciq-app-frame {
-  font-size: 15px !important;
-  line-height: 1.55 !important;
+  font-size: 15px;
+  line-height: 1.55;
 }
 
 .ciq-app-frame[data-large-font="true"] {
-  font-size: 17px !important;
+  font-size: 17px;
 }
 
-.ciq-topbar-title {
-  font-size: 14px !important;
-  font-weight: 700 !important;
+.ciq-app-topbar {
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.ciq-page-link-btn {
-  font-size: 13px !important;
-  padding: 6px 11px !important;
+.ciq-app-topbar::-webkit-scrollbar {
+  display: none;
 }
 
+.ciq-app-topbar button,
+.ciq-app-topbar a,
 .ciq-inline-btn,
-.ciq-pay-copy-btn,
-.ciq-pay-rail-btn,
-.ciq-pay-primary-btn,
-.ciq-corridor-tab-btn {
-  font-size: 13px !important;
-}
-
-.ciq-side-item,
-.ciq-side-group-label,
-.ciq-dash-kpi-label,
-.ciq-app-card-kicker,
-.ciq-pay-kicker,
-.ciq-corridor-kicker,
-.ciq-side-note,
-.ciq-dash-kpi-sub,
-.ciq-launcher-sub,
-.ciq-pay-sub,
-.ciq-pay-hint,
-.ciq-corridor-note,
-.ciq-corridor-subtitle {
-  font-size: 13px !important;
-  line-height: 1.5 !important;
-}
-
-.ciq-app-frame[data-large-font="true"] .ciq-side-item,
-.ciq-app-frame[data-large-font="true"] .ciq-page-link-btn,
-.ciq-app-frame[data-large-font="true"] .ciq-inline-btn,
-.ciq-app-frame[data-large-font="true"] .ciq-dash-kpi-sub,
-.ciq-app-frame[data-large-font="true"] .ciq-pay-hint,
-.ciq-app-frame[data-large-font="true"] .ciq-corridor-note {
-  font-size: 14.5px !important;
-  line-height: 1.55 !important;
-}
-
-.ciq-app-statusbar {
-  font-size: 12px !important;
-  min-height: 30px !important;
-}
-
-[data-ciq-earth-map="true"] button,
-[data-ciq-earth-map="true"] input,
-[data-ciq-earth-map="true"] select,
-[data-ciq-earth-map="true"] label {
-  font-size: 13px !important;
-}
-
-[data-ciq-earth-map="true"] h1,
-[data-ciq-earth-map="true"] h2 {
-  font-size: clamp(18px, 1.5vw, 22px) !important;
-}
-
-
-
-/* ==========================================================================
-   Unified Sidebar Toggle (Desktop + Mobile), Multi-Color Icons & Font Bump
-   ========================================================================== */
-.ciq-app-frame {
-  font-size: 15px !important;
-  line-height: 1.55 !important;
-}
-
-.ciq-app-frame[data-large-font="true"] {
-  font-size: 17px !important;
-}
-
-.ciq-app-frame[data-sidebar-open="false"] {
-  grid-template-columns: minmax(0, 1fr) !important;
-  grid-template-areas:
-    "topbar"
-    "main"
-    "statusbar" !important;
-}
-
-.ciq-app-frame[data-sidebar-open="false"] .ciq-app-sidebar {
-  display: none !important;
-}
-
-@media (min-width: 901px) {
-  .ciq-app-frame[data-sidebar-open="true"] {
-    grid-template-columns: 256px minmax(0, 1fr) !important;
-    grid-template-areas:
-      "topbar topbar"
-      "sidebar main"
-      "statusbar statusbar" !important;
-  }
-
-  .ciq-app-frame[data-sidebar-open="true"] .ciq-app-sidebar {
-    display: flex !important;
-    grid-area: sidebar !important;
-    position: relative !important;
-    width: 256px !important;
-  }
-}
-
-@media (max-width: 900px) {
-  .ciq-app-frame[data-sidebar-open="false"] {
-    grid-template-areas:
-      "topbar"
-      "main"
-      "statusbar"
-      "mobilebar" !important;
-  }
-
-  .ciq-app-frame[data-sidebar-open="true"] .ciq-app-sidebar {
-    display: flex !important;
-    position: fixed !important;
-    top: 48px !important;
-    bottom: 58px !important;
-    left: 0 !important;
-    width: min(280px, 84vw) !important;
-    z-index: 65 !important;
-    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5) !important;
-  }
-}
-
-/* Color-coded nav & sidebar icons */
 .ciq-page-link-btn {
-  display: inline-flex !important;
-  align-items: center !important;
-  gap: 6px !important;
-  font-size: 13.5px !important;
-  padding: 6px 11px !important;
+  white-space: nowrap !important;
+  flex-shrink: 0 !important;
 }
 
-.ciq-tab-icon {
-  font-size: 14px;
-  line-height: 1;
-}
-
-.ciq-side-group .ciq-side-item:nth-of-type(1) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(1) .ciq-side-icon { color: #34d399 !important; }
-.ciq-side-group .ciq-side-item:nth-of-type(2) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(2) .ciq-side-icon { color: #38bdf8 !important; }
-.ciq-side-group .ciq-side-item:nth-of-type(3) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(3) .ciq-side-icon { color: #fbbf24 !important; }
-.ciq-side-group .ciq-side-item:nth-of-type(4) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(4) .ciq-side-icon { color: #c084fc !important; }
-.ciq-side-group .ciq-side-item:nth-of-type(5) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(5) .ciq-side-icon { color: #60a5fa !important; }
-.ciq-side-group .ciq-side-item:nth-of-type(6) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(6) .ciq-side-icon { color: #fb923c !important; }
-.ciq-side-group .ciq-side-item:nth-of-type(7) svg,
-.ciq-side-group .ciq-side-item:nth-of-type(7) .ciq-side-icon { color: #f472b6 !important; }
-
-/* Readable font bump across controls, cards, and narrow mobile header */
+.ciq-page-link-btn,
 .ciq-inline-btn,
-.ciq-side-item,
-.ciq-dash-kpi-sub,
-.ciq-launcher-sub,
-.ciq-runtime-row {
+.ciq-side-item {
   font-size: 13.5px !important;
 }
 
 .ciq-app-frame[data-large-font="true"] .ciq-page-link-btn,
 .ciq-app-frame[data-large-font="true"] .ciq-inline-btn,
-.ciq-app-frame[data-large-font="true"] .ciq-side-item,
-.ciq-app-frame[data-large-font="true"] .ciq-dash-kpi-sub,
-.ciq-app-frame[data-large-font="true"] .ciq-launcher-sub {
+.ciq-app-frame[data-large-font="true"] .ciq-side-item {
   font-size: 15px !important;
 }
 
@@ -2443,16 +2300,9 @@ body {
   font-size: 12.5px !important;
 }
 
-@media (max-width: 640px) {
-  .ciq-app-topbar {
-    padding: 0 8px !important;
-    gap: 6px !important;
-  }
-
-  .ciq-topbar-right .ciq-inline-btn {
-    padding: 5px 8px !important;
-    font-size: 12px !important;
-    white-space: nowrap !important;
-  }
+[data-ciq-earth-map="true"] button,
+[data-ciq-earth-map="true"] input,
+[data-ciq-earth-map="true"] select {
+  font-size: 13.5px !important;
 }
 

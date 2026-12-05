@@ -130,19 +130,23 @@ function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guid
   );
 }
 
-const TAB_VISUALS: Record<string, { emoji: string; color: string }> = {
-  home: { emoji: "🧭", color: "#34d399" },
-  map: { emoji: "🌍", color: "#38bdf8" },
-  csv: { emoji: "📊", color: "#fbbf24" },
-  lab: { emoji: "⚛️", color: "#c084fc" },
-  weather: { emoji: "🌦️", color: "#60a5fa" },
-  corridors: { emoji: "🛡️", color: "#fb923c" },
-  mission: { emoji: "🎯", color: "#f472b6" },
-};
-
 export default function CarbonIQTabbedWorkspace({ children }: { children: React.ReactNode }) {
   const { t, dir } = useI18n();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("home");
+
+  useEffect(() => {
+    // ciq_hash_sync_v2
+    const syncFromHash = () => {
+      const m = window.location.hash.match(/^#view=(home|map|csv|weather|lab|corridors|mission)$/i);
+      if (m) {
+        setActiveTab(m[1].toLowerCase() as WorkspaceTab);
+      }
+    };
+    syncFromHash();
+    window.addEventListener("hashchange", syncFromHash);
+    return () => window.removeEventListener("hashchange", syncFromHash);
+  }, []);
+
   const [theme, setTheme] = useState<AppTheme>("obsidian");
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
@@ -354,7 +358,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       data-ciq-app-shell="true"
       data-sidebar-sidebarOpen={sidebarOpen ? "true" : "false"}
       data-large-font={largeFont ? "true" : "false"}
-      data-sidebar-open={sidebarOpen ? "true" : "false"} className="ciq-app-frame"
+      data-sidebar-open={sidebarOpen ? "true" : "false"} data-collapsed={sidebarOpen ? "false" : "true"} className="ciq-app-frame"
     >
       {/* 1. Desktop Native Left Navigation Rail / Sidebar */}
       <a href="#ciq-main-viewport" className="ciq-skip-link">Skip to workspace</a>
@@ -495,7 +499,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                 onClick={() => selectTab(item.id)}
                 className="ciq-page-link-btn"
               >
-                <span className="ciq-tab-icon" style={{ color: TAB_VISUALS[item.id]?.color }}>{TAB_VISUALS[item.id]?.emoji}</span><span>{item.shortLabel}</span>
+                {item.shortLabel}
               </button>
             ))}
           </nav>
