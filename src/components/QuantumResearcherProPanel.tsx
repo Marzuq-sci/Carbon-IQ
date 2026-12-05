@@ -2,6 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from "react";
 import { useI18n } from "../lib/i18n";
+import { storeVerifiedProVoucher, verifyCiq1Voucher, verifyStoredProVoucher } from "../lib/ciq1Voucher";
 
 interface SolverBenchmark {
   n: number;
@@ -21,7 +22,6 @@ interface SolverBenchmark {
   error: string | null;
 }
 
-const PRO_STORAGE_KEY = "ciq_researcher_pro_pass_v1";
 
 const PRESET_MATRICES: Record<string, { label: string; description: string; matrix: number[][] }> = {
   slcp6: {
@@ -354,13 +354,9 @@ export default function QuantumResearcherProPanel() {
     const onUnlock = () => setProUnlocked(true);
     window.addEventListener("hashchange", sync);
     window.addEventListener("ciq:pro-unlocked", onUnlock);
-    try {
-      if (window.localStorage.getItem(PRO_STORAGE_KEY) === "UNLOCKED") {
-        setProUnlocked(true);
-      }
-    } catch {
-      // Ignore storage limits
-    }
+    void verifyStoredProVoucher().then((res) => {
+      if (res.valid) setProUnlocked(true);
+    });
     return () => {
       window.removeEventListener("hashchange", sync);
       window.removeEventListener("ciq:pro-unlocked", onUnlock);
@@ -380,20 +376,18 @@ export default function QuantumResearcherProPanel() {
 
   if (isAdmin) return null;
 
-  const handleVoucherActivate = (e: React.FormEvent) => {
+  const handleVoucherActivate = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = voucherInput.trim();
-    if (/^CIQ1-[A-Z0-9._-]{8,}$/i.test(token)) {
+    const res = await verifyCiq1Voucher(token, { requiredScope: "QUBIT_PRO" });
+    if (res.valid && res.payload) {
+      storeVerifiedProVoucher(token);
       setProUnlocked(true);
-      setVoucherMsg("Researcher Pro export pack unlocked locally via CIQ1 voucher.");
-      try {
-        window.localStorage.setItem(PRO_STORAGE_KEY, "UNLOCKED");
-      } catch {
-        // Ignore storage limits
-      }
+      setVoucherMsg(`Verified ECDSA P-256 voucher ${res.payload.id} (${res.payload.scope}). Exports unlocked offline.`);
     } else {
+      setProUnlocked(false);
       setVoucherMsg(
-        "Enter a signed CIQ1-... pass voucher (issued after masked treasury settlement) or click Try Sample Export Preview."
+        res.reason || "Invalid signature. Complete payment below and redeem a signed CIQ1.<payload>.<signature> voucher."
       );
     }
   };
@@ -583,16 +577,7 @@ export default function QuantumResearcherProPanel() {
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <span className="text-xs font-extrabold">3. Publication &amp; QPU Hardware Export Pack</span>
-                {!proUnlocked && (
-                  <button
-                    type="button"
-                    onClick={() => setProUnlocked(true)}
-                    style={{ color: "var(--ciq-accent, #0f766e)" }}
-                    className="text-[11px] font-extrabold underline"
-                  >
-                    Try Sample Export Preview
-                  </button>
-                )}
+                {!proUnlocked && (<span className="font-mono text-[10.5px] opacity-75">ECDSA P-256 CIQ1 Voucher Required</span>)}
               </div>
 
               <div className="mt-2 flex flex-wrap gap-2">
@@ -670,12 +655,12 @@ export default function QuantumResearcherProPanel() {
               </div>
 
               {!proUnlocked && (
-                <form onSubmit={handleVoucherActivate} className="mt-2.5 flex flex-wrap gap-2">
+                <form onSubmit={(e) => void handleVoucherActivate(e)} className="mt-2.5 flex flex-wrap gap-2">
                   <input
                     type="text"
                     value={voucherInput}
                     onChange={(e) => setVoucherInput(e.target.value)}
-                    placeholder="Paste signed CIQ1-... Researcher Pro voucher"
+                    placeholder="Paste signed CIQ1.<payload>.<signature> voucher"
                     aria-label="Researcher Pro CIQ1 voucher"
                     style={{
                       background: "var(--ciq-surface, #ffffff)",

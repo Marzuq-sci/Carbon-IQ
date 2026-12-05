@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { useI18n } from "../lib/i18n";
+import { verifyCiq1Voucher } from "../lib/ciq1Voucher";
 
 type WizardStep = 1 | 2 | 3 | 4 | 5;
 type PackageId = "footprint" | "monte_carlo" | "cbam";
@@ -533,6 +534,13 @@ export default function CsvResultsWizard() {
   const [voucherCode, setVoucherCode] = useState<string>("");
   const [paymentError, setPaymentError] = useState<string>("");
   const [receipt, setReceipt] = useState<ReceiptRecord | null>(null);
+  const [pendingOrder, setPendingOrder] = useState<{
+    orderId: string;
+    reference: string;
+    digest: string;
+    issuedUtc: string;
+  } | null>(null);
+  const [copiedPending, setCopiedPending] = useState<boolean>(false);
 
   const activePkg = PACKAGES.find((p) => p.id === selectedPkg) || PACKAGES[0];
   const formatModestPrice = (pkg: PackageSpec) => {
@@ -557,6 +565,7 @@ export default function CsvResultsWizard() {
     setParsedCsv(res.data);
     setSelectedPkg(detectRecommendedPackage(res.data));
     setReceipt(null);
+    setPendingOrder(null);
     setStep(2);
   };
 
@@ -590,7 +599,7 @@ export default function CsvResultsWizard() {
     const id = `CIQ-CSV-${fnvHash(`${parsedCsv.digest}|${refValue}|${nowIso}`).slice(4)}`;
     const statusLabel =
       mode === "CIQ1_VOUCHER"
-        ? "UNLOCKED · SIGNED CIQ1 VOUCHER"
+        ? "VERIFIED · ECDSA P-256 CIQ1 VOUCHER UNLOCKED"
         : mode === "MOMO_TX_REF"
         ? "UNLOCKED · MOMO REF LOGGED (TREASURY RECONCILED WITHIN 24H GMT)"
         : "SAMPLE PREVIEW · DEMO CSV UNLOCKED";
@@ -612,27 +621,45 @@ export default function CsvResultsWizard() {
     setStep(5);
   };
 
-  const handlePaymentSubmit = (e: React.FormEvent) => {
+  const handlePaymentSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!parsedCsv) return;
     const v = voucherCode.trim();
     const ref = txReference.trim();
 
     if (v) {
-      if (/^CIQ1-[A-Z0-9._-]{6,}$/i.test(v)) {
-        issueReceiptAndUnlock("CIQ1_VOUCHER", v.toUpperCase());
+      const res = await verifyCiq1Voucher(v, {
+        requiredScope: "CSV_STUDIO",
+        expectedDigest: parsedCsv.digest,
+      });
+      if (res.valid && res.payload) {
+        setPendingOrder(null);
+        issueReceiptAndUnlock("CIQ1_VOUCHER", `${res.payload.id} (${res.payload.scope})`);
         return;
       }
-      setPaymentError("Voucher must start with CIQ1- followed by at least 6 characters.");
+      setPaymentError(
+        res.reason || "Invalid ECDSA P-256 signature. Paste a signed CIQ1.<payload>.<signature> voucher."
+      );
       return;
     }
 
     if (ref.length >= 6 && /^[A-Z0-9._-]+$/i.test(ref)) {
-      issueReceiptAndUnlock("MOMO_TX_REF", ref.toUpperCase());
+      const nowIso = new Date().toISOString();
+      const ordId = `CIQ-PEND-${fnvHash(`${parsedCsv.digest}|${ref}|${nowIso}`).slice(4)}`;
+      setPendingOrder({
+        orderId: ordId,
+        reference: ref.toUpperCase(),
+        digest: parsedCsv.digest,
+        issuedUtc: nowIso,
+      });
+      setPaymentError(
+        `Order ${ordId} logged as PENDING VERIFICATION. Page 5 full results remain strictly locked until treasury confirms your payment and sends a signed CIQ1. voucher for digest ${parsedCsv.digest}.`
+      );
       return;
     }
 
     setPaymentError(
-      `Enter your MTN MoMo Transaction Reference (after paying GHS ${activePkg.priceGhs} via ${ORG_PAYEE.ussd} to ${ORG_PAYEE.number}) or paste a signed CIQ1-... voucher.`
+      `Submit your Bank / MoMo Transaction Reference to log a pending verification order, or paste a signed CIQ1.<payload>.<signature> voucher to unlock Page 5 immediately.`
     );
   };
 
@@ -1227,7 +1254,7 @@ export default function CsvResultsWizard() {
 
               {/* Reference / Voucher Form */}
               <form
-                onSubmit={handlePaymentSubmit}
+                onSubmit={(e) => void handlePaymentSubmit(e)}
                 style={{ background: "var(--ciq-surface-alt, #f1f5f9)", borderColor: "var(--ciq-border, #d8e2ee)" }}
                 className="flex flex-col justify-between gap-3 rounded-xl border p-4"
               >
@@ -1264,7 +1291,7 @@ export default function CsvResultsWizard() {
                       type="text"
                       value={txReference}
                       onChange={(e) => setTxReference(e.target.value)}
-                      placeholder="e.g. 38492017462"
+                      placeholder="e.g. TXN-REF-2026-01"
                       style={{ background: "var(--ciq-surface, #ffffff)", borderColor: "var(--ciq-border, #d8e2ee)" }}
                       className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-xs"
                     />
@@ -1276,13 +1303,46 @@ export default function CsvResultsWizard() {
                       type="text"
                       value={voucherCode}
                       onChange={(e) => setVoucherCode(e.target.value)}
-                      placeholder="CIQ1-XXXXXXXX"
+                      placeholder="CIQ1.<payload>.<signature>"
                       style={{ background: "var(--ciq-surface, #ffffff)", borderColor: "var(--ciq-border, #d8e2ee)" }}
                       className="mt-1 w-full rounded-lg border px-3 py-2 font-mono text-xs"
                     />
                   </label>
 
-                  {paymentError && <p className="text-xs font-bold text-red-600">{paymentError}</p>}
+                  {paymentError && <p className="text-xs font-bold text-amber-500">{paymentError}</p>}
+                  {pendingOrder && (
+                    <div
+                      style={{
+                        background: "var(--ciq-bg, #090b0f)",
+                        borderColor: "var(--ciq-accent, #14b8a6)",
+                      }}
+                      className="rounded-lg border p-3 font-mono text-[11px]"
+                    >
+                      <div className="font-bold">PENDING ORDER: {pendingOrder.orderId}</div>
+                      <div className="mt-0.5 opacity-80">
+                        Ref: {pendingOrder.reference} · CSV Digest: {pendingOrder.digest}
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const msg = `CarbonIQ CSV Verification | Order: ${pendingOrder.orderId} | Ref: ${pendingOrder.reference} | Digest: ${pendingOrder.digest} | Package: ${activePkg.name} (GHS ${activePkg.priceGhs})`;
+                          if (navigator.clipboard) {
+                            void navigator.clipboard.writeText(msg).then(() => {
+                              setCopiedPending(true);
+                              setTimeout(() => setCopiedPending(false), 2000);
+                            });
+                          }
+                        }}
+                        style={{
+                          background: "var(--ciq-surface-alt, #181e29)",
+                          borderColor: "var(--ciq-border, #212836)",
+                        }}
+                        className="mt-2 rounded border px-2.5 py-1 text-[11px] font-bold"
+                      >
+                        {copiedPending ? "Copied Verification Request ✓" : "Copy Verification Request for Voucher"}
+                      </button>
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
@@ -1299,7 +1359,7 @@ export default function CsvResultsWizard() {
                     style={{ background: "var(--ciq-signal, #15803d)", color: "#ffffff" }}
                     className="min-h-[40px] rounded-xl px-5 py-2 text-xs font-extrabold shadow"
                   >
-                    Issue Receipt &amp; Unlock Full Results ✓
+                    {voucherCode.trim() ? "Verify ECDSA Signature & Unlock Page 5 ✓" : "Log Pending Reference (Locked Until CIQ1 Voucher)"}
                   </button>
                 </div>
               </form>

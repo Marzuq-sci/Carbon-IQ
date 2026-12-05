@@ -1,8 +1,13 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import {
+  storeVerifiedProVoucher,
+  verifyCiq1Voucher,
+  verifyStoredProVoucher,
+} from "../lib/ciq1Voucher";
 
-type PaymentRail = "GATEWAY_LINK" | "BANK_TRANSFER" | "MOMO_MANUAL" | "CIQ1_VOUCHER";
+type PaymentRail = "BANK_TRANSFER" | "MOMO_MANUAL" | "GATEWAY_LINK" | "CIQ1_VOUCHER";
 
 interface QubitPassItem {
   id: string;
@@ -12,7 +17,7 @@ interface QubitPassItem {
   scope: string;
 }
 
-interface IssuedReceipt {
+interface OrderRecord {
   receiptId: string;
   issuedUtc: string;
   itemLabel: string;
@@ -22,7 +27,8 @@ interface IssuedReceipt {
   payerContact: string;
   rail: PaymentRail;
   reference: string;
-  status: string;
+  status: "PENDING_VERIFICATION" | "VERIFIED_UNLOCKED";
+  statusDetail: string;
 }
 
 const CONFIGURED_BANK_ACCT = (process.env.NEXT_PUBLIC_TREASURY_BANK_ACCOUNT || "").trim();
@@ -63,8 +69,7 @@ const PASS_CATALOG: QubitPassItem[] = [
   },
 ];
 
-const PRO_STORAGE_KEY = "ciq_researcher_pro_pass_v1";
-const RECEIPTS_STORAGE_KEY = "ciq_qubit_receipts_v2";
+const ORDERS_STORAGE_KEY = "ciq_qubit_orders_v3";
 const GATEWAY_URL_STORAGE_KEY = "ciq_gateway_checkout_url_v1";
 
 function fallbackCopy(text: string): boolean {
@@ -96,13 +101,13 @@ function copyTextReliable(text: string): Promise<boolean> {
   return Promise.resolve(fallbackCopy(text));
 }
 
-function makeReceiptId(seedText: string): string {
+function makeOrderId(seedText: string): string {
   let h = 2166136261;
   for (let i = 0; i < seedText.length; i++) {
     h ^= seedText.charCodeAt(i);
     h = Math.imul(h, 16777619);
   }
-  return `CIQ-QUBIT-${(h >>> 0).toString(16).padStart(8, "0").toUpperCase()}`;
+  return `CIQ-ORD-${(h >>> 0).toString(16).padStart(8, "0").toUpperCase()}`;
 }
 
 function downloadTxt(filename: string, content: string): void {
@@ -127,21 +132,29 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
     process.env.NEXT_PUBLIC_QUBIT_CHECKOUT_URL || ""
   );
   const [copiedKey, setCopiedKey] = useState<string>("");
+  const [verifying, setVerifying] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ kind: "ok" | "err" | "info"; text: string } | null>(null);
   const [proActive, setProActive] = useState<boolean>(false);
-  const [receipts, setReceipts] = useState<IssuedReceipt[]>([]);
+  const [verifiedVoucherId, setVerifiedVoucherId] = useState<string>("");
+  const [orders, setOrders] = useState<OrderRecord[]>([]);
 
   const selectedItem = PASS_CATALOG.find((p) => p.id === selectedId) || PASS_CATALOG[0];
 
   useEffect(() => {
-    try {
-      if (window.localStorage.getItem(PRO_STORAGE_KEY) === "UNLOCKED") {
+    void verifyStoredProVoucher().then((res) => {
+      if (res.valid && res.payload) {
         setProActive(true);
+        setVerifiedVoucherId(res.payload.id);
+      } else {
+        setProActive(false);
       }
-      const savedReceipts = window.localStorage.getItem(RECEIPTS_STORAGE_KEY);
-      if (savedReceipts) {
-        const parsed = JSON.parse(savedReceipts) as IssuedReceipt[];
-        if (Array.isArray(parsed)) setReceipts(parsed);
+    });
+
+    try {
+      const saved = window.localStorage.getItem(ORDERS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as OrderRecord[];
+        if (Array.isArray(parsed)) setOrders(parsed);
       }
       const savedGw = window.localStorage.getItem(GATEWAY_URL_STORAGE_KEY);
       if (savedGw && !gatewayUrl) setGatewayUrl(savedGw);
@@ -178,34 +191,91 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
     }
     window.open(clean, "_blank", "noopener,noreferrer");
     setFeedback({
-      kind: "ok",
-      text: "Opened hosted payment checkout in a new tab. After settling via MoMo prompt or card, paste your payment reference below.",
+      kind: "info",
+      text: "Opened hosted checkout in a new tab. After settling payment, log your reference below or redeem the signed CIQ1. voucher you receive.",
     });
   };
 
-  const handleConfirmAndUnlock = (e: React.FormEvent) => {
+  const persistOrders = (next: OrderRecord[]) => {
+    setOrders(next);
+    try {
+      window.localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage limits
+    }
+  };
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     const ref = referenceInput.trim();
 
+    // STRICT CRYPTOGRAPHIC UNLOCK PATH: Signed ECDSA P-256 CIQ1 Voucher ONLY
     if (rail === "CIQ1_VOUCHER") {
-      if (!/^CIQ1[.-][A-Z0-9._-]{6,}$/i.test(ref)) {
+      setVerifying(true);
+      setFeedback(null);
+      try {
+        const res = await verifyCiq1Voucher(ref, { requiredScope: "QUBIT_PRO" });
+        if (!res.valid || !res.payload) {
+          setFeedback({
+            kind: "err",
+            text: res.reason || "ECDSA P-256 signature verification failed. Access remains locked.",
+          });
+          return;
+        }
+
+        storeVerifiedProVoucher(ref);
+        setProActive(true);
+        setVerifiedVoucherId(res.payload.id);
+
+        const rec: OrderRecord = {
+          receiptId: res.payload.id,
+          issuedUtc: new Date().toISOString(),
+          itemLabel: `${selectedItem.label} [${res.payload.scope}]`,
+          amountGhs: selectedItem.amountGhs,
+          amountUsd: selectedItem.amountUsd,
+          payerName: res.payload.holder || payerName.trim() || "Climate Researcher",
+          payerContact: payerContact.trim() || "Verified Offline",
+          rail: "CIQ1_VOUCHER",
+          reference: res.payload.orderRef || res.payload.id,
+          status: "VERIFIED_UNLOCKED",
+          statusDetail: "VERIFIED · ECDSA P-256 SIGNATURE CONFIRMED OFFLINE",
+        };
+        persistOrders([rec, ...orders].slice(0, 12));
+        setReferenceInput("");
         setFeedback({
-          kind: "err",
-          text: "Signed voucher must start with CIQ1- or CIQ1. followed by at least 6 characters.",
+          kind: "ok",
+          text: `Cryptographic signature verified (${res.payload.id}). Qubit Researcher Pro exports are now unlocked offline.`,
         });
-        return;
+
+        if (typeof window !== "undefined") {
+          window.dispatchEvent(new CustomEvent("ciq:pro-unlocked", { detail: rec }));
+        }
+        const cb = props.onFulfill || props.onUnlocked || props.onPassUnlocked;
+        if (typeof cb === "function") {
+          try {
+            (cb as (arg: OrderRecord) => void)(rec);
+          } catch {
+            // Ignore callback mismatch
+          }
+        }
+      } finally {
+        setVerifying(false);
       }
-    } else if (ref.length < 5) {
+      return;
+    }
+
+    // UNVERIFIED REFERENCE PATH: Strictly locked as PENDING_VERIFICATION
+    if (ref.length < 5) {
       setFeedback({
         kind: "err",
-        text: `After paying GHS ${selectedItem.amountGhs}.00, enter your Transaction Reference ID (min 5 characters).`,
+        text: `After paying GHS ${selectedItem.amountGhs}.00, enter your Transaction Reference ID (min 5 characters) to log a pending verification order.`,
       });
       return;
     }
 
     const nowIso = new Date().toISOString();
-    const rec: IssuedReceipt = {
-      receiptId: makeReceiptId(`${selectedItem.id}|${ref}|${nowIso}`),
+    const pendingOrder: OrderRecord = {
+      receiptId: makeOrderId(`${selectedItem.id}|${ref}|${nowIso}`),
       issuedUtc: nowIso,
       itemLabel: selectedItem.label,
       amountGhs: selectedItem.amountGhs,
@@ -214,49 +284,30 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
       payerContact: payerContact.trim() || "Not provided",
       rail,
       reference: ref.toUpperCase(),
-      status:
-        rail === "CIQ1_VOUCHER"
-          ? "UNLOCKED · CIQ1 VOUCHER RECORDED"
-          : "REFERENCE LOGGED · TREASURY RECONCILIATION WITHIN 24H GMT",
+      status: "PENDING_VERIFICATION",
+      statusDetail: "LOCKED · PENDING TREASURY CONFIRMATION (REQUIRES SIGNED CIQ1 VOUCHER TO UNLOCK)",
     };
 
-    const nextReceipts = [rec, ...receipts].slice(0, 12);
-    setReceipts(nextReceipts);
-    setProActive(true);
+    persistOrders([pendingOrder, ...orders].slice(0, 12));
     setReferenceInput("");
     setFeedback({
-      kind: "ok",
-      text: `Receipt ${rec.receiptId} issued and Qubit Researcher Pro exports unlocked on this device.`,
+      kind: "info",
+      text: `Order ${pendingOrder.receiptId} logged as PENDING VERIFICATION. Exports stay strictly locked until treasury confirms your payment and sends your signed CIQ1. voucher.`,
     });
-
-    try {
-      window.localStorage.setItem(PRO_STORAGE_KEY, "UNLOCKED");
-      window.localStorage.setItem(RECEIPTS_STORAGE_KEY, JSON.stringify(nextReceipts));
-    } catch {
-      // Ignore storage limits
-    }
-
-    if (typeof window !== "undefined") {
-      window.dispatchEvent(new CustomEvent("ciq:pro-unlocked", { detail: rec }));
-    }
-
-    const cb = props.onFulfill || props.onUnlocked || props.onPassUnlocked;
-    if (typeof cb === "function") {
-      try {
-        (cb as (arg: IssuedReceipt) => void)(rec);
-      } catch {
-        // Ignore callback mismatch
-      }
-    }
   };
 
-  const handleDownloadReceipt = (r: IssuedReceipt) => {
+  const formatVerificationRequest = (r: OrderRecord) =>
+    `CarbonIQ Payment Verification Request | Order: ${r.receiptId} | Pass: ${r.itemLabel} (GHS ${r.amountGhs}.00) | Channel: ${r.rail} | Ref: ${r.reference} | Payer: ${r.payerName} (${r.payerContact})`;
+
+  const handleDownloadRecord = (r: OrderRecord) => {
     const body = [
       "==============================================",
-      "      CARBONIQ RESEARCHER QUBIT RECEIPT",
+      r.status === "VERIFIED_UNLOCKED"
+        ? "   CARBONIQ VERIFIED QUBIT RECEIPT (ECDSA)"
+        : "  CARBONIQ PENDING ORDER (PAYMENT UNVERIFIED)",
       "==============================================",
-      `Receipt ID  : ${r.receiptId}`,
-      `Issued UTC  : ${r.issuedUtc}`,
+      `Order / ID  : ${r.receiptId}`,
+      `Timestamp   : ${r.issuedUtc}`,
       `Item        : ${r.itemLabel}`,
       `Amount      : GHS ${r.amountGhs.toFixed(2)} (${r.amountUsd})`,
       `Payee       : ${BANK_SETTLEMENT.accountName}`,
@@ -264,7 +315,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
       `Payer       : ${r.payerName} (${r.payerContact})`,
       `Channel     : ${r.rail}`,
       `Reference   : ${r.reference}`,
-      `Status      : ${r.status}`,
+      `Status      : ${r.statusDetail}`,
       "==============================================",
     ].join("\n");
     downloadTxt(`${r.receiptId}.txt`, body);
@@ -277,22 +328,24 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
   return (
     <section
       data-ciq-qubit-checkout="true"
-      aria-label="Researcher Qubit Payment & Settlement Console"
+      aria-label="Researcher Qubit Payment & ECDSA Verification Console"
       className="ciq-pay-panel"
     >
       <div className="ciq-pay-head">
         <div>
-          <div className="ciq-pay-kicker">RESEARCHER QUBIT CHECKOUT · ZERO-CUSTODY SETTLEMENT</div>
-          <h3 className="ciq-pay-title">Pay for Qubit Compute &amp; Publication Exports</h3>
+          <div className="ciq-pay-kicker">
+            STRICT PRE-FULFILLMENT GATE · ECDSA P-256 OFFLINE VOUCHER VERIFICATION
+          </div>
+          <h3 className="ciq-pay-title">Pay for Qubit Compute &amp; Verify Before Unlocking</h3>
           <p className="ciq-pay-sub">
-            Static web/APK builds cannot push carrier USSD prompts directly without a licensed payment gateway.
-            Use Bank Transfer, dial <strong>{MOMO_SETTLEMENT.ussdCode}</strong> on your phone, launch a
-            Paystack/Hubtel link, or redeem a signed <strong>CIQ1</strong> voucher.
+            Unverified Bank or <strong>{MOMO_SETTLEMENT.ussdCode}</strong> MoMo references are logged strictly as{" "}
+            <strong>PENDING VERIFICATION</strong> and do not unlock downloads. Once treasury confirms
+            settlement, redeem your signed <strong>CIQ1.</strong> voucher to unlock offline via ECDSA P-256.
           </p>
         </div>
 
         <span className="ciq-pay-status-badge" data-unlocked={proActive ? "true" : "false"}>
-          {proActive ? "QUBIT PRO UNLOCKED ✓" : "STANDARD MODE"}
+          {proActive ? `VERIFIED (${verifiedVoucherId || "ECDSA"}) ✓` : "LOCKED · PENDING VOUCHER"}
         </span>
       </div>
 
@@ -316,14 +369,14 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         <div className="ciq-pay-hint">{selectedItem.scope}</div>
       </div>
 
-      {/* Step 2: Select Payment Rail */}
-      <div className="ciq-pay-rails" role="tablist" aria-label="Payment method">
+      {/* Step 2: Select Payment or Verification Rail */}
+      <div className="ciq-pay-rails" role="tablist" aria-label="Payment or verification rail">
         {(
           [
-            { id: "BANK_TRANSFER", label: "Bank Transfer (GHS)" },
-            { id: "MOMO_MANUAL", label: "MTN MoMo (*170#)" },
-            { id: "GATEWAY_LINK", label: "Paystack / Hubtel Link" },
-            { id: "CIQ1_VOUCHER", label: "Signed CIQ1 Voucher" },
+            { id: "BANK_TRANSFER", label: "1. Bank Transfer (GHS)" },
+            { id: "MOMO_MANUAL", label: "2. MTN MoMo (*170#)" },
+            { id: "GATEWAY_LINK", label: "3. Paystack / Hubtel" },
+            { id: "CIQ1_VOUCHER", label: "4. Redeem Signed CIQ1 Voucher ✓" },
           ] as const
         ).map((tab) => (
           <button
@@ -343,7 +396,6 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         ))}
       </div>
 
-      {/* Rail Details + Working Copy Button */}
       {rail === "BANK_TRANSFER" && (
         <div className="ciq-pay-box">
           <div className="ciq-pay-box-row">
@@ -376,9 +428,8 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
             </button>
           </div>
           <p className="ciq-pay-hint" style={{ marginTop: 8 }}>
-            Transfer via mobile banking or GIP Instant Pay, then paste the transfer reference below to issue
-            your receipt. (To display your settlement number in builds without storing PII in Git, set{" "}
-            <code>NEXT_PUBLIC_TREASURY_BANK_ACCOUNT</code> in <code>.env.local</code> or CI Variables.)
+            After paying, log your bank reference below to generate a <strong>PENDING</strong> order ID.
+            Exports unlock once you paste the signed <code>CIQ1.</code> voucher issued after deposit confirmation.
           </p>
         </div>
       )}
@@ -390,8 +441,9 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
               <div className="ciq-pay-box-label">Mobile Money Handset Settlement ({MOMO_SETTLEMENT.network})</div>
               <div className="ciq-pay-hint">
                 Dial <strong>{MOMO_SETTLEMENT.ussdCode}</strong> on your phone, transfer{" "}
-                <strong>GHS {selectedItem.amountGhs}.00</strong> to your invoice treasury line (or MoMo →
-                Transfer to Bank), approve directly on your handset, and paste the Transaction ID below.
+                <strong>GHS {selectedItem.amountGhs}.00</strong> via your invoice treasury details (or MoMo →
+                Transfer to Bank), approve on your handset, and submit the Transaction Reference below to log a
+                pending verification order.
               </div>
             </div>
             <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
@@ -424,7 +476,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         <div className="ciq-pay-box">
           <div className="ciq-pay-box-label">Hosted Paystack / Hubtel / Flutterwave Checkout</div>
           <p className="ciq-pay-hint" style={{ marginTop: 4 }}>
-            Paste your merchant Payment Page HTTPS link to open hosted MoMo prompt and international card
+            Paste your merchant Payment Page HTTPS link to launch hosted MoMo prompt and international card
             checkout in a new tab:
           </p>
           <div style={{ display: "flex", gap: 8, marginTop: 8, flexWrap: "wrap" }}>
@@ -446,15 +498,17 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
 
       {rail === "CIQ1_VOUCHER" && (
         <div className="ciq-pay-box">
-          <div className="ciq-pay-box-label">Offline Cryptographic Voucher (CIQ1)</div>
+          <div className="ciq-pay-box-label">Cryptographic ECDSA P-256 Voucher Verification (Offline)</div>
           <p className="ciq-pay-hint" style={{ marginTop: 4 }}>
-            Paste your signed <code>CIQ1</code> voucher below to activate Qubit Pro exports offline.
+            Paste the signed <code>CIQ1.&lt;payload&gt;.&lt;signature&gt;</code> token issued after payment
+            confirmation. Your browser verifies the NIST P-256 signature locally via WebCrypto before
+            unlocking downloads.
           </p>
         </div>
       )}
 
-      {/* Step 3: Researcher Details & Confirm Reference */}
-      <form onSubmit={handleConfirmAndUnlock} className="ciq-pay-form">
+      {/* Step 3: Submit Pending Order OR Cryptographically Verify CIQ1 Voucher */}
+      <form onSubmit={(e) => void handleSubmit(e)} className="ciq-pay-form">
         <div className="ciq-pay-form-grid">
           <label className="ciq-pay-label">
             <span>Researcher / Institution Name</span>
@@ -462,39 +516,49 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
               type="text"
               value={payerName}
               onChange={(e) => setPayerName(e.target.value)}
-              placeholder="e.g. Dr. Kwame Mensah / UG Physics"
+              placeholder="e.g. University Climate Physics Lab"
               className="ciq-pay-input"
             />
           </label>
 
           <label className="ciq-pay-label">
-            <span>Receipt Email or Phone</span>
+            <span>Receipt Email or Institutional Contact</span>
             <input
               type="text"
               value={payerContact}
               onChange={(e) => setPayerContact(e.target.value)}
-              placeholder="researcher@university.edu"
+              placeholder="researcher@institution.edu"
               className="ciq-pay-input"
             />
           </label>
 
           <label className="ciq-pay-label">
             <span>
-              {rail === "CIQ1_VOUCHER" ? "Signed CIQ1 Voucher Code" : "Bank / MoMo / Gateway Reference ID"}
+              {rail === "CIQ1_VOUCHER"
+                ? "Signed CIQ1.<payload>.<signature> Voucher"
+                : "Bank / MoMo / Gateway Reference ID"}
             </span>
             <input
               type="text"
               value={referenceInput}
               onChange={(e) => setReferenceInput(e.target.value)}
-              placeholder={rail === "CIQ1_VOUCHER" ? "CIQ1.payload.signature" : "e.g. GIP-REF-2026-01"}
+              placeholder={
+                rail === "CIQ1_VOUCHER"
+                  ? "CIQ1.eyJ2IjoxLC...signature"
+                  : "e.g. GIP-REF-2026-01"
+              }
               className="ciq-pay-input font-mono"
             />
           </label>
         </div>
 
         <div className="ciq-pay-actions">
-          <button type="submit" className="ciq-pay-primary-btn">
-            Confirm Reference, Issue Receipt &amp; Unlock Qubit Pro (GHS {selectedItem.amountGhs}.00)
+          <button type="submit" disabled={verifying} className="ciq-pay-primary-btn">
+            {verifying
+              ? "Verifying ECDSA P-256 Signature..."
+              : rail === "CIQ1_VOUCHER"
+              ? "Verify Signature & Unlock Qubit Pro Offline ✓"
+              : `Log Pending Order (Locked Until Verified · GHS ${selectedItem.amountGhs}.00)`}
           </button>
           <span className="ciq-pay-hint">
             Zero-custody rule: never type wallet passcodes or card numbers into this form.
@@ -508,27 +572,41 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         )}
       </form>
 
-      {/* Issued Receipts List */}
-      {receipts.length > 0 && (
+      {/* Pending & Verified Order History */}
+      {orders.length > 0 && (
         <div className="ciq-pay-receipts">
-          <div className="ciq-pay-box-label">Issued Researcher Receipts ({receipts.length})</div>
-          {receipts.slice(0, 3).map((r) => (
+          <div className="ciq-pay-box-label">Logged Orders &amp; Verified Receipts ({orders.length})</div>
+          {orders.slice(0, 4).map((r) => (
             <div key={r.receiptId} className="ciq-pay-receipt-row">
               <div>
                 <div className="font-mono text-xs font-bold">
-                  {r.receiptId} · GHS {r.amountGhs.toFixed(2)} ({r.amountUsd})
+                  {r.receiptId} · {r.status === "VERIFIED_UNLOCKED" ? "VERIFIED ✓" : "PENDING LOCK"} · GHS{" "}
+                  {r.amountGhs.toFixed(2)}
                 </div>
                 <div className="ciq-pay-hint">
-                  {r.payerName} · Ref: {r.reference} · {r.status}
+                  {r.payerName} · Ref: {r.reference} · {r.statusDetail}
                 </div>
               </div>
-              <button
-                type="button"
-                onClick={() => handleDownloadReceipt(r)}
-                className="ciq-pay-copy-btn"
-              >
-                Download .txt
-              </button>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {r.status === "PENDING_VERIFICATION" && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopy(`req_${r.receiptId}`, formatVerificationRequest(r), "verification request")
+                    }
+                    className="ciq-pay-copy-btn"
+                  >
+                    {copiedKey === `req_${r.receiptId}` ? "Copied Request ✓" : "Copy Request"}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => handleDownloadRecord(r)}
+                  className="ciq-pay-copy-btn"
+                >
+                  Download .txt
+                </button>
+              </div>
             </div>
           ))}
         </div>
