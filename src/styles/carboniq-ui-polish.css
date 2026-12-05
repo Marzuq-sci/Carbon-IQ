@@ -2190,3 +2190,66 @@ body {
   grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
 }
 
+
+/* ==========================================================================
+   Responsive Desktop & Mobile Sidebar/Page-Link Rules
+   ========================================================================== */
+.ciq-page-links {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.ciq-page-links::-webkit-scrollbar {
+  display: none;
+}
+
+.ciq-page-link-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ciq-muted);
+  border-radius: 6px;
+  padding: 5px 9px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ciq-page-link-btn:hover {
+  color: var(--ciq-ink);
+  background: var(--ciq-surface-alt);
+}
+
+.ciq-page-link-btn[data-active="true"] {
+  color: var(--ciq-ink);
+  background: var(--ciq-accent-soft);
+  border-color: var(--ciq-border);
+  font-weight: 700;
+}
+
+@media (max-width: 900px) {
+  .ciq-desktop-only {
+    display: none !important;
+  }
+
+  .ciq-app-frame[data-sidebar-open="true"] .ciq-app-sidebar {
+    position: fixed;
+    top: 46px;
+    bottom: 56px;
+    left: 0;
+    width: min(272px, 82vw);
+    z-index: 55;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  }
+}
+
+@media (min-width: 901px) {
+  .ciq-mobile-bottombar,
+  .ciq-mobile-sheet-backdrop {
+    display: none !important;
+  }
+}
