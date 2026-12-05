@@ -351,7 +351,9 @@ export default function QuantumResearcherProPanel() {
       setIsAdmin(typeof window !== "undefined" && window.location.hash.toLowerCase() === "#admin");
     };
     sync();
+    const onUnlock = () => setProUnlocked(true);
     window.addEventListener("hashchange", sync);
+    window.addEventListener("ciq:pro-unlocked", onUnlock);
     try {
       if (window.localStorage.getItem(PRO_STORAGE_KEY) === "UNLOCKED") {
         setProUnlocked(true);
@@ -359,7 +361,10 @@ export default function QuantumResearcherProPanel() {
     } catch {
       // Ignore storage limits
     }
-    return () => window.removeEventListener("hashchange", sync);
+    return () => {
+      window.removeEventListener("hashchange", sync);
+      window.removeEventListener("ciq:pro-unlocked", onUnlock);
+    };
   }, []);
 
   const parsed = useMemo(() => parseQuboInput(matrixText), [matrixText]);

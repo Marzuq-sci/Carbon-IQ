@@ -449,7 +449,7 @@ export default function QuantumCarbonOptimizer() {
             
                 <div className="ciq-reg-subbox" style={{ marginBottom: 14 }}>
                   <div className="ciq-batch-top">
-                    <span className="ciq-kicker" style={{ color: "#003399" }}>
+                    <span className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       Chunked Antithetic Runner Toward 1,000,000,000,000 (10^12) Draws
                     </span>
                     <span className="ciq-badge-locked">
@@ -494,7 +494,7 @@ export default function QuantumCarbonOptimizer() {
                 <p className="ciq-note">Routes directly through peak stop-and-go PM2.5 / NOx idling corridors.</p>
               </div>
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>QUBO Ground State (lambda_1 = {lambda1})</div>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>QUBO Ground State (lambda_1 = {lambda1})</div>
                 <div className="ciq-value-lg">
                   {routing.quboOptimalCost.toFixed(3)} cost · {routing.quboOptimalDistanceKm.toFixed(1)} km
                 </div>
@@ -597,7 +597,7 @@ export default function QuantumCarbonOptimizer() {
 
             <div className="ciq-grid-2">
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Top 5 Measured 8-Qubit Basis States (|e7...e0&gt;)
                 </div>
                 <div className="ciq-sos-log-list">
@@ -619,7 +619,7 @@ export default function QuantumCarbonOptimizer() {
               </div>
 
               <div className="ciq-tile">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Accra Directed Edge Tensor (ST-GNN Idling &amp; Weight W_ij)
                 </div>
                 <ul className="ciq-list">
@@ -648,7 +648,7 @@ export default function QuantumCarbonOptimizer() {
           <div>
             <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>Simulated Annealing (30-Qubit Q_grid)</div>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>Simulated Annealing (30-Qubit Q_grid)</div>
                 <div className="ciq-value-lg">
                   {vpp.peakUncoordKw.toFixed(0)} &rarr; {vpp.peakVppKw.toFixed(0)} kW (-{vpp.peakShavingPct.toFixed(2)}%)
                 </div>
@@ -721,7 +721,7 @@ export default function QuantumCarbonOptimizer() {
 
             <div className="ciq-grid-2" style={{ marginTop: 14 }}>
               <div className="ciq-tile">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   3-Way Feeder Load Comparison: Uncoordinated vs. SA vs. Binary VCA (kW)
                 </div>
                 <svg viewBox="0 0 420 195" width="100%" role="img" aria-label="Grouped bar chart comparing uncoordinated load, Simulated Annealing, and Binary VCA across six time slots">
@@ -751,7 +751,7 @@ export default function QuantumCarbonOptimizer() {
               </div>
 
               <div className="ciq-tile">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Head-to-Head Appliance Dispatch (SA vs. Binary VCA)
                 </div>
                 <ul className="ciq-list">
@@ -782,7 +782,7 @@ export default function QuantumCarbonOptimizer() {
           <div className="ciq-reg-subbox" style={{ marginBottom: 12 }}>
             <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
               <div>
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   ★ 1-Click Tab 3 Practical Scenarios (Auto-Fills Live Sliders)
                 </div>
                 <p className="ciq-note" style={{ marginTop: 3 }}>
@@ -864,7 +864,7 @@ export default function QuantumCarbonOptimizer() {
               <div>
                 <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
                   <div className="ciq-tile ciq-tile-cbam">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       Running Mean Savings (N = {gamaMc.config.frames})
                     </div>
                     <div className="ciq-value-lg">
@@ -966,7 +966,7 @@ export default function QuantumCarbonOptimizer() {
 
                 <div className="ciq-grid-2" style={{ marginBottom: 14 }}>
                   <div className="ciq-tile">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       Eq. (10) — O(N^-1/2) Running Mean &amp; 95% CI Envelope
                     </div>
                     <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Monte Carlo convergence curve showing running mean emission savings and 95 percent confidence bounds">
@@ -993,7 +993,7 @@ export default function QuantumCarbonOptimizer() {
                   </div>
 
                   <div className="ciq-tile">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       Empirical Savings Distribution Histogram ({mcFrames} Frames)
                     </div>
                     <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Histogram of simulated percentage emission reductions across GAMA sensor frames">
@@ -1022,7 +1022,7 @@ export default function QuantumCarbonOptimizer() {
                 </div>
 
                 <div className="ciq-tile ciq-tile-cbam">
-                  <div className="ciq-kicker" style={{ color: "#003399" }}>
+                  <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                     Eq. (8) — Companion First-Order Lagrange Phase Transition (lambda_1,crit = 8.793)
                   </div>
                   <div className="ciq-grid-3" style={{ marginTop: 8 }}>
@@ -1043,7 +1043,7 @@ export default function QuantumCarbonOptimizer() {
               <div>
                 <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
                   <div className="ciq-tile ciq-tile-cbam">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>Coldest Replica Ground-State Hit Rate</div>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>Coldest Replica Ground-State Hit Rate</div>
                     <div className="ciq-value-lg">{ptMcmc.coldestGroundHitPct.toFixed(1)}% (beta = 0.75)</div>
                     <p className="ciq-note">
                       Best Bitstring |{ptMcmc.bestBitstring}&gt; · E = {ptMcmc.bestEnergyFound.toFixed(3)} (Exact {ptMcmc.exactGroundEnergy.toFixed(3)}).
@@ -1074,7 +1074,7 @@ export default function QuantumCarbonOptimizer() {
 
                 <div className="ciq-grid-2">
                   <div className="ciq-tile">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       6-Replica Ladder Diagnostics (Mean Energy &amp; Ground Fidelity)
                     </div>
                     <div className="ciq-sos-log-list">
@@ -1098,7 +1098,7 @@ export default function QuantumCarbonOptimizer() {
                   </div>
 
                   <div className="ciq-tile">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       Specific Heat Capacity C_v(beta) &amp; Phase Crossover Profile
                     </div>
                     <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Bar chart of specific heat capacity across six Parallel Tempering temperature replicas">
@@ -1131,7 +1131,7 @@ export default function QuantumCarbonOptimizer() {
               <div>
                 <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
                   <div className="ciq-tile ciq-tile-cbam">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>Verified Weekly Cohort Credits (100 Households)</div>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>Verified Weekly Cohort Credits (100 Households)</div>
                     <div className="ciq-value-lg">
                       {mrvRisk.meanCreditsKg.toFixed(0)} &plusmn; {mrvRisk.ci95CreditsKg.toFixed(1)} kg CO2e
                     </div>
@@ -1192,7 +1192,7 @@ export default function QuantumCarbonOptimizer() {
                   </div>
 
                   <div className="ciq-tile">
-                    <div className="ciq-kicker" style={{ color: "#003399" }}>
+                    <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                       MRV Cohort Credit Distribution (1,200 Monte Carlo Draws)
                     </div>
                     <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Histogram of weekly verified MRV carbon credits across 1200 Monte Carlo draws">
@@ -1228,7 +1228,7 @@ export default function QuantumCarbonOptimizer() {
           <div>
             <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Best Autoregressive RNN Solution ({vnaMode})
                 </div>
                 <div className="ciq-value-lg">
@@ -1350,7 +1350,7 @@ export default function QuantumCarbonOptimizer() {
 
             <div className="ciq-grid-2">
               <div className="ciq-tile">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Variational Annealing Trajectory (t = 0 &rarr; 1)
                 </div>
                 <svg viewBox="0 0 420 185" width="100%" role="img" aria-label="Line chart of Variational Neural Annealing mean energy, free energy, and entropy over annealing progress">
@@ -1393,7 +1393,7 @@ export default function QuantumCarbonOptimizer() {
               </div>
 
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Top Exact Autoregressive Samples at T(1) = 0 (256 Draws)
                 </div>
                 <div className="ciq-sos-log-list">
@@ -1421,7 +1421,7 @@ export default function QuantumCarbonOptimizer() {
           <div>
             <div className="ciq-grid-3" style={{ marginBottom: 14 }}>
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   10,000-Unit Global Objective ({g10kMode === "VNA_ANNEAL" ? "VNA + Adam" : "Simulated Annealing"})
                 </div>
                 <div className="ciq-value-lg">
@@ -1516,7 +1516,7 @@ export default function QuantumCarbonOptimizer() {
 
             <div className="ciq-grid-2" style={{ marginTop: 14 }}>
               <div className="ciq-tile">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Abatement Contribution Across 6 Global Corridor Hubs (tCO2e)
                 </div>
                 <svg viewBox="0 0 420 190" width="100%" role="img" aria-label="Bar chart of carbon abatement across six global corridor regions in the 10,000-unit model">
@@ -1542,7 +1542,7 @@ export default function QuantumCarbonOptimizer() {
               </div>
 
               <div className="ciq-tile ciq-tile-cbam">
-                <div className="ciq-kicker" style={{ color: "#003399" }}>
+                <div className="ciq-kicker" style={{ color: "var(--ciq-accent, #2dd4bf)" }}>
                   Regional Breakdown (10,000 Total Units)
                 </div>
                 <ul className="ciq-list">
