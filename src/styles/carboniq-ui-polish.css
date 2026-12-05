@@ -621,3 +621,77 @@
   font-size: 15px;
   padding: 9px 14px;
 }
+
+/* ==========================================================================
+   Fix Glued Inline Labels, Card Spacing & Larger Font Scale on Dashboard
+   ========================================================================== */
+.ciq-view-stage {
+  font-size: 16px !important;
+  line-height: 1.6 !important;
+}
+
+.ciq-view-stage > div,
+.ciq-view-stage > section {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ciq-view-stage p,
+.ciq-view-stage h1,
+.ciq-view-stage h2,
+.ciq-view-stage h3,
+.ciq-view-stage h4 {
+  margin-top: 0;
+  margin-bottom: 8px;
+}
+
+.ciq-view-stage h1 { font-size: 26px !important; }
+.ciq-view-stage h2 { font-size: 21px !important; }
+.ciq-view-stage h3 { font-size: 17px !important; }
+
+.ciq-view-stage span,
+.ciq-view-stage a,
+.ciq-view-stage strong,
+.ciq-view-stage code {
+  word-spacing: 0.06em;
+}
+
+.ciq-view-stage button,
+.ciq-view-stage [role="button"] {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px !important;
+  padding: 8px 14px !important;
+  margin: 4px 6px 4px 0 !important;
+}
+
+.ciq-dash-kpi-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.ciq-launcher-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+  gap: 16px !important;
+}
+
+.ciq-dash-kpi-grid > *,
+.ciq-launcher-grid > * {
+  padding: 16px 18px !important;
+  font-size: 14.5px !important;
+}
+
+.ciq-app-frame[data-large-font="true"] .ciq-view-stage {
+  font-size: 18px !important;
+}
+
+.ciq-app-frame[data-large-font="true"] .ciq-view-stage button,
+.ciq-app-frame[data-large-font="true"] .ciq-dash-kpi-grid > *,
+.ciq-app-frame[data-large-font="true"] .ciq-launcher-grid > * {
+  font-size: 16px !important;
+}
