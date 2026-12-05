@@ -1843,3 +1843,92 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ==========================================================================
+   Enhanced Typography, Contrast & Legibility Layer (All Themes + A+ Mode)
+   ========================================================================== */
+:root,
+[data-ciq-theme="obsidian"] {
+  --ciq-muted: #a6b2c4;
+  --ciq-border: #2a3345;
+  --ciq-border-strong: #3d4a63;
+}
+
+[data-ciq-theme="harmattan"],
+[data-ciq-theme="savanna"] {
+  --ciq-muted: #3f4754;
+}
+
+.ciq-app-frame {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.ciq-app-frame[data-large-font="true"] {
+  font-size: 16px;
+}
+
+.ciq-app-frame[data-large-font="true"] .ciq-side-item,
+.ciq-app-frame[data-large-font="true"] .ciq-launcher-sub,
+.ciq-app-frame[data-large-font="true"] .ciq-dash-kpi-sub,
+.ciq-app-frame[data-large-font="true"] .ciq-pay-hint,
+.ciq-app-frame[data-large-font="true"] .ciq-corridor-note {
+  font-size: 13px !important;
+  line-height: 1.55 !important;
+}
+
+.ciq-side-group-label,
+.ciq-dash-kpi-label,
+.ciq-app-card-kicker,
+.ciq-pay-kicker,
+.ciq-corridor-kicker {
+  font-size: 11px !important;
+  letter-spacing: 0.05em;
+}
+
+.ciq-side-item {
+  font-size: 13px !important;
+  padding: 8px 10px !important;
+}
+
+.ciq-dash-kpi-value {
+  font-size: 16.5px !important;
+}
+
+.ciq-dash-kpi-sub,
+.ciq-launcher-sub,
+.ciq-side-note,
+.ciq-pay-sub,
+.ciq-pay-hint,
+.ciq-corridor-note,
+.ciq-corridor-subtitle {
+  font-size: 12px !important;
+  line-height: 1.5 !important;
+}
+
+.ciq-app-statusbar {
+  font-size: 11px !important;
+}
+
+.ciq-onb-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 16px;
+  border-radius: 9px;
+  background: var(--ciq-surface);
+  border: 1px solid var(--ciq-border-strong);
+}
+
+.ciq-app-frame button:focus-visible,
+.ciq-app-frame input:focus-visible,
+.ciq-app-frame select:focus-visible,
+.ciq-app-frame textarea:focus-visible,
+.ciq-app-frame a:focus-visible {
+  outline: 2px solid var(--ciq-accent);
+  outline-offset: 2px;
+}
+

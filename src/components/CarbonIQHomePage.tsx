@@ -324,6 +324,40 @@ export default function CarbonIQHomePage() {
       </div>
 
       {/* Row 1: Live Operational KPI Readouts */}
+      
+      {/* Always-Available Onboarding Strip (For First-Time & Returning Users) */}
+      <div className="ciq-onb-strip" data-ciq-home-onboarding-strip="true">
+        <div>
+          <div className="ciq-app-card-kicker">ONBOARDING &amp; WORKFLOW HUB · ALL USERS</div>
+          <div style={{ fontSize: 13.5, fontWeight: 700, marginTop: 2 }}>
+            Need a walkthrough, role switch, or step-by-step checklist? Open onboarding anytime.
+          </div>
+        </div>
+        <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "tour" } }))}
+            className="ciq-inline-btn"
+          >
+            Start Tour
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }))}
+            className="ciq-inline-btn"
+          >
+            Module Playbooks
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "checklist" } }))}
+            className="ciq-inline-btn"
+          >
+            Checklist
+          </button>
+        </div>
+      </div>
+
       <div className="ciq-dash-kpi-grid">
         <button type="button" onClick={() => navTo("map")} className="ciq-dash-kpi">
           <div className="ciq-dash-kpi-top">

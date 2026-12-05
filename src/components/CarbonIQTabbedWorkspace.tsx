@@ -136,6 +136,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
   const [theme, setTheme] = useState<AppTheme>("obsidian");
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
   const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [largeFont, setLargeFont] = useState<boolean>(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState<boolean>(false);
   const [online, setOnline] = useState<boolean>(true);
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
@@ -342,6 +343,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       data-ciq-theme={theme}
       data-ciq-app-shell="true"
       data-sidebar-collapsed={collapsed ? "true" : "false"}
+      data-large-font={largeFont ? "true" : "false"}
       className="ciq-app-frame"
     >
       {/* 1. Desktop Native Left Navigation Rail / Sidebar */}
@@ -479,6 +481,23 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         </button>
 
         <div className="ciq-topbar-right">
+          <button
+            type="button"
+            aria-pressed={largeFont}
+            onClick={() => setLargeFont((v) => !v)}
+            className="ciq-inline-btn"
+            title="Toggle larger font size for improved legibility"
+          >
+            {largeFont ? "A+ Large" : "A / A+"}
+          </button>
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "tour" } }))}
+            className="ciq-inline-btn"
+            title="Open onboarding guide for any user"
+          >
+            Onboarding
+          </button>
           <button
             type="button"
             onClick={() => window.dispatchEvent(new Event("ciq:open-app-access"))}
