@@ -78,3 +78,5 @@
     animation: none !important;
   }
 }
+@import "../styles/carboniq-tab-aesthetics.css";
+@import "../styles/carboniq-design-system.css";

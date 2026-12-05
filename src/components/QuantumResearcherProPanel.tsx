@@ -314,8 +314,8 @@ function generateLatexTable(bench: SolverBenchmark): string {
 \\hline
 Solver & Best Bitstring & Energy ($E$) & Runtime (ms) \\\\
 \\hline
-${bench.exactUsed ? `Exact Enumeration ($2^{${bench.n}}$) & \\texttt{${bench.exactBestBitstring}} & ${bench.exactBestEnergy.toFixed(4)} & ${bench.exactMs.toFixed(2)} \\\\` : "% n > 12: exact enumeration skipped"}
-Simulated Annealing (8x180) & \\texttt{${bench.saBestBitstring}} & ${bench.saBestEnergy.toFixed(4)} & ${bench.saMs.toFixed(2)} \\\\
+${bench.exactUsed ? `Exact Enumeration ($2^{${bench.n}}$) & \\texttt{${bench.exactBestBitstring}} & ${bench.exactBestEnergy.toFixed(4)} & $<span suppressHydrationWarning>{bench.exactMs.toFixed(2)}</span> \\\\` : "% n > 12: exact enumeration skipped"}
+Simulated Annealing (8x180) & \\texttt{${bench.saBestBitstring}} & ${bench.saBestEnergy.toFixed(4)} & $<span suppressHydrationWarning>{bench.saMs.toFixed(2)}</span> \\\\
 Greedy Descent Baseline & \\texttt{${bench.greedyBitstring}} & ${bench.greedyEnergy.toFixed(4)} & $<0.10$ \\\\
 \\hline
 \\end{tabular}
@@ -517,8 +517,8 @@ export default function QuantumResearcherProPanel() {
                       <div style={{ color: "var(--ciq-signal, #15803d)" }} className="mt-0.5 font-mono text-sm font-extrabold">
                         E* = {bench.exactBestEnergy.toFixed(3)}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] opacity-80">
-                        |{bench.exactBestBitstring}⟩ · {bench.exactMs.toFixed(2)}ms
+                      <div suppressHydrationWarning className="mt-0.5 font-mono text-[10px] opacity-80">
+                        |{bench.exactBestBitstring}⟩ · <span suppressHydrationWarning>{bench.exactMs.toFixed(2)}</span>ms
                       </div>
                     </div>
 
@@ -530,8 +530,8 @@ export default function QuantumResearcherProPanel() {
                       <div className="mt-0.5 font-mono text-sm font-extrabold">
                         E = {bench.saBestEnergy.toFixed(3)}
                       </div>
-                      <div className="mt-0.5 font-mono text-[10px] opacity-80">
-                        Gap {bench.optimalityGapPct.toFixed(2)}% · {bench.saMs.toFixed(1)}ms
+                      <div suppressHydrationWarning className="mt-0.5 font-mono text-[10px] opacity-80">
+                        Gap {bench.optimalityGapPct.toFixed(2)}% · <span suppressHydrationWarning>{bench.saMs.toFixed(1)}</span>ms
                       </div>
                     </div>
 

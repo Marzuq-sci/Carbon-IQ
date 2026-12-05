@@ -1,0 +1,154 @@
+/* ==========================================================================
+   CarbonIQ Multi-Tone Tab Aesthetics & Duotone Icon Medallions
+   (Zero grid-template-areas overrides — preserves sidebar & map layout)
+   ========================================================================== */
+
+/* Subtle multi-color top prism hairline on header */
+.ciq-app-topbar {
+  position: relative;
+}
+
+.ciq-app-topbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    #10b981 0%,
+    #38bdf8 22%,
+    #f59e0b 44%,
+    #a855f7 66%,
+    #f97316 84%,
+    #f43f5e 100%
+  );
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+/* Per-tab semantic multi-color tokens */
+[data-tab="home"]      { --tab-p: #10b981; --tab-s: #06b6d4; --tab-soft: rgba(16, 185, 129, 0.16); --tab-ring: rgba(16, 185, 129, 0.42); }
+[data-tab="map"]       { --tab-p: #2563eb; --tab-s: #38bdf8; --tab-soft: rgba(56, 189, 248, 0.16); --tab-ring: rgba(56, 189, 248, 0.45); }
+[data-tab="csv"]       { --tab-p: #f59e0b; --tab-s: #eab308; --tab-soft: rgba(245, 158, 11, 0.16); --tab-ring: rgba(245, 158, 11, 0.45); }
+[data-tab="lab"]       { --tab-p: #8b5cf6; --tab-s: #ec4899; --tab-soft: rgba(168, 85, 247, 0.17); --tab-ring: rgba(168, 85, 247, 0.46); }
+[data-tab="weather"]   { --tab-p: #0284c7; --tab-s: #facc15; --tab-soft: rgba(56, 189, 248, 0.15); --tab-ring: rgba(56, 189, 248, 0.42); }
+[data-tab="corridors"] { --tab-p: #f97316; --tab-s: #14b8a6; --tab-soft: rgba(249, 115, 22, 0.16); --tab-ring: rgba(249, 115, 22, 0.44); }
+[data-tab="mission"]   { --tab-p: #f43f5e; --tab-s: #10b981; --tab-soft: rgba(244, 63, 94, 0.16);  --tab-ring: rgba(244, 63, 94, 0.44); }
+
+/* Stylized icon badge inside top bar, sidebar, and mobile tabs */
+.ciq-tab-medallion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  background: var(--tab-soft, rgba(56, 189, 248, 0.14));
+  border: 1px solid var(--tab-ring, rgba(56, 189, 248, 0.3));
+  flex-shrink: 0;
+  transition: transform 160ms ease, box-shadow 160ms ease, background 160ms ease;
+}
+
+.ciq-page-link-btn,
+.ciq-side-item {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border-radius: 9px !important;
+  transition: background 160ms ease, border-color 160ms ease, color 160ms ease, transform 140ms ease;
+}
+
+.ciq-page-link-btn:hover,
+.ciq-side-item:hover {
+  background: var(--tab-soft, var(--ciq-surface-alt)) !important;
+  border-color: var(--tab-ring, var(--ciq-border-strong)) !important;
+}
+
+.ciq-page-link-btn:hover .ciq-tab-medallion,
+.ciq-side-item:hover .ciq-tab-medallion {
+  transform: translateY(-1px) scale(1.05);
+}
+
+/* Active tab: rich dual-color highlight + bottom/side gradient accent bar */
+.ciq-page-link-btn[data-active="true"] {
+  background: linear-gradient(
+    135deg,
+    var(--tab-soft, rgba(16, 185, 129, 0.18)),
+    transparent 130%
+  ) !important;
+  border: 1px solid var(--tab-ring, rgba(16, 185, 129, 0.48)) !important;
+  box-shadow: 0 2px 10px -2px var(--tab-soft, rgba(16, 185, 129, 0.28));
+}
+
+.ciq-page-link-btn[data-active="true"]::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -2px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--tab-p, #10b981), var(--tab-s, #38bdf8));
+}
+
+.ciq-side-item[data-active="true"] {
+  background: linear-gradient(
+    90deg,
+    var(--tab-soft, rgba(16, 185, 129, 0.18)),
+    transparent 125%
+  ) !important;
+  border-color: var(--tab-ring, rgba(16, 185, 129, 0.45)) !important;
+  box-shadow: inset 3px 0 0 var(--tab-p, #10b981);
+}
+
+.ciq-page-link-btn[data-active="true"] .ciq-tab-medallion,
+.ciq-side-item[data-active="true"] .ciq-tab-medallion {
+  box-shadow: 0 0 0 2px var(--tab-soft), 0 4px 10px -3px var(--tab-ring);
+  transform: scale(1.04);
+}
+
+/* Mobile bottom bar multi-color active pill */
+.ciq-mobile-tab-btn[data-active="true"] {
+  background: var(--tab-soft, var(--ciq-accent-soft)) !important;
+  box-shadow: inset 0 2.5px 0 var(--tab-p, var(--ciq-accent));
+}
+
+/* Multi-tone card top borders so dashboards never look monochrome */
+.ciq-dash-kpi-grid > *:nth-child(4n + 1),
+.ciq-launcher-grid > *:nth-child(6n + 1) { border-top: 2.5px solid #10b981 !important; }
+
+.ciq-dash-kpi-grid > *:nth-child(4n + 2),
+.ciq-launcher-grid > *:nth-child(6n + 2) { border-top: 2.5px solid #38bdf8 !important; }
+
+.ciq-dash-kpi-grid > *:nth-child(4n + 3),
+.ciq-launcher-grid > *:nth-child(6n + 3) { border-top: 2.5px solid #a855f7 !important; }
+
+.ciq-dash-kpi-grid > *:nth-child(4n + 4),
+.ciq-launcher-grid > *:nth-child(6n + 4) { border-top: 2.5px solid #f59e0b !important; }
+
+.ciq-launcher-grid > *:nth-child(6n + 5) { border-top: 2.5px solid #f97316 !important; }
+.ciq-launcher-grid > *:nth-child(6n + 6) { border-top: 2.5px solid #f43f5e !important; }
+
+/* Subtle depth & hover lift on interactive tiles (works on both light and dark themes) */
+.ciq-launcher-grid > button,
+.ciq-launcher-grid > a,
+.ciq-launcher-grid > div {
+  transition: transform 160ms ease, box-shadow 180ms ease, border-color 160ms ease;
+}
+
+.ciq-launcher-grid > button:hover,
+.ciq-launcher-grid > a:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px -12px rgba(15, 23, 42, 0.45);
+}
+
+/* Light theme readability refinement for medallions */
+[data-ciq-theme="harmattan"] .ciq-tab-medallion,
+[data-ciq-theme="terracotta"] .ciq-tab-medallion,
+[data-ciq-theme="contrast"] .ciq-tab-medallion {
+  background: color-mix(in srgb, var(--tab-p, #0f766e) 12%, #ffffff);
+  border-color: color-mix(in srgb, var(--tab-p, #0f766e) 32%, transparent);
+}

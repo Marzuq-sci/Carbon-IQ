@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import CarbonIQTabIcon from "./CarbonIQTabIcons";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
 import CarbonIQHomePage from "./CarbonIQHomePage";
@@ -133,20 +134,6 @@ function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guid
 export default function CarbonIQTabbedWorkspace({ children }: { children: React.ReactNode }) {
   const { t, dir } = useI18n();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("home");
-
-  useEffect(() => {
-    // ciq_hash_sync_v2
-    const syncFromHash = () => {
-      const m = window.location.hash.match(/^#view=(home|map|csv|weather|lab|corridors|mission)$/i);
-      if (m) {
-        setActiveTab(m[1].toLowerCase() as WorkspaceTab);
-      }
-    };
-    syncFromHash();
-    window.addEventListener("hashchange", syncFromHash);
-    return () => window.removeEventListener("hashchange", syncFromHash);
-  }, []);
-
   const [theme, setTheme] = useState<AppTheme>("obsidian");
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
@@ -356,9 +343,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       dir={dir}
       data-ciq-theme={theme}
       data-ciq-app-shell="true"
-      data-sidebar-sidebarOpen={sidebarOpen ? "true" : "false"}
+      data-sidebar-open={sidebarOpen ? "true" : "false"}
       data-large-font={largeFont ? "true" : "false"}
-      data-sidebar-open={sidebarOpen ? "true" : "false"} data-collapsed={sidebarOpen ? "false" : "true"} className="ciq-app-frame"
+      className="ciq-app-frame"
     >
       {/* 1. Desktop Native Left Navigation Rail / Sidebar */}
       <a href="#ciq-main-viewport" className="ciq-skip-link">Skip to workspace</a>
@@ -400,7 +387,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                       data-active={active ? "true" : "false"}
                       onClick={() => { selectTab(item.id); setSidebarOpen(false); }}
                       className="ciq-side-item"
-                    >
+                     data-tab={item.id}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
                       <span className="ciq-side-item-left">
                         <NavIcon id={item.id} />
                         {!sidebarOpen && <span className="ciq-side-item-label">{item.label}</span>}
@@ -498,7 +485,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                 data-active={activeTab === item.id ? "true" : "false"}
                 onClick={() => selectTab(item.id)}
                 className="ciq-page-link-btn"
-              >
+               data-tab={item.id}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
                 {item.shortLabel}
               </button>
             ))}
@@ -643,7 +630,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               data-active={active ? "true" : "false"}
               onClick={() => selectTab(tab.id)}
               className="ciq-mobile-tab-btn"
-            >
+             data-tab={tab.id}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={tab.id} size={16} /></span>
               <NavIcon id={tab.id} />
               <span>{tab.label}</span>
             </button>
@@ -658,7 +645,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           }
           onClick={() => setMoreSheetOpen((v) => !v)}
           className="ciq-mobile-tab-btn"
-        >
+         data-tab={"weather"}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={"weather"} size={16} /></span>
           <NavIcon id="more" />
           <span>More</span>
         </button>
