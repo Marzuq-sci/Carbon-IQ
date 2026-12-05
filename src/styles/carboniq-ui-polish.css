@@ -66,7 +66,7 @@ body {
 /* Native 100dvh Desktop App Grid */
 .ciq-app-frame {
   display: grid;
-  grid-template-columns: 236px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 46px minmax(0, 1fr) 26px;
   grid-template-areas:
     "sidebar topbar"
@@ -100,6 +100,14 @@ body {
 
 /* Sidebar Rail */
 .ciq-app-sidebar {
+  display: none;
+}
+
+.ciq-app-frame[data-sidebar-open="true"] {
+  grid-template-columns: 244px minmax(0, 1fr);
+}
+
+.ciq-app-frame[data-sidebar-open="true"] .ciq-app-sidebar {
   grid-area: sidebar;
   display: flex;
   flex-direction: column;
@@ -1932,3 +1940,25 @@ body {
   outline-offset: 2px;
 }
 
+
+.ciq-side-close-btn {
+  appearance: none;
+  margin-inline-start: auto;
+  width: 26px;
+  height: 26px;
+  border-radius: 6px;
+  border: 1px solid var(--ciq-border);
+  background: var(--ciq-surface);
+  color: var(--ciq-muted);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ciq-side-close-btn:hover {
+  color: var(--ciq-ink);
+  border-color: var(--ciq-border-strong);
+}

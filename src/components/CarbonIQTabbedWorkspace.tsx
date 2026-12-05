@@ -22,7 +22,7 @@ type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
 const TAB_KEY = "ciq_app_tab_v3";
 const THEME_KEY = "ciq_app_theme_v3";
 const ROLE_KEY = "ciq_audience_role_v4";
-const SIDEBAR_KEY = "ciq_app_sidebar_v1";
+const SIDEBAR_KEY = "ciq_app_sidebar_open_v1";
 
 function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guide" }) {
   const p = {
@@ -135,7 +135,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("home");
   const [theme, setTheme] = useState<AppTheme>("obsidian");
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
-  const [collapsed, setCollapsed] = useState<boolean>(false);
+  const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
   const [largeFont, setLargeFont] = useState<boolean>(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState<boolean>(false);
   const [online, setOnline] = useState<boolean>(true);
@@ -220,7 +220,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         setRole(savedRole);
       }
       if (window.localStorage.getItem(SIDEBAR_KEY) === "1") {
-        setCollapsed(true);
+        setSidebarOpen(true);
       }
     } catch {
       // Ignore storage limits
@@ -325,7 +325,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
   const activeMeta = navItems.find((n) => n.id === activeTab) || navItems[0];
 
   const toggleSidebar = () => {
-    setCollapsed((prev) => {
+    setSidebarOpen((prev) => {
       const next = !prev;
       try {
         window.localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0");
@@ -342,7 +342,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       dir={dir}
       data-ciq-theme={theme}
       data-ciq-app-shell="true"
-      data-sidebar-collapsed={collapsed ? "true" : "false"}
+      data-sidebar-sidebarOpen={sidebarOpen ? "true" : "false"}
       data-large-font={largeFont ? "true" : "false"}
       className="ciq-app-frame"
     >
@@ -352,18 +352,27 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       <aside className="ciq-app-sidebar" aria-label="Primary App Navigation">
         <div className="ciq-side-brand">
           <div className="ciq-app-mark" aria-hidden="true">CQ</div>
-          {!collapsed && (
+          {!sidebarOpen && (
             <div className="ciq-side-brand-text">
               <div className="ciq-side-brand-name">CarbonIQ</div>
               <div className="ciq-side-brand-ver">Climate OS · v2.1</div>
             </div>
           )}
+          <button
+            type="button"
+            onClick={() => setSidebarOpen(false)}
+            className="ciq-side-close-btn"
+            aria-label="Hide sidebar"
+            title="Hide sidebar"
+          >
+            ✕
+          </button>
         </div>
 
         <nav className="ciq-side-nav">
           {(["WORKSPACE", "INSTRUMENTS"] as const).map((group) => (
             <div key={group} className="ciq-side-group">
-              {!collapsed && <div className="ciq-side-group-label">{group}</div>}
+              {!sidebarOpen && <div className="ciq-side-group-label">{group}</div>}
               {navItems
                 .filter((i) => i.section === group)
                 .map((item) => {
@@ -375,14 +384,14 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                       title={item.label}
                       aria-current={active ? "page" : undefined}
                       data-active={active ? "true" : "false"}
-                      onClick={() => selectTab(item.id)}
+                      onClick={() => { selectTab(item.id); setSidebarOpen(false); }}
                       className="ciq-side-item"
                     >
                       <span className="ciq-side-item-left">
                         <NavIcon id={item.id} />
-                        {!collapsed && <span className="ciq-side-item-label">{item.label}</span>}
+                        {!sidebarOpen && <span className="ciq-side-item-label">{item.label}</span>}
                       </span>
-                      {!collapsed && <span className="ciq-side-item-kbd">{item.shortcut}</span>}
+                      {!sidebarOpen && <span className="ciq-side-item-kbd">{item.shortcut}</span>}
                     </button>
                   );
                 })}
@@ -392,7 +401,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
         {/* Sidebar Footer Controls */}
         <div className="ciq-side-footer">
-          {!collapsed && (
+          {!sidebarOpen && (
             <div className="ciq-side-role-toggle" role="group" aria-label="Role switcher">
               <button
                 type="button"
@@ -420,10 +429,10 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-side-util-btn"
           >
             <NavIcon id="guide" />
-            {!collapsed && <span>{t.onbGuideLabel} &amp; Playbooks</span>}
+            {!sidebarOpen && <span>{t.onbGuideLabel} &amp; Playbooks</span>}
           </button>
 
-          {!collapsed && (
+          {!sidebarOpen && (
             <div className="ciq-side-prefs">
               <div className="ciq-side-theme-row" role="group" aria-label="Theme">
                 {(
@@ -456,9 +465,10 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           <button
             type="button"
             onClick={toggleSidebar}
-            className="ciq-icon-btn ciq-desktop-only"
-            aria-label="Toggle navigation rail"
-            title="Toggle sidebar"
+            className="ciq-icon-btn"
+            aria-expanded={sidebarOpen}
+            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
           >
             <NavIcon id="menu" />
           </button>
