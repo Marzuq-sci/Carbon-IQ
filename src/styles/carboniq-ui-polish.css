@@ -334,7 +334,7 @@
     bottom: 0;
     z-index: 48;
     display: grid;
-    grid-template-columns: repeat(5, 1fr);
+    grid-template-columns: repeat(6, 1fr);
     gap: 2px;
     padding: 7px 6px calc(7px + env(safe-area-inset-bottom, 0px));
     background: var(--ciq-glass);

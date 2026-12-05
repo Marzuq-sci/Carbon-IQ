@@ -4,11 +4,13 @@ import React, { useEffect, useState } from "react";
 import "../styles/carboniq-ui-polish.css";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
+import CsvResultsWizard from "./CsvResultsWizard";
 import QuantumResearcherProPanel from "./QuantumResearcherProPanel";
 import {
   IconAtom,
   IconBrandMark,
   IconGrid,
+  IconCsvUpload,
   IconMap,
   IconPalette,
   IconPin,
@@ -24,7 +26,7 @@ import HighPrecisionWeatherEngine from "./HighPrecisionWeatherEngine";
 import GlobalCorridorPortability from "./GlobalCorridorPortability";
 import EuCbamProvenancePanel from "./EuCbamProvenancePanel";
 
-type WorkspaceTab = "map" | "weather" | "lab" | "corridors" | "mission";
+type WorkspaceTab = "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
 type ThemeKey = "harmattan" | "obsidian" | "savanna";
 
 const THEME_STORAGE = "ciq_theme";
@@ -64,6 +66,7 @@ export default function CarbonIQTabbedWorkspace({
       const savedTab = window.localStorage.getItem(TAB_STORAGE) as WorkspaceTab | null;
       if (
         savedTab === "map" ||
+        savedTab === "csv" ||
         savedTab === "weather" ||
         savedTab === "lab" ||
         savedTab === "corridors" ||
@@ -142,6 +145,13 @@ export default function CarbonIQTabbedWorkspace({
       shortLabel: t.tabMapShort,
       badge: "8-Qubit",
       icon: <IconMap size={17} />,
+    },
+    {
+      id: "csv",
+      label: "CSV Studio",
+      shortLabel: "CSV",
+      badge: "Upload→Pay",
+      icon: <IconCsvUpload size={17} />,
     },
     {
       id: "weather",
@@ -312,6 +322,10 @@ export default function CarbonIQTabbedWorkspace({
       <div className="ciq-os-panel-stage">
         <div role="tabpanel" hidden={!isVisible("map")} style={{ display: isVisible("map") ? "block" : "none" }}>
           <RegistryFaultBoundary moduleName="Interactive Maps & Qubit Corridor Explorer" storageKeysToClear={["ciq_maps_climate_state_v1"]}><CarbonIQMapsCanvas /></RegistryFaultBoundary>
+        </div>
+
+        <div role="tabpanel" hidden={!isVisible("csv")} style={{ display: isVisible("csv") ? "block" : "none" }}>
+          <CsvResultsWizard />
         </div>
 
         <div role="tabpanel" hidden={!isVisible("weather")} style={{ display: isVisible("weather") ? "block" : "none" }}>
