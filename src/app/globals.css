@@ -1,3 +1,4 @@
+@import "../styles/carboniq-ui-polish.css";
 @import "tailwindcss";
 @source "../components";
 @source "../app";

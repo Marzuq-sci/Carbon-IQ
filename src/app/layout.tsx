@@ -1,3 +1,4 @@
+import "../styles/carboniq-ui-polish.css";
 import NewUserOnboarding from "@/components/NewUserOnboarding";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
