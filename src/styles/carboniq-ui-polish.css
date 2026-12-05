@@ -521,3 +521,22 @@
   outline: 2px solid var(--ciq-accent);
   outline-offset: 2px;
 }
+
+@media (max-width: 640px) {
+  .ciq-app-topbar {
+    padding: 0 8px !important;
+    gap: 6px !important;
+  }
+  .ciq-topbar-right .ciq-inline-btn {
+    padding: 5px 8px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
+  }
+  .ciq-brand-pill {
+    padding: 5px 8px !important;
+    font-size: 13px !important;
+  }
+  .ciq-app-main {
+    padding: 12px 10px 24px !important;
+  }
+}
