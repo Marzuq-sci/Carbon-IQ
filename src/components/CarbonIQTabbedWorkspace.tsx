@@ -16,7 +16,7 @@ import EuCbamProvenancePanel from "./EuCbamProvenancePanel";
 import MissionBridgeBanner from "./MissionBridgeBanner";
 
 type WorkspaceTab = "home" | "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
-type AppTheme = "obsidian" | "harmattan" | "savanna";
+type AppTheme = "obsidian" | "harmattan" | "cobalt" | "terracotta" | "contrast";
 type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
 
 const TAB_KEY = "ciq_app_tab_v3";
@@ -212,7 +212,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         setActiveTab(savedTab);
       }
       const savedTheme = window.localStorage.getItem(THEME_KEY) as AppTheme | null;
-      if (savedTheme === "obsidian" || savedTheme === "harmattan" || savedTheme === "savanna") {
+      if (savedTheme === "obsidian" || savedTheme === "harmattan" || savedTheme === "terracotta") {
         setTheme(savedTheme);
       }
       const savedRole = window.localStorage.getItem(ROLE_KEY);
@@ -244,7 +244,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
     };
     const onTheme = (e: Event) => {
       const next = (e as CustomEvent<AppTheme>).detail;
-      if (next === "obsidian" || next === "harmattan" || next === "savanna") selectTheme(next);
+      if (next === "obsidian" || next === "harmattan" || next === "terracotta") selectTheme(next);
     };
     const onAudience = (e: Event) => {
       const next = (e as CustomEvent<AudienceRole>).detail;
@@ -439,7 +439,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                   [
                     { id: "obsidian", label: "Dark" },
                     { id: "harmattan", label: "Light" },
-                    { id: "savanna", label: "Field" },
+                    { id: "terracotta", label: "Warm" },
                   ] as const
                 ).map((opt) => (
                   <button
@@ -717,7 +717,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                   [
                     { id: "obsidian", label: "Dark" },
                     { id: "harmattan", label: "Light" },
-                    { id: "savanna", label: "Field" },
+                    { id: "terracotta", label: "Warm" },
                   ] as const
                 ).map((opt) => (
                   <button

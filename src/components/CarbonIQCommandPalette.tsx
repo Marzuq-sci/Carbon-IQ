@@ -4,7 +4,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useI18n, type LocaleCode } from "../lib/i18n";
 
 type AppTab = "home" | "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
-type AppTheme = "obsidian" | "harmattan" | "savanna";
+type AppTheme = "obsidian" | "harmattan" | "cobalt" | "terracotta" | "contrast";
 type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
 
 interface CommandItem {
@@ -111,7 +111,9 @@ export default function CarbonIQCommandPalette() {
       { id: "w-pol", group: "Workspace", label: "Switch Lens: Policymaker & Regulator", hint: "CBAM, NDCs, clean-air zones & SDGs", keywords: "role policymaker regulator government", run: () => setRole("POLICYMAKER") },
       { id: "w-dark", group: "Workspace", label: "Theme: Observatory Graphite (Dark)", hint: "Low-glare dark telemetry shell", keywords: "theme dark obsidian night graphite", run: () => setTheme("obsidian") },
       { id: "w-light", group: "Workspace", label: "Theme: Archival Paper (Light)", hint: "High-contrast daytime paper canvas", keywords: "theme light paper harmattan", run: () => setTheme("harmattan") },
-      { id: "w-eco", group: "Workspace", label: "Theme: Field Slate (Eco)", hint: "Outdoor field daylight contrast", keywords: "theme eco savanna field green", run: () => setTheme("savanna") },
+      { id: "w-cobalt", group: "Workspace", label: "Theme: Atlantic Cobalt (Blue)", hint: "Deep blue policy & map palette", keywords: "theme blue cobalt atlantic", run: () => setTheme("cobalt") },
+      { id: "w-warm", group: "Workspace", label: "Theme: Terracotta & Ochre (Warm)", hint: "Warm earth & amber palette", keywords: "theme warm terracotta ochre amber", run: () => setTheme("terracotta") },
+      { id: "w-hc", group: "Workspace", label: "Theme: High-Contrast Print", hint: "Crisp maximum-contrast text", keywords: "theme contrast accessible print", run: () => setTheme("contrast") },
     ];
 
     const cityCmds: CommandItem[] = QUICK_CITIES.map((c) => ({

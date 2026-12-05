@@ -2010,3 +2010,93 @@ body {
   border-color: var(--ciq-border);
   font-weight: 700;
 }
+
+
+/* ==========================================================================
+   Tuned Greens + Multi-Color Theme Palettes (Cobalt, Warm, High-Contrast)
+   ========================================================================== */
+:root,
+[data-ciq-theme="obsidian"] {
+  --ciq-bg: #090b0f;
+  --ciq-chrome: #0d1016;
+  --ciq-surface: #12161e;
+  --ciq-surface-alt: #181e29;
+  --ciq-ink: #f1f5f9;
+  --ciq-muted: #a6b2c4;
+  --ciq-border: #252e3e;
+  --ciq-border-strong: #374359;
+  --ciq-accent: #10b981;
+  --ciq-accent-2: #38bdf8;
+  --ciq-accent-soft: rgba(16, 185, 129, 0.13);
+  --ciq-btn-primary: #047857;
+  --ciq-signal: #34d399;
+}
+
+[data-ciq-theme="harmattan"] {
+  --ciq-bg: #f4f6f4;
+  --ciq-chrome: #fbfcfb;
+  --ciq-surface: #ffffff;
+  --ciq-surface-alt: #ebf0ec;
+  --ciq-ink: #0f1713;
+  --ciq-muted: #3f4f47;
+  --ciq-border: #d5dfd8;
+  --ciq-border-strong: #b6c5ba;
+  --ciq-accent: #14532d;
+  --ciq-accent-2: #1d4ed8;
+  --ciq-accent-soft: rgba(20, 83, 45, 0.09);
+  --ciq-btn-primary: #14532d;
+  --ciq-signal: #15803d;
+}
+
+[data-ciq-theme="cobalt"] {
+  --ciq-bg: #080d16;
+  --ciq-chrome: #0c1322;
+  --ciq-surface: #111a2e;
+  --ciq-surface-alt: #17233d;
+  --ciq-ink: #f0f6ff;
+  --ciq-muted: #9bb0cf;
+  --ciq-border: #22324d;
+  --ciq-border-strong: #324970;
+  --ciq-accent: #38bdf8;
+  --ciq-accent-2: #60a5fa;
+  --ciq-accent-soft: rgba(56, 189, 248, 0.14);
+  --ciq-btn-primary: #1d4ed8;
+  --ciq-signal: #34d399;
+}
+
+[data-ciq-theme="terracotta"] {
+  --ciq-bg: #faf5ef;
+  --ciq-chrome: #fdfaf6;
+  --ciq-surface: #ffffff;
+  --ciq-surface-alt: #f3eae0;
+  --ciq-ink: #1c1612;
+  --ciq-muted: #57483e;
+  --ciq-border: #e3d5c5;
+  --ciq-border-strong: #cbb69f;
+  --ciq-accent: #b45309;
+  --ciq-accent-2: #0f766e;
+  --ciq-accent-soft: rgba(180, 83, 9, 0.10);
+  --ciq-btn-primary: #9a3412;
+  --ciq-signal: #15803d;
+}
+
+[data-ciq-theme="contrast"] {
+  --ciq-bg: #ffffff;
+  --ciq-chrome: #ffffff;
+  --ciq-surface: #ffffff;
+  --ciq-surface-alt: #f3f4f6;
+  --ciq-ink: #000000;
+  --ciq-muted: #27272a;
+  --ciq-border: #18181b;
+  --ciq-border-strong: #000000;
+  --ciq-accent: #0f766e;
+  --ciq-accent-2: #1e3a8a;
+  --ciq-accent-soft: rgba(15, 118, 110, 0.12);
+  --ciq-btn-primary: #000000;
+  --ciq-signal: #14532d;
+}
+
+.ciq-side-theme-row {
+  grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+}
+
