@@ -2,7 +2,7 @@
 
 import { CIQ1_PUBLIC_JWK } from "./ciq1PublicKey";
 
-export type Ciq1Scope = "ALL" | "QUBIT_PRO" | "CSV_STUDIO" | "CBAM_PACK";
+export type Ciq1Scope = "ALL" | "PLANETARY_1M" | "QUBIT_PRO" | "CSV_STUDIO" | "CBAM_PACK";
 
 export interface Ciq1VoucherPayload {
   v: 1;
@@ -68,6 +68,14 @@ function getVerificationKey(): Promise<CryptoKey> {
 function scopeSatisfied(tokenScope: Ciq1Scope, required?: Ciq1Scope): boolean {
   if (!required) return true;
   if (tokenScope === "ALL") return true;
+  if (tokenScope === "PLANETARY_1M") {
+    return (
+      required === "PLANETARY_1M" ||
+      required === "QUBIT_PRO" ||
+      required === "CSV_STUDIO" ||
+      required === "CBAM_PACK"
+    );
+  }
   return tokenScope === required;
 }
 

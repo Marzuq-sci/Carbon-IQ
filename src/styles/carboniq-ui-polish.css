@@ -1613,3 +1613,233 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* 4-Tier Selector Grid & Pre-Payment Technical Dossier */
+.ciq-tier-grid {
+  margin-top: 8px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ciq-tier-card {
+  appearance: none;
+  text-align: start;
+  background: var(--ciq-bg);
+  color: var(--ciq-ink);
+  border: 1px solid var(--ciq-border);
+  border-radius: 9px;
+  padding: 13px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+.ciq-tier-card:hover {
+  border-color: var(--ciq-border-strong);
+}
+
+.ciq-tier-card[data-active="true"] {
+  border-color: var(--ciq-accent);
+  background: var(--ciq-accent-soft);
+}
+
+.ciq-tier-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.ciq-tier-num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10px;
+  font-weight: 800;
+  color: var(--ciq-accent);
+}
+
+.ciq-tier-badge {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--ciq-surface);
+  border: 1px solid var(--ciq-border);
+  color: var(--ciq-muted);
+}
+
+.ciq-tier-name {
+  font-size: 12.5px;
+  font-weight: 750;
+  line-height: 1.25;
+}
+
+.ciq-tier-price {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 15px;
+  font-weight: 800;
+  margin-top: 2px;
+}
+
+.ciq-tier-fx {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--ciq-muted);
+}
+
+.ciq-tier-scale {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  color: var(--ciq-accent);
+}
+
+.ciq-tier-cycle {
+  font-size: 10.5px;
+  color: var(--ciq-muted);
+}
+
+.ciq-dossier-box {
+  margin-top: 14px;
+  padding: 16px;
+  border-radius: 9px;
+  background: var(--ciq-bg);
+  border: 1px solid var(--ciq-border-strong);
+}
+
+.ciq-dossier-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--ciq-border);
+}
+
+.ciq-dossier-title {
+  margin: 4px 0 0;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.ciq-tier-scope-pill {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--ciq-accent-soft);
+  color: var(--ciq-accent);
+  border: 1px solid var(--ciq-border);
+}
+
+.ciq-dossier-summary {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--ciq-ink);
+}
+
+.ciq-dossier-grid {
+  margin-top: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ciq-dossier-col {
+  background: var(--ciq-surface);
+  border: 1px solid var(--ciq-border);
+  border-radius: 8px;
+  padding: 13px;
+}
+
+.ciq-dossier-subhead {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ciq-accent);
+  margin-bottom: 6px;
+}
+
+.ciq-dossier-list,
+.ciq-dossier-steps {
+  margin: 0;
+  padding-inline-start: 16px;
+  font-size: 11.5px;
+  line-height: 1.5;
+  color: var(--ciq-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.ciq-dossier-warn-list li {
+  color: var(--ciq-ink);
+}
+
+.ciq-deliverables-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.ciq-deliverable-item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: var(--ciq-bg);
+  border: 1px solid var(--ciq-border);
+  font-size: 11.5px;
+}
+
+.ciq-deliverable-item strong {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px;
+  color: var(--ciq-ink);
+}
+
+.ciq-deliverable-item span {
+  color: var(--ciq-muted);
+  line-height: 1.4;
+}
+
+.ciq-dossier-ack {
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 7px;
+  background: var(--ciq-accent-soft);
+  border: 1px solid var(--ciq-accent);
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 12px;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.ciq-dossier-ack input {
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 1040px) {
+  .ciq-tier-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 768px) {
+  .ciq-tier-grid,
+  .ciq-dossier-grid {
+    grid-template-columns: 1fr;
+  }
+}

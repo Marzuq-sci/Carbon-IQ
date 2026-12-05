@@ -16,7 +16,7 @@ function getArg(flag, fallback = "") {
   return fallback;
 }
 
-const VALID_SCOPES = ["ALL", "QUBIT_PRO", "CSV_STUDIO", "CBAM_PACK"];
+const VALID_SCOPES = ["ALL", "PLANETARY_1M", "QUBIT_PRO", "CSV_STUDIO", "CBAM_PACK"];
 const scope = getArg("--scope", "ALL").toUpperCase();
 if (!VALID_SCOPES.includes(scope)) {
   console.error(`[ERROR] Invalid --scope "${scope}". Use one of: ${VALID_SCOPES.join(", ")}`);
