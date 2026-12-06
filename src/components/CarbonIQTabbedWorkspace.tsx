@@ -484,6 +484,17 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               <span className="ciq-side-label">AkoFresh Cold Chain</span>
               <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
             </a>
+            <a
+              href="https://recycleupghana.org/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ciq-side-ext-link"
+              title="Recycle Up! Ghana (External Ecosystem Reference)"
+            >
+              <span className="ciq-tab-medallion" style={{ background: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.5)" }} aria-hidden="true">🌱</span>
+              <span className="ciq-side-label">Recycle Up! Ghana</span>
+              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            </a>
           </div>
 </aside>
 

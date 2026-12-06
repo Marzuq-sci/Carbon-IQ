@@ -664,3 +664,44 @@
     box-shadow: none !important;
   }
 }
+/* Ecosystem Directory Search Toolbar */
+.ciq-eco-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ciq-eco-search-wrap {
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.ciq-eco-search-input {
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: var(--ciq-ink, inherit);
+  background: var(--ciq-surface-alt, rgba(148, 163, 184, 0.12));
+  border: 1px solid var(--ciq-border, rgba(148, 163, 184, 0.32));
+}
+
+.ciq-eco-empty {
+  padding: 18px;
+  border-radius: 12px;
+  text-align: center;
+  border: 1px dashed var(--ciq-border, rgba(148, 163, 184, 0.35));
+}
+
+.ciq-eco-reset-btn {
+  margin-left: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+  border: 1px solid var(--ciq-border, rgba(148, 163, 184, 0.35));
+  background: transparent;
+  color: inherit;
+  font-weight: 700;
+}
