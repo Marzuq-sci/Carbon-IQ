@@ -292,3 +292,264 @@
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.14) !important;
   }
 }
+
+/* === FLUENT 2 ENTERPRISE MICRO-PHYSICS START === */
+
+/* 1. Native Browser Control Theme Sync (Scrollbars, Selects, Checkboxes) */
+:root,
+[data-ciq-theme="obsidian"],
+[data-ciq-theme="cobalt"] {
+  color-scheme: dark;
+  /* Fluent 2 Dual-Layer Shadow Ramp (Key + Ambient) */
+  --fl-shadow-2: 0 0 2px rgba(0, 0, 0, 0.24), 0 1px 2px rgba(0, 0, 0, 0.28);
+  --fl-shadow-4: 0 0 2px rgba(0, 0, 0, 0.24), 0 2px 4px rgba(0, 0, 0, 0.28);
+  --fl-shadow-8: 0 0 2px rgba(0, 0, 0, 0.24), 0 4px 8px rgba(0, 0, 0, 0.28);
+  --fl-shadow-16: 0 0 2px rgba(0, 0, 0, 0.24), 0 8px 16px rgba(0, 0, 0, 0.34);
+  /* Windows 11 Specular Control Elevation Bevel */
+  --fl-bevel-rest: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+  --fl-bevel-press: inset 0 1px 2px rgba(0, 0, 0, 0.35);
+  --fl-input-underline: rgba(255, 255, 255, 0.42);
+  --fl-row-hover: rgba(255, 255, 255, 0.045);
+  /* Fluent 2 Motion Curves & Shape Scale (4px rhythm) */
+  --fl-curve-decelerate: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fl-curve-easy: cubic-bezier(0.33, 0, 0.67, 1);
+  --fl-radius-control: 4px;
+  --fl-radius-card: 8px;
+  --fl-radius-overlay: 12px;
+}
+
+[data-ciq-theme="harmattan"],
+[data-ciq-theme="terracotta"],
+[data-ciq-theme="contrast"] {
+  color-scheme: light;
+  --fl-shadow-2: 0 0 2px rgba(0, 0, 0, 0.12), 0 1px 2px rgba(0, 0, 0, 0.14);
+  --fl-shadow-4: 0 0 2px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.14);
+  --fl-shadow-8: 0 0 2px rgba(0, 0, 0, 0.12), 0 4px 8px rgba(0, 0, 0, 0.14);
+  --fl-shadow-16: 0 0 2px rgba(0, 0, 0, 0.12), 0 8px 16px rgba(0, 0, 0, 0.16);
+  --fl-bevel-rest: inset 0 -1px 0 rgba(15, 23, 42, 0.16);
+  --fl-bevel-press: inset 0 1px 2px rgba(15, 23, 42, 0.12);
+  --fl-input-underline: rgba(15, 23, 42, 0.42);
+  --fl-row-hover: rgba(15, 23, 42, 0.035);
+  --fl-curve-decelerate: cubic-bezier(0.1, 0.9, 0.2, 1);
+  --fl-curve-easy: cubic-bezier(0.33, 0, 0.67, 1);
+  --fl-radius-control: 4px;
+  --fl-radius-card: 8px;
+  --fl-radius-overlay: 12px;
+}
+
+/* 2. Machined Specular Buttons & Pressed Elevation Drops */
+.ciq-inline-btn,
+.ciq-cmd-btn,
+.ciq-cmd-trigger,
+.ciq-search-btn,
+.ciq-topbar-search,
+.ciq-eco-link-btn,
+.ciq-eco-cta-secondary,
+.ciq-eco-filter-btn,
+.ciq-res-filter-btn {
+  border-radius: var(--fl-radius-control) !important;
+  box-shadow: var(--fl-shadow-2), var(--fl-bevel-rest) !important;
+  transition:
+    background-color 140ms var(--fl-curve-decelerate),
+    border-color 140ms var(--fl-curve-decelerate),
+    box-shadow 140ms var(--fl-curve-decelerate),
+    transform 100ms var(--fl-curve-easy) !important;
+}
+
+.ciq-inline-btn:hover,
+.ciq-cmd-btn:hover,
+.ciq-cmd-trigger:hover,
+.ciq-eco-link-btn:hover,
+.ciq-eco-cta-secondary:hover {
+  box-shadow: var(--fl-shadow-4), var(--fl-bevel-rest) !important;
+}
+
+.ciq-inline-btn:active,
+.ciq-cmd-btn:active,
+.ciq-eco-link-btn:active,
+.ciq-eco-cta-primary:active,
+.ciq-res-cta-primary:active {
+  transform: scale(0.985) !important;
+  box-shadow: var(--fl-bevel-press) !important;
+}
+
+.ciq-eco-cta-primary,
+.ciq-res-cta-primary,
+.ciq-ecocycle-top-link {
+  border-radius: var(--fl-radius-control) !important;
+  box-shadow: var(--fl-shadow-4), inset 0 1px 0 rgba(255, 255, 255, 0.18) !important;
+}
+
+/* 3. Fluent 2 Signature Bottom-Stroke Inputs & Selects */
+.ciq-view-stage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+.ciq-view-stage select,
+.ciq-view-stage textarea,
+.ciq-eco-search-input {
+  border-radius: var(--fl-radius-control) !important;
+  border: 1px solid var(--fl-stroke-strong) !important;
+  background: var(--fl-card) !important;
+  color: var(--fl-ink) !important;
+  box-shadow: inset 0 -1px 0 var(--fl-input-underline) !important;
+  transition:
+    border-color 140ms var(--fl-curve-decelerate),
+    box-shadow 160ms var(--fl-curve-decelerate),
+    background-color 140ms var(--fl-curve-decelerate) !important;
+}
+
+.ciq-view-stage input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):focus,
+.ciq-view-stage select:focus,
+.ciq-view-stage textarea:focus,
+.ciq-eco-search-input:focus {
+  outline: none !important;
+  border-color: var(--fl-stroke-strong) !important;
+  box-shadow: inset 0 -2px 0 var(--fl-accent) !important;
+}
+
+/* 4. Consistent Card Radii & Dual-Layer Elevation */
+.ciq-dash-kpi-grid > *,
+.ciq-launcher-grid > *,
+.ciq-onb-strip,
+.ciq-page-banner,
+.ciq-eco-card {
+  border-radius: var(--fl-radius-card) !important;
+  box-shadow: var(--fl-shadow-4), var(--fl-bevel-rest) !important;
+}
+
+.ciq-eco-hub,
+.ciq-res-hub {
+  border-radius: var(--fl-radius-overlay) !important;
+  box-shadow: var(--fl-shadow-8) !important;
+}
+
+.ciq-launcher-grid > button:hover,
+.ciq-launcher-grid > a:hover,
+.ciq-eco-card:hover {
+  transform: translateY(-1px) !important;
+  box-shadow: var(--fl-shadow-16), var(--fl-bevel-rest) !important;
+}
+
+/* 5. Fluent 2 Top-Level View Fade Choreography */
+@keyframes ciqFluentEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ciq-view-stage > * {
+  animation: ciqFluentEnter 180ms var(--fl-curve-decelerate) both;
+}
+
+/* 6. Power BI / Azure Portal Style Data Tables */
+.ciq-view-stage table {
+  border-collapse: separate;
+  border-spacing: 0;
+  border: 1px solid var(--fl-stroke);
+  border-radius: var(--fl-radius-card);
+  overflow: hidden;
+  background: var(--fl-card);
+}
+
+.ciq-view-stage thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: var(--fl-mica) !important;
+  color: var(--fl-ink-muted) !important;
+  font-size: 12.5px !important;
+  font-weight: 600 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--fl-stroke-strong) !important;
+  padding: 10px 12px !important;
+}
+
+.ciq-view-stage tbody td {
+  border-bottom: 1px solid var(--fl-stroke) !important;
+  padding: 10px 12px !important;
+  transition: background-color 110ms ease;
+}
+
+.ciq-view-stage tbody tr:last-child td {
+  border-bottom: none !important;
+}
+
+.ciq-view-stage tbody tr:hover td {
+  background: var(--fl-row-hover) !important;
+}
+
+/* 7. Container-Aware Main Stage & Zero-Shift Windows 11 Scrollbars (Desktop) */
+@media (min-width: 901px) {
+  .ciq-app-main {
+    container-type: inline-size;
+    container-name: ciq-stage;
+    scrollbar-gutter: stable;
+  }
+
+  .ciq-app-main::-webkit-scrollbar,
+  .ciq-app-sidebar::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  .ciq-app-main::-webkit-scrollbar-track,
+  .ciq-app-sidebar::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .ciq-app-main::-webkit-scrollbar-thumb,
+  .ciq-app-sidebar::-webkit-scrollbar-thumb {
+    background: var(--fl-stroke-strong);
+    border-radius: 999px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+  }
+
+  .ciq-app-main::-webkit-scrollbar-thumb:hover,
+  .ciq-app-sidebar::-webkit-scrollbar-thumb:hover {
+    background: var(--fl-ink-muted);
+    background-clip: content-box;
+  }
+}
+
+/* Automatically tighten grids cleanly when the 272px sidebar narrows the main stage */
+@container ciq-stage (max-width: 860px) {
+  .ciq-dash-kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+  .ciq-eco-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@container ciq-stage (max-width: 560px) {
+  .ciq-dash-kpi-grid,
+  .ciq-launcher-grid,
+  .ciq-eco-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+  }
+}
+
+/* 8. Windows High Contrast Mode (Enterprise Accessibility) */
+@media (forced-colors: active) {
+  .ciq-app-topbar,
+  .ciq-app-sidebar,
+  .ciq-dash-kpi-grid > *,
+  .ciq-launcher-grid > *,
+  .ciq-eco-card,
+  .ciq-inline-btn,
+  .ciq-page-link-btn[data-active="true"] {
+    border: 1px solid ButtonText !important;
+    forced-color-adjust: auto;
+  }
+
+  .ciq-page-link-btn[data-active="true"]::after,
+  .ciq-app-sidebar .ciq-side-item[data-active="true"]::before {
+    background: Highlight !important;
+  }
+}
+/* === FLUENT 2 ENTERPRISE MICRO-PHYSICS END === */
