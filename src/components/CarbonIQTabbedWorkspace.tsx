@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import ResearchEcosystemHub from "./ResearchEcosystemHub";
 import EcoCycleEcosystemHub from "./EcoCycleEcosystemHub";
 import CarbonIQTabIcon from "./CarbonIQTabIcons";
 import { useI18n } from "../lib/i18n";
@@ -496,6 +497,41 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
             </a>
           </div>
+
+          <div className="ciq-side-eco-section ciq-side-research-eco">
+            <div className="ciq-side-eco-heading">Research &amp; Compute</div>
+            <a
+              href="#view=lab"
+              className="ciq-side-ext-link"
+              title="Open Monte Carlo, QUBO & Scientific Compute Ecosystem"
+            >
+              <span className="ciq-tab-medallion" style={{ background: "rgba(168,85,247,0.18)", borderColor: "rgba(168,85,247,0.5)" }} aria-hidden="true">⚛</span>
+              <span className="ciq-side-label">Research Ecosystem</span>
+              <span className="ciq-side-ext-arrow" aria-hidden="true">→</span>
+            </a>
+            <a
+              href="https://colab.research.google.com/github/Marzuq-sci/carboniq-ecocycle-benchmarks/blob/main/notebooks/CarbonIQ_Explorer.ipynb"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ciq-side-ext-link"
+              title="Launch CarbonIQ Monte Carlo & QUBO Explorer on Google Colab GPU"
+            >
+              <span className="ciq-tab-medallion" style={{ background: "rgba(56,189,248,0.18)", borderColor: "rgba(56,189,248,0.5)" }} aria-hidden="true">∑</span>
+              <span className="ciq-side-label">Colab GPU Explorer</span>
+              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="https://github.com/Marzuq-sci/carboniq-ecocycle-benchmarks"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ciq-side-ext-link"
+              title="CarbonIQ-EcoCycle Reproducible Benchmarks Repository"
+            >
+              <span className="ciq-tab-medallion" style={{ background: "rgba(99,102,241,0.18)", borderColor: "rgba(99,102,241,0.5)" }} aria-hidden="true">{}</span>
+              <span className="ciq-side-label">Benchmarks Repo</span>
+              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
 </aside>
 
       {/* 2. Compact 46px Native App Title & Command Bar */}
@@ -622,7 +658,10 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
           <div role="tabpanel" hidden={activeTab !== "lab"} style={{ display: activeTab === "lab" ? "block" : "none" }}>
               <ClimateScienceLabWorkbench />
+              <>
               <QuantumResearcherProPanel />
+              <ResearchEcosystemHub />
+            </>
               {children}
           </div>
 
