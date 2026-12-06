@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import CarbonIQFluentCommandPalette from "./CarbonIQFluentCommandPalette";
+import CarbonIQFluentBreadcrumb from "./CarbonIQFluentBreadcrumb";
+import CarbonIQGlobeFluentHud from "./CarbonIQGlobeFluentHud";
 import CarbonIQMobileDock from "./CarbonIQMobileDock";
 import ResearchEcosystemHub from "./ResearchEcosystemHub";
 import EcoCycleEcosystemHub from "./EcoCycleEcosystemHub";
@@ -641,6 +644,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
       {/* 3. Independently Scrollable Application Viewport */}
       <main id="ciq-main-viewport" className="ciq-app-viewport">
+            <CarbonIQFluentBreadcrumb activeTab={activeTab} onSelect={(id) => selectTab(id)} />
+            {activeTab === "map" && <CarbonIQGlobeFluentHud onSelect={(id) => selectTab(id)} />}
+
         <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
             <>
@@ -832,6 +838,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       {/* 7. Global Ctrl+K Command Palette */}
       <CarbonIQCommandPalette />
       <AppAccessDrawer />
+      <CarbonIQFluentCommandPalette activeTab={activeTab} onSelect={(id) => selectTab(id)} />
       <CarbonIQMobileDock activeTab={activeTab} onSelect={(id) => selectTab(id)} />
 
     </div>
