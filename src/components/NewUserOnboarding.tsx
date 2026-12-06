@@ -207,7 +207,7 @@ export default function NewUserOnboarding() {
       dir={dir}
       data-ciq-onboarding-hub="true"
       className="ciq-cmd-backdrop"
-      role="dialog"
+      role="dialog" data-ciq-quickstart="true"
       aria-modal="true"
       aria-labelledby="ciq-onboarding-title"
       onClick={handleClose}

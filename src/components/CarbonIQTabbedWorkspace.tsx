@@ -1,10 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
-import CarbonIQGuidedSublinks from "./CarbonIQGuidedSublinks";
 import CarbonIQFluentCommandPalette from "./CarbonIQFluentCommandPalette";
-import CarbonIQFluentBreadcrumb from "./CarbonIQFluentBreadcrumb";
-import CarbonIQGlobeFluentHud from "./CarbonIQGlobeFluentHud";
 import CarbonIQMobileDock from "./CarbonIQMobileDock";
 import ResearchEcosystemHub from "./ResearchEcosystemHub";
 import EcoCycleEcosystemHub from "./EcoCycleEcosystemHub";
@@ -433,7 +430,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           <button
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }))}
-            title="Onboarding & Playbooks (?)"
+            title="Quick Start & Playbooks (?)"
             className="ciq-side-util-btn"
           >
             <NavIcon id="guide" />
@@ -612,7 +609,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-inline-btn"
             title="Open onboarding guide for any user"
           >
-            Onboarding
+            Quick Start
           </button>
           <button
             type="button"
@@ -635,8 +632,8 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             type="button"
             onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }))}
             className="ciq-icon-btn"
-            aria-label="Open Onboarding Guide"
-            title="Onboarding & Workflows (?)"
+            aria-label="Open Quick Start Guide"
+            title="Quick Start & Workflows (?)"
           >
             <NavIcon id="guide" />
           </button>
@@ -645,11 +642,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
       {/* 3. Independently Scrollable Application Viewport */}
       <main id="ciq-main-viewport" className="ciq-app-viewport">
-            <CarbonIQFluentBreadcrumb activeTab={activeTab} onSelect={(id) => selectTab(id)} />
-            <CarbonIQGuidedSublinks activeTab={activeTab} onSelect={(id) => selectTab(id)} />
-            {activeTab === "map" && <CarbonIQGlobeFluentHud onSelect={(id) => selectTab(id)} />}
-
-        <div className="ciq-app-stage">
+            <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
             <>
               <CarbonIQHomePage />
