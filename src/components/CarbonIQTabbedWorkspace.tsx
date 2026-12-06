@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import CarbonIQAccraOperationsHub from "./CarbonIQAccraOperationsHub";
+import CarbonIQQuboSitingPanel from "./CarbonIQQuboSitingPanel";
 import CarbonIQThemeToggle from "./CarbonIQThemeToggle";
 import CarbonIQPipelineContractModal from "./CarbonIQPipelineContractModal";
 import CarbonIQFluentCommandPalette from "./CarbonIQFluentCommandPalette";
@@ -656,6 +658,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
             <>
+              <CarbonIQAccraOperationsHub onSelectTab={(id) => selectTab(id as never)} />
               <CarbonIQHomePage />
               <EcoCycleEcosystemHub />
             </>
@@ -673,6 +676,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               <ClimateScienceLabWorkbench />
               <>
               <QuantumResearcherProPanel />
+              <CarbonIQQuboSitingPanel />
               <ResearchEcosystemHub />
             </>
               {children}

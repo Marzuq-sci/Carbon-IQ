@@ -1066,3 +1066,308 @@ html[data-ciq-mode="dark"] .ciq-app-frame {
   font-size: 14px;
 }
 /* === LIGHT-DARK TOGGLE & PIPELINE SPECS MODAL END === */
+
+/* === GRAND ACCRA OPERATIONS & Q-ENERGIC SITING START === */
+.ciq-grand-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px 20px;
+  border-radius: 10px;
+  background: var(--ciq-calm-surface, #1c222d);
+  color: var(--ciq-calm-ink, #f4f6fa);
+  border: 1.5px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.28));
+}
+
+.ciq-grand-header {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ciq-grand-kicker {
+  display: inline-block;
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--ciq-calm-accent, #38bdf8);
+  margin-bottom: 3px;
+}
+
+.ciq-grand-title {
+  margin: 0 0 4px;
+  font-size: clamp(1.18rem, 1.8vw, 1.5rem);
+  font-weight: 750;
+  line-height: 1.28;
+  color: var(--ciq-calm-ink, #f4f6fa);
+}
+
+.ciq-grand-subhead {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--ciq-calm-ink, #f4f6fa);
+}
+
+.ciq-grand-muted {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ciq-calm-muted, #cbd5e1);
+}
+
+.ciq-grand-small {
+  font-size: 12.5px;
+  color: var(--ciq-calm-muted, #cbd5e1);
+}
+
+.ciq-grand-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+
+.ciq-grand-tab {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.3));
+  background: var(--ciq-calm-card, #222937);
+  color: var(--ciq-calm-ink, #f4f6fa);
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ciq-grand-tab[data-active="true"] {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.ciq-grand-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ciq-grand-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ciq-grand-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ciq-grand-grid-2 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+  gap: 12px;
+}
+
+.ciq-grand-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+}
+
+.ciq-grand-fault-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(215px, 1fr));
+  gap: 8px;
+}
+
+.ciq-grand-fault-btn {
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 7px;
+  border: 1.5px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.28));
+  background: var(--ciq-calm-card, #222937);
+  color: var(--ciq-calm-ink, #f4f6fa);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ciq-grand-fault-btn[data-active="true"] {
+  border-color: var(--ciq-calm-accent, #38bdf8);
+  background: var(--ciq-calm-hover, #293243);
+}
+
+.ciq-grand-banner {
+  padding: 13px 15px;
+  border-radius: 8px;
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.28));
+  border-left-width: 5px;
+  background: var(--ciq-calm-card, #222937);
+}
+
+.ciq-gb-lane-ok { border-left-color: #10b981; }
+.ciq-gb-lane-hv { border-left-color: #f43f5e; }
+
+.ciq-grand-box {
+  padding: 14px 15px;
+  border-radius: 8px;
+  background: var(--ciq-calm-card, #222937);
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.26));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.ciq-grand-box h4 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--ciq-calm-ink, #f4f6fa);
+}
+
+.ciq-grand-hub-item {
+  padding: 9px 11px;
+  border-radius: 6px;
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.25));
+  background: var(--ciq-calm-surface, #1c222d);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ciq-grand-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 14px;
+}
+
+.ciq-grand-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.ciq-grand-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  width: fit-content;
+}
+
+.ciq-gb-ok { background: rgba(16, 185, 129, 0.16); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.45); }
+.ciq-gb-hv { background: rgba(244, 63, 94, 0.16); color: #f43f5e; border: 1px solid rgba(244, 63, 94, 0.45); }
+.ciq-gb-warn { background: rgba(245, 158, 11, 0.16); color: #f59e0b; border: 1px solid rgba(245, 158, 11, 0.45); }
+
+html[data-ciq-mode="light"] .ciq-gb-ok { color: #047857; }
+html[data-ciq-mode="light"] .ciq-gb-hv { color: #be123c; }
+html[data-ciq-mode="light"] .ciq-gb-warn { color: #b45309; }
+
+.ciq-grand-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 12.5px;
+  font-weight: 600;
+  flex: 1 1 170px;
+}
+
+.ciq-grand-field input,
+.ciq-grand-field select {
+  padding: 7px 10px;
+  border-radius: 5px;
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.35));
+  background: var(--ciq-calm-surface, #1c222d);
+  color: var(--ciq-calm-ink, #f4f6fa);
+  font-size: 14px;
+}
+
+.ciq-grand-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 7px 12px;
+  border-radius: 5px;
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.35));
+  background: var(--ciq-calm-surface, #1c222d);
+  color: var(--ciq-calm-ink, #f4f6fa);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ciq-grand-btn:hover { background: var(--ciq-calm-hover, #293243); }
+.ciq-gbtn-primary { background: #0284c7; color: #ffffff; border-color: transparent; }
+.ciq-gbtn-green { background: #0f766e; color: #ffffff; border-color: transparent; }
+
+.ciq-grand-pill {
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.35));
+  background: var(--ciq-calm-surface, #1c222d);
+  color: var(--ciq-calm-ink, #f4f6fa);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ciq-grand-pill[data-active="true"] {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.ciq-grand-kpi {
+  font-size: 1.38rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--ciq-calm-ink, #f4f6fa);
+}
+
+.ciq-grand-divider {
+  height: 1px;
+  background: var(--ciq-calm-border, rgba(148, 163, 184, 0.24));
+  margin: 4px 0;
+}
+
+.ciq-grand-table-wrap { width: 100%; overflow-x: auto; }
+.ciq-grand-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ciq-grand-table th,
+.ciq-grand-table td {
+  text-align: left;
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--ciq-calm-border, rgba(148, 163, 184, 0.24));
+  vertical-align: top;
+}
+
+.ciq-grand-table th {
+  font-size: 11.5px;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ciq-calm-muted, #94a3b8);
+}
+
+@media (max-width: 720px) {
+  .ciq-grand-wrap { padding: 14px; }
+  .ciq-grand-grid-2,
+  .ciq-grand-grid-3,
+  .ciq-grand-fault-grid { grid-template-columns: minmax(0, 1fr); }
+}
+/* === GRAND ACCRA OPERATIONS & Q-ENERGIC SITING END === */
