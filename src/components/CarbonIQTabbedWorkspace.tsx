@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import CarbonIQMobileDock from "./CarbonIQMobileDock";
 import ResearchEcosystemHub from "./ResearchEcosystemHub";
 import EcoCycleEcosystemHub from "./EcoCycleEcosystemHub";
 import CarbonIQTabIcon from "./CarbonIQTabIcons";
@@ -831,6 +832,8 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       {/* 7. Global Ctrl+K Command Palette */}
       <CarbonIQCommandPalette />
       <AppAccessDrawer />
+      <CarbonIQMobileDock activeTab={activeTab} onSelect={(id) => selectTab(id)} />
+
     </div>
   );
 }
