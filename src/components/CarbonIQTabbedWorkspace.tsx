@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import EcoCycleEcosystemHub from "./EcoCycleEcosystemHub";
 import CarbonIQTabIcon from "./CarbonIQTabIcons";
 import { useI18n } from "../lib/i18n";
 import LanguageSwitcher from "./LanguageSwitcher";
@@ -387,7 +388,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                       data-active={active ? "true" : "false"}
                       onClick={() => { selectTab(item.id); setSidebarOpen(false); }}
                       className="ciq-side-item"
-                     data-tab={item.id}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
+                     data-tab={item.id} aria-label={item.label || item.shortLabel}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
                       <span className="ciq-side-item-left">
                         <NavIcon id={item.id} />
                         {!sidebarOpen && <span className="ciq-side-item-label">{item.label}</span>}
@@ -458,7 +459,33 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             </div>
           )}
         </div>
-      </aside>
+      
+          <div className="ciq-side-eco-section">
+            <div className="ciq-side-eco-heading">Connected Ecosystem</div>
+            <a
+              href="https://eco-cycle-app-iota.vercel.app/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ciq-side-ext-link"
+              title="Open EcoCycle Sister App"
+            >
+              <span className="ciq-tab-medallion" style={{ background: "rgba(16,185,129,0.18)", borderColor: "rgba(16,185,129,0.5)" }} aria-hidden="true">♻</span>
+              <span className="ciq-side-label">EcoCycle App</span>
+              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            </a>
+            <a
+              href="https://www.akofresh.com/"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="ciq-side-ext-link"
+              title="AkoFresh Solar Cold Chain (External Ecosystem Reference)"
+            >
+              <span className="ciq-tab-medallion" style={{ background: "rgba(245,158,11,0.18)", borderColor: "rgba(245,158,11,0.5)" }} aria-hidden="true">❄</span>
+              <span className="ciq-side-label">AkoFresh Cold Chain</span>
+              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            </a>
+          </div>
+</aside>
 
       {/* 2. Compact 46px Native App Title & Command Bar */}
       <header className="ciq-app-topbar">
@@ -485,7 +512,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                 data-active={activeTab === item.id ? "true" : "false"}
                 onClick={() => selectTab(item.id)}
                 className="ciq-page-link-btn"
-               data-tab={item.id}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
+               data-tab={item.id} title={item.label || item.shortLabel} aria-label={item.label || item.shortLabel}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
                 {item.shortLabel}
               </button>
             ))}
@@ -508,6 +535,16 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         </button>
 
         <div className="ciq-topbar-right">
+          <a
+            href="https://eco-cycle-app-iota.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ciq-ecocycle-top-link"
+            title="Open EcoCycle AI Waste Scanner & Circular Marketplace"
+          >
+            <span aria-hidden="true">♻</span>
+            <span>EcoCycle ↗</span>
+          </a>
           <button
             type="button"
             aria-pressed={largeFont}
@@ -558,7 +595,10 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       <main id="ciq-main-viewport" className="ciq-app-viewport">
         <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
-            <CarbonIQHomePage />
+            <>
+              <CarbonIQHomePage />
+              <EcoCycleEcosystemHub />
+            </>
           </div>
 
           <div role="tabpanel" hidden={activeTab !== "map"} style={{ display: activeTab === "map" ? "block" : "none" }}>
