@@ -824,3 +824,137 @@
     box-shadow: none !important;
   }
 }
+
+/* === MOBILE VIEWPORT & TOPBAR HOTFIX START === */
+html,
+body {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
+}
+
+.ciq-app-frame {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow-x: clip !important;
+}
+
+.ciq-app-main,
+.ciq-view-stage,
+.ciq-view-stage > * {
+  min-width: 0 !important;
+  max-width: 100% !important;
+}
+
+.ciq-view-stage {
+  overflow-x: clip;
+}
+
+/* Only reserve 272px sidebar width when the sidebar is actually open */
+.ciq-app-frame[data-sidebar-open="false"] .ciq-app-sidebar,
+.ciq-app-frame[data-collapsed="true"] .ciq-app-sidebar {
+  min-width: 0 !important;
+  width: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  overflow: hidden !important;
+}
+
+@media (max-width: 900px) {
+  /* Keep topbar strictly 100% viewport width & horizontally swipeable so ☰ + tabs never crush to 0px */
+  .ciq-app-topbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none !important;
+    padding: 6px 10px !important;
+    gap: 8px !important;
+  }
+
+  .ciq-app-topbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .ciq-topbar-left,
+  .ciq-page-links,
+  .ciq-app-topbar nav,
+  .ciq-topbar-center,
+  .ciq-topbar-right {
+    flex: 0 0 auto !important;
+    overflow: visible !important;
+  }
+
+  .ciq-page-links,
+  .ciq-app-topbar nav {
+    padding: 2px 4px !important;
+  }
+
+  .ciq-topbar-right {
+    padding-left: 8px !important;
+    margin-left: auto !important;
+  }
+
+  .ciq-app-frame[data-sidebar-open="true"] .ciq-app-sidebar {
+    min-width: 0 !important;
+    width: min(272px, 84vw) !important;
+  }
+}
+
+@media (max-width: 720px) {
+  .ciq-app-frame,
+  .ciq-view-stage {
+    font-size: 15px !important;
+    line-height: 1.55 !important;
+  }
+
+  .ciq-app-main {
+    width: 100% !important;
+    padding: 12px 12px 92px !important;
+  }
+
+  .ciq-view-stage h1 {
+    font-size: clamp(1.22rem, 5.2vw, 1.5rem) !important;
+  }
+
+  .ciq-view-stage h2 {
+    font-size: clamp(1.08rem, 4.4vw, 1.3rem) !important;
+  }
+
+  /* Stop wide cards, grids, spotlights, SVGs, or tables from pushing viewport width past 100% */
+  .ciq-dash-kpi-grid,
+  .ciq-launcher-grid,
+  .ciq-eco-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 12px !important;
+  }
+
+  .ciq-eco-spotlight,
+  .ciq-res-spotlight {
+    padding: 14px !important;
+  }
+
+  .ciq-eco-spotlight-copy,
+  .ciq-eco-spotlight-actions,
+  .ciq-eco-search-wrap {
+    flex: 1 1 100% !important;
+    max-width: 100% !important;
+    width: 100% !important;
+  }
+
+  .ciq-view-stage svg {
+    max-width: 100%;
+    height: auto;
+  }
+
+  .ciq-view-stage table,
+  .ciq-view-stage pre {
+    display: block;
+    max-width: 100%;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+/* === MOBILE VIEWPORT & TOPBAR HOTFIX END === */
