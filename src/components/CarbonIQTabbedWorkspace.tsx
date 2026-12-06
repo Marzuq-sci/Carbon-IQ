@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import CarbonIQGuidedSublinks from "./CarbonIQGuidedSublinks";
 import CarbonIQFluentCommandPalette from "./CarbonIQFluentCommandPalette";
 import CarbonIQFluentBreadcrumb from "./CarbonIQFluentBreadcrumb";
 import CarbonIQGlobeFluentHud from "./CarbonIQGlobeFluentHud";
@@ -645,6 +646,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       {/* 3. Independently Scrollable Application Viewport */}
       <main id="ciq-main-viewport" className="ciq-app-viewport">
             <CarbonIQFluentBreadcrumb activeTab={activeTab} onSelect={(id) => selectTab(id)} />
+            <CarbonIQGuidedSublinks activeTab={activeTab} onSelect={(id) => selectTab(id)} />
             {activeTab === "map" && <CarbonIQGlobeFluentHud onSelect={(id) => selectTab(id)} />}
 
         <div className="ciq-app-stage">
