@@ -1333,3 +1333,117 @@
   }
 }
 /* === GUIDED CONTEXTUAL SUBLINKS END === */
+
+/* === QUICK START HIGH-CONTRAST FIX START === */
+/* Dark Themes (obsidian, cobalt) — Solid High-Contrast Surface */
+:root,
+[data-ciq-theme="obsidian"],
+[data-ciq-theme="cobalt"] {
+  --qs-bg: #111827;
+  --qs-surface: #1e293b;
+  --qs-ink: #f8fafc;
+  --qs-ink-2: #e2e8f0;
+  --qs-border: #475569;
+  --qs-btn-bg: #2563eb;
+  --qs-btn-ink: #ffffff;
+  --qs-btn-sec-bg: #1f2937;
+  --qs-btn-sec-ink: #f8fafc;
+}
+
+/* Light Themes (harmattan, terracotta, contrast) — Solid Crisp White Surface */
+[data-ciq-theme="harmattan"],
+[data-ciq-theme="terracotta"],
+[data-ciq-theme="contrast"] {
+  --qs-bg: #ffffff;
+  --qs-surface: #f1f5f9;
+  --qs-ink: #0f172a;
+  --qs-ink-2: #1e293b;
+  --qs-border: #64748b;
+  --qs-btn-bg: #0f4c81;
+  --qs-btn-ink: #ffffff;
+  --qs-btn-sec-bg: #e2e8f0;
+  --qs-btn-sec-ink: #0f172a;
+}
+
+/* 1. Inline Quick Start Strip (.ciq-onb-strip) */
+.ciq-onb-strip {
+  background: var(--qs-bg) !important;
+  color: var(--qs-ink) !important;
+  border: 1.5px solid var(--qs-border) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.18) !important;
+}
+
+.ciq-onb-strip h1,
+.ciq-onb-strip h2,
+.ciq-onb-strip h3,
+.ciq-onb-strip strong {
+  color: var(--qs-ink) !important;
+  opacity: 1 !important;
+}
+
+.ciq-onb-strip p,
+.ciq-onb-strip span,
+.ciq-onb-strip li,
+.ciq-onb-strip small {
+  color: var(--qs-ink-2) !important;
+  opacity: 1 !important;
+}
+
+.ciq-onb-strip button,
+.ciq-onb-strip a {
+  background: var(--qs-btn-sec-bg) !important;
+  color: var(--qs-btn-sec-ink) !important;
+  border: 1px solid var(--qs-border) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+.ciq-onb-strip button:first-of-type {
+  background: var(--qs-btn-bg) !important;
+  color: var(--qs-btn-ink) !important;
+  border-color: transparent !important;
+}
+
+/* 2. Quick Start Modal Dialog (NewUserOnboarding.tsx) */
+[data-ciq-quickstart="true"] {
+  background: rgba(2, 6, 23, 0.76) !important;
+}
+
+[data-ciq-quickstart="true"] > div {
+  background: var(--qs-bg) !important;
+  color: var(--qs-ink) !important;
+  border: 2px solid var(--qs-border) !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55) !important;
+}
+
+[data-ciq-quickstart="true"] h1,
+[data-ciq-quickstart="true"] h2,
+[data-ciq-quickstart="true"] h3,
+[data-ciq-quickstart="true"] strong {
+  color: var(--qs-ink) !important;
+  opacity: 1 !important;
+}
+
+[data-ciq-quickstart="true"] p,
+[data-ciq-quickstart="true"] li,
+[data-ciq-quickstart="true"] label,
+[data-ciq-quickstart="true"] span {
+  color: var(--qs-ink-2) !important;
+  opacity: 1 !important;
+}
+
+[data-ciq-quickstart="true"] button {
+  background: var(--qs-btn-sec-bg) !important;
+  color: var(--qs-btn-sec-ink) !important;
+  border: 1.5px solid var(--qs-border) !important;
+  font-weight: 700 !important;
+  opacity: 1 !important;
+}
+
+[data-ciq-quickstart="true"] button[aria-pressed="true"],
+[data-ciq-quickstart="true"] button[data-primary="true"] {
+  background: var(--qs-btn-bg) !important;
+  color: var(--qs-btn-ink) !important;
+  border-color: var(--qs-btn-bg) !important;
+}
+/* === QUICK START HIGH-CONTRAST FIX END === */

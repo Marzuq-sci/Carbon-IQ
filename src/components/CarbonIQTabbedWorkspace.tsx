@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useCallback, useEffect, useState } from "react";
+import CarbonIQThemeToggle from "./CarbonIQThemeToggle";
+import CarbonIQPipelineContractModal from "./CarbonIQPipelineContractModal";
 import CarbonIQFluentCommandPalette from "./CarbonIQFluentCommandPalette";
 import CarbonIQMobileDock from "./CarbonIQMobileDock";
 import ResearchEcosystemHub from "./ResearchEcosystemHub";
@@ -584,6 +586,15 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         </button>
 
         <div className="ciq-topbar-right">
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent("ciq-open-specs-modal", { detail: { tab: "formats" } }))}
+            className="ciq-inline-btn ciq-specs-top-btn"
+            title="View Pipeline Claims, CSV/QUBO File Formats, Models & 10 Free Evaluation Passes"
+          >
+            Specs · 10 Free
+          </button>
+          <CarbonIQThemeToggle />
           <a
             href="https://eco-cycle-app-iota.vercel.app/"
             target="_blank"
@@ -834,6 +845,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       <CarbonIQCommandPalette />
       <AppAccessDrawer />
       <CarbonIQFluentCommandPalette activeTab={activeTab} onSelect={(id) => selectTab(id)} />
+      <CarbonIQPipelineContractModal />
       <CarbonIQMobileDock activeTab={activeTab} onSelect={(id) => selectTab(id)} />
 
     </div>
