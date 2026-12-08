@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import CarbonIQTabIcon from "./CarbonIQTabIcons";
 
 export type AppNavTarget = "map" | "csv" | "weather" | "lab" | "corridors" | "mission";
 type RegionId = "AFRICA" | "GLOBAL" | "EUROPE" | "AMERICAS" | "ASIA_PACIFIC" | "MENA";
@@ -76,7 +77,7 @@ export default function CarbonIQHomePage({
         <h1>Climate, mobility, and optimization tools.</h1>
         <p>
           Explore street-level corridors in 3D, run client-side emissions and QUBO workloads,
-          triage EV operations, or audit CBAM batches—all in one offline-ready workspace.
+          triage EV operations, or audit CBAM batches in one offline-ready workspace.
         </p>
       </div>
 
@@ -98,13 +99,13 @@ export default function CarbonIQHomePage({
         <button type="button" className="ciq-tool-card" onClick={() => navigate("map")}>
           <div>
             <div className="ciq-tool-card-top">
-              <span className="ciq-tool-tag">Spatial</span>
-              <span className="ciq-tool-arrow" aria-hidden="true">→</span>
+              <span className="ciq-tool-icon-badge"><CarbonIQTabIcon id="map" size={18} /></span>
+              <span className="ciq-tool-arrow" aria-hidden="true"><CarbonIQTabIcon id="arrow-right" size={16} /></span>
             </div>
             <h2>3D Earth &amp; Street Explorer</h2>
             <p>
               Inspect global cities, satellite and dark basemaps, pinpoint GPS coordinates,
-              and toggle live corridor and particulate overlays.
+              and toggle corridor and particulate overlays.
             </p>
           </div>
           <div className="ciq-tool-meta">
@@ -120,8 +121,8 @@ export default function CarbonIQHomePage({
         >
           <div>
             <div className="ciq-tool-card-top">
-              <span className="ciq-tool-tag">Operations</span>
-              <span className="ciq-tool-arrow" aria-hidden="true">→</span>
+              <span className="ciq-tool-icon-badge"><CarbonIQTabIcon id="corridors" size={18} /></span>
+              <span className="ciq-tool-arrow" aria-hidden="true"><CarbonIQTabIcon id="arrow-right" size={16} /></span>
             </div>
             <h2>EV Breakdown &amp; Parts Ledger</h2>
             <p>
@@ -130,7 +131,7 @@ export default function CarbonIQHomePage({
             </p>
           </div>
           <div className="ciq-tool-meta">
-            <span>Triage · Chargers · Ledger</span>
+            <span>Triage &middot; Chargers &middot; Ledger</span>
             <span className="ciq-mono">Offline Ready</span>
           </div>
         </button>
@@ -138,13 +139,13 @@ export default function CarbonIQHomePage({
         <button type="button" className="ciq-tool-card" onClick={() => navigate("csv")}>
           <div>
             <div className="ciq-tool-card-top">
-              <span className="ciq-tool-tag">Data</span>
-              <span className="ciq-tool-arrow" aria-hidden="true">→</span>
+              <span className="ciq-tool-icon-badge"><CarbonIQTabIcon id="csv" size={18} /></span>
+              <span className="ciq-tool-arrow" aria-hidden="true"><CarbonIQTabIcon id="arrow-right" size={16} /></span>
             </div>
             <h2>CSV Studio</h2>
             <p>
-              Upload your own fleet, energy, or inventory CSVs directly in the browser,
-              run uncertainty draws, and export clean results with zero cloud custody.
+              Upload fleet, energy, or inventory CSVs directly in the browser, run uncertainty
+              draws, and export clean results with zero cloud custody.
             </p>
           </div>
           <div className="ciq-tool-meta">
@@ -156,17 +157,17 @@ export default function CarbonIQHomePage({
         <button type="button" className="ciq-tool-card" onClick={() => navigate("lab")}>
           <div>
             <div className="ciq-tool-card-top">
-              <span className="ciq-tool-tag">Compute</span>
-              <span className="ciq-tool-arrow" aria-hidden="true">→</span>
+              <span className="ciq-tool-icon-badge"><CarbonIQTabIcon id="lab" size={18} /></span>
+              <span className="ciq-tool-arrow" aria-hidden="true"><CarbonIQTabIcon id="arrow-right" size={16} /></span>
             </div>
             <h2>Climate &amp; QUBO Workbench</h2>
             <p>
               Calibrate coastal optical PM2.5 drift, model GWP20/100 radiative forcing,
-              configure custom QUBO matrices, and export reproducible Python or JSON scripts.
+              configure custom QUBO matrices, and export Python or JSON scripts.
             </p>
           </div>
           <div className="ciq-tool-meta">
-            <span>Interactive solvers &amp; exporters</span>
+            <span>Interactive solvers</span>
             <span className="ciq-mono">PY / QASM / JSON</span>
           </div>
         </button>
@@ -174,17 +175,17 @@ export default function CarbonIQHomePage({
         <button type="button" className="ciq-tool-card" onClick={() => navigate("weather")}>
           <div>
             <div className="ciq-tool-card-top">
-              <span className="ciq-tool-tag">Atmosphere</span>
-              <span className="ciq-tool-arrow" aria-hidden="true">→</span>
+              <span className="ciq-tool-icon-badge"><CarbonIQTabIcon id="weather" size={18} /></span>
+              <span className="ciq-tool-arrow" aria-hidden="true"><CarbonIQTabIcon id="arrow-right" size={16} /></span>
             </div>
             <h2>Global Coordinate &amp; Weather</h2>
             <p>
-              Query live atmospheric, humidity, wind, and air-quality telemetry for any
-              latitude and longitude worldwide.
+              Query atmospheric, humidity, wind, and air-quality telemetry for any latitude
+              and longitude worldwide.
             </p>
           </div>
           <div className="ciq-tool-meta">
-            <span>Active pin: {activeRegion.lat.toFixed(2)}, {activeRegion.lng.toFixed(2)}</span>
+            <span>Pin: {activeRegion.lat.toFixed(2)}, {activeRegion.lng.toFixed(2)}</span>
             <span className="ciq-mono">WGS84</span>
           </div>
         </button>
@@ -192,8 +193,8 @@ export default function CarbonIQHomePage({
         <button type="button" className="ciq-tool-card" onClick={() => navigate("corridors")}>
           <div>
             <div className="ciq-tool-card-top">
-              <span className="ciq-tool-tag">Compliance</span>
-              <span className="ciq-tool-arrow" aria-hidden="true">→</span>
+              <span className="ciq-tool-icon-badge"><CarbonIQTabIcon id="mission" size={18} /></span>
+              <span className="ciq-tool-arrow" aria-hidden="true"><CarbonIQTabIcon id="arrow-right" size={16} /></span>
             </div>
             <h2>CBAM &amp; Corridor Portability</h2>
             <p>
@@ -209,24 +210,24 @@ export default function CarbonIQHomePage({
       </div>
 
       <div className="ciq-pro-footer-strip">
-        <span>Looking for the published methodology, benchmarks, or Colab notebooks?</span>
+        <span>Methodology, benchmarks, and reproducible Colab notebooks live separately from the app.</span>
         <div className="ciq-pro-footer-links">
           <a
             href="https://github.com/Marzuq-sci/carboniq-accra-routing"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Benchmarks Repo ↗
+            Benchmarks Repo
           </a>
           <a
             href="https://colab.research.google.com/github/Marzuq-sci/carboniq-accra-routing/blob/main/notebooks/02_Algorithm_Benchmark_Colab.ipynb"
             target="_blank"
             rel="noopener noreferrer"
           >
-            Colab Notebook ↗
+            Colab Notebook
           </a>
           <button type="button" onClick={() => navigate("mission")}>
-            Mission &amp; Scope →
+            Scope &amp; Mission
           </button>
         </div>
       </div>
