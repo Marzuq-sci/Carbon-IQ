@@ -26,7 +26,7 @@ const TARGETED_SDGS: SdgSpec[] = [
       "Cuts CO2, landfill methane (CH4), and black carbon (PM2.5) across everyday commuting, cooking, waste, and power choices.",
     policyLever:
       "Connects Copernicus CAMS & Climate TRACE telemetry with verified citizen reductions to guide national climate policy and carbon offsets.",
-    moduleName: "Global Coordinate Engine · QUBO Optimizer · Offset MRV",
+    moduleName: "Global Coordinate Engine Â· QUBO Optimizer Â· Offset MRV",
   },
   {
     num: 11,
@@ -37,7 +37,7 @@ const TARGETED_SDGS: SdgSpec[] = [
       "Promotes zero-emission public transit, rail, cycling corridors, and real-time urban air-quality awareness.",
     policyLever:
       "Equips municipal planners with low-emission corridor routing and anonymized citywide PM2.5 and waste recovery metrics.",
-    moduleName: "Cross-Corridor Switcher · Google Maps Clean-Air Corridors",
+    moduleName: "Cross-Corridor Switcher Â· Google Maps Clean-Air Corridors",
   },
   {
     num: 7,
@@ -48,7 +48,7 @@ const TARGETED_SDGS: SdgSpec[] = [
       "Shifts flexible household appliances into midday solar windows and verifies clean-cooking transitions (LPG / induction).",
     policyLever:
       "Models Virtual Power Plant (VPP) evening fossil-peak shaving and tracks clean-energy subsidy impact.",
-    moduleName: "30-Qubit VPP Scheduler · Clean-Cooking MRV",
+    moduleName: "30-Qubit VPP Scheduler Â· Clean-Cooking MRV",
   },
   {
     num: 12,
@@ -59,7 +59,7 @@ const TARGETED_SDGS: SdgSpec[] = [
       "Diverts recyclables and organic food waste from open dumps into verified recycling and Black Soldier Fly (BSF) hubs.",
     policyLever:
       "Enforces two-stage Gate + Hub weighbridge locks and structures pre-audit secondary metal provenance (EU/UK CBAM scope).",
-    moduleName: "Two-Stage Verification Ledger · CBAM Provenance",
+    moduleName: "Two-Stage Verification Ledger Â· CBAM Provenance",
   },
   {
     num: 3,
@@ -70,7 +70,7 @@ const TARGETED_SDGS: SdgSpec[] = [
       "Alerts citizens to hazardous PM2.5 soot, NOx smog, and indoor smoke exposure with actionable cleaner alternatives.",
     policyLever:
       "Maps regional particulate hot spots to support public-health clean-air zones and respiratory risk reduction.",
-    moduleName: "Satellite Exposure Classifier · Home/Street Air Telemetry",
+    moduleName: "Satellite Exposure Classifier Â· Home/Street Air Telemetry",
   },
   {
     num: 17,
@@ -81,7 +81,7 @@ const TARGETED_SDGS: SdgSpec[] = [
       "Brings everyday citizens, informal collectors, and researchers together across 8 languages with offline-first access.",
     policyLever:
       "Provides privacy-preserving, verifiable evidence linking grassroots climate action with policymakers and climate finance.",
-    moduleName: "8-Language PWA · Role-Scoped Governance & Pitch Deck",
+    moduleName: "8-Language PWA Â· Role-Scoped Governance & Pitch Deck",
   },
 ];
 
@@ -157,7 +157,7 @@ export default function MissionBridgeBanner() {
     >
       <div
         style={{
-          background: "var(--ciq-surface, #fffdf8)",
+          background: "var(--apple-surface)",
           color: "var(--ciq-ink, #1c1917)",
           borderColor: "var(--ciq-accent, #b45309)",
         }}
@@ -236,14 +236,14 @@ export default function MissionBridgeBanner() {
                     background: sdg.hex,
                     color: sdg.ink,
                     boxShadow: active
-                      ? "0 0 0 2px var(--ciq-surface, #fffdf8), 0 0 0 4px var(--ciq-ink, #1c1917)"
+                      ? "0 0 0 2px var(--apple-surface), 0 0 0 4px var(--ciq-ink, #1c1917)"
                       : "none",
                     opacity: active ? 1 : 0.88,
                   }}
                   className="inline-flex min-h-[34px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-extrabold transition hover:opacity-100"
                 >
                   <span className="font-mono">SDG {sdg.num}</span>
-                  <span className="hidden sm:inline">· {getSdgTitle(sdg.num, t)}</span>
+                  <span className="hidden sm:inline">Â· {getSdgTitle(sdg.num, t)}</span>
                 </button>
               );
             })}
@@ -281,7 +281,7 @@ export default function MissionBridgeBanner() {
                 </div>
                 <span
                   style={{
-                    background: "var(--ciq-surface, #fffdf8)",
+                    background: "var(--apple-surface)",
                     borderColor: "var(--ciq-border, #d6cbb8)",
                     color: "var(--ciq-muted, #57534e)",
                   }}
@@ -294,7 +294,7 @@ export default function MissionBridgeBanner() {
               <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
                 <div
                   style={{
-                    background: "var(--ciq-surface, #fffdf8)",
+                    background: "var(--apple-surface)",
                     borderColor: "var(--ciq-border, #d6cbb8)",
                   }}
                   className="rounded-md border p-2.5 text-xs leading-relaxed"
@@ -310,7 +310,7 @@ export default function MissionBridgeBanner() {
 
                 <div
                   style={{
-                    background: "var(--ciq-surface, #fffdf8)",
+                    background: "var(--apple-surface)",
                     borderColor: "var(--ciq-border, #d6cbb8)",
                   }}
                   className="rounded-md border p-2.5 text-xs leading-relaxed"
