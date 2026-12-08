@@ -1,4 +1,4 @@
-/* CarbonIQ Apple Pro Design System — 90/9/1 Ceramic & Titanium */
+/* CarbonIQ Apple Pro Design System â€” 90/9/1 Ceramic & Titanium */
 :root,
 .ciq-app-frame {
   --apple-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
@@ -338,4 +338,48 @@
   padding: 0;
   font-size: 0.84rem;
   cursor: pointer;
+}
+
+/* Fix legacy overflow clipping on More / Tools dropdown popovers and mobile More sheet */
+.ciq-app-frame .ciq-app-topbar {
+  overflow: visible !important;
+  z-index: 500 !important;
+}
+
+.ciq-app-frame .ciq-topbar-left,
+.ciq-app-frame .ciq-topbar-right,
+.ciq-app-frame .ciq-page-links,
+.ciq-app-frame .ciq-menu-wrap {
+  overflow: visible !important;
+  position: relative !important;
+}
+
+.ciq-app-frame .ciq-popover-menu {
+  position: absolute !important;
+  top: calc(100% + 8px) !important;
+  min-width: 230px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+  z-index: 9999 !important;
+}
+
+.ciq-app-frame .ciq-topbar-left .ciq-popover-menu {
+  left: 0 !important;
+  right: auto !important;
+}
+
+.ciq-app-frame .ciq-topbar-right .ciq-popover-menu {
+  right: 0 !important;
+  left: auto !important;
+}
+
+.ciq-app-frame .ciq-sheet-backdrop {
+  z-index: 9998 !important;
+}
+
+.ciq-app-frame .ciq-sheet-drawer {
+  z-index: 9999 !important;
 }
