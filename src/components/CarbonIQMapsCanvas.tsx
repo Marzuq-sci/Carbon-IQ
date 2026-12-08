@@ -93,7 +93,7 @@ const SATELLITE_EARTH_STYLE: StyleSpec = {
       ],
       tileSize: 256,
       maxzoom: 19,
-      attribution: "Imagery © Esri, Maxar, Earthstar Geographics",
+      attribution: "Imagery (c) Esri, Maxar, Earthstar Geographics",
     },
     "carto-labels": {
       type: "raster",
@@ -104,7 +104,7 @@ const SATELLITE_EARTH_STYLE: StyleSpec = {
       ],
       tileSize: 256,
       maxzoom: 19,
-      attribution: "Labels © CARTO / OpenStreetMap",
+      attribution: "Labels (c) CARTO / OpenStreetMap",
     },
   },
   layers: [
@@ -600,13 +600,13 @@ export default function CarbonIQMapsCanvas() {
         });
 
         map.on("error", () => {
-          setMapError("Live map tiles unavailable offline — coordinates & QUBO solver remain active.");
+          setMapError("Live map tiles unavailable offline â€” coordinates & QUBO solver remain active.");
         });
 
         mapRef.current = map;
         markerRef.current = marker;
       } catch {
-        setMapError("WebGL map unavailable on this device — use the Google Maps & Native Maps links below.");
+        setMapError("WebGL map unavailable on this device â€” use the Google Maps & Native Maps links below.");
       }
     };
 
@@ -767,7 +767,7 @@ export default function CarbonIQMapsCanvas() {
       setUserGps({ ...next, accuracyM: acc });
       const lbl =
         acc !== null
-          ? `My GPS (±${acc}m · ${next.lat.toFixed(6)}, ${next.lng.toFixed(6)})`
+          ? `My GPS (Â±${acc}m Â· ${next.lat.toFixed(6)}, ${next.lng.toFixed(6)})`
           : `My GPS (${next.lat.toFixed(6)}, ${next.lng.toFixed(6)})`;
       setProjection("mercator");
       setFocus(next);
@@ -792,13 +792,13 @@ export default function CarbonIQMapsCanvas() {
 
   const tempDisplay =
     climate.tempC === null
-      ? "—"
+      ? "â€”"
       : unitSystem === "imperial"
-      ? `${((climate.tempC * 9) / 5 + 32).toFixed(1)} °F`
-      : `${climate.tempC.toFixed(1)} °C`;
+      ? `${((climate.tempC * 9) / 5 + 32).toFixed(1)} Â°F`
+      : `${climate.tempC.toFixed(1)} Â°C`;
   const windDisplay =
     climate.windKmh === null
-      ? "—"
+      ? "â€”"
       : unitSystem === "imperial"
       ? `${(climate.windKmh * 0.621371).toFixed(0)} mph`
       : `${climate.windKmh.toFixed(0)} km/h`;
@@ -869,7 +869,7 @@ export default function CarbonIQMapsCanvas() {
               }}
               className="min-h-[34px] rounded-lg border px-2.5 py-1 font-mono text-xs font-bold"
             >
-              {unitSystem === "metric" ? "°C · km/h" : "°F · mph"}
+              {unitSystem === "metric" ? "Â°C Â· km/h" : "Â°F Â· mph"}
             </button>
             <button
               type="button"
@@ -1036,7 +1036,7 @@ export default function CarbonIQMapsCanvas() {
                 }}
                 className="shrink-0 rounded-md border px-2.5 py-1 text-[11px] font-medium transition"
               >
-                {city.label} · {city.region}
+                {city.label} Â· {city.region}
               </button>
             );
           })}
@@ -1139,7 +1139,7 @@ export default function CarbonIQMapsCanvas() {
                   cursor: "pointer",
                 }}
               >
-                ◎ GPS
+                â—Ž GPS
               </button>
               <button
                 type="submit"
@@ -1197,7 +1197,7 @@ export default function CarbonIQMapsCanvas() {
                     >
                       <strong>{lbl}</strong>{" "}
                       <span style={{ opacity: 0.7, fontFamily: "monospace" }}>
-                        ({m.latitude.toFixed(5)}°, {m.longitude.toFixed(5)}°)
+                        ({m.latitude.toFixed(5)}Â°, {m.longitude.toFixed(5)}Â°)
                       </span>
                     </button>
                   );
@@ -1269,8 +1269,8 @@ export default function CarbonIQMapsCanvas() {
             }}
           >
             <div style={{ color: "#5eead4", fontWeight: 800 }}>
-              {projection === "mercator" ? "Flat Web Mercator" : "3D Globe → Mercator"} · Z
-              {currentZoom.toFixed(2)} · {groundScale}
+              {projection === "mercator" ? "Flat Web Mercator" : "3D Globe â†’ Mercator"} Â· Z
+              {currentZoom.toFixed(2)} Â· {groundScale}
             </div>
             <div>
               Pin: {focus.lat.toFixed(8)}, {focus.lng.toFixed(8)}
@@ -1309,13 +1309,13 @@ export default function CarbonIQMapsCanvas() {
             <div className="text-xs font-bold">
               {t.gceActivePin}: {placeLabel}{" "}
               <span className="font-mono font-normal opacity-85" style={{ fontVariantNumeric: "tabular-nums" }}>
-                ({verifiedHemi} · {verifiedDms} · WGS84 {focus.lat.toFixed(8)}, {focus.lng.toFixed(8)})
+                ({verifiedHemi} Â· {verifiedDms} Â· WGS84 {focus.lat.toFixed(8)}, {focus.lng.toFixed(8)})
               </span>
               {gpsVector && (
                 <span className="ml-2 font-mono text-[11px] font-bold" style={{ color: "var(--ciq-signal, #15803d)" }}>
-                  · {unitSystem === "imperial" ? `${(gpsVector.km * 0.621371).toFixed(2)} mi` : `${gpsVector.km.toFixed(2)} km`}{" "}
-                  @ {Math.round(gpsVector.bearing)}° {compassCardinal(gpsVector.bearing)}
-                  {userGps?.accuracyM !== null && userGps?.accuracyM !== undefined ? ` (±${userGps.accuracyM}m)` : ""}
+                  Â· {unitSystem === "imperial" ? `${(gpsVector.km * 0.621371).toFixed(2)} mi` : `${gpsVector.km.toFixed(2)} km`}{" "}
+                  @ {Math.round(gpsVector.bearing)}Â° {compassCardinal(gpsVector.bearing)}
+                  {userGps?.accuracyM !== null && userGps?.accuracyM !== undefined ? ` (Â±${userGps.accuracyM}m)` : ""}
                 </span>
               )}
               {loading && <span className="ml-2 font-mono text-[11px] opacity-75">Syncing...</span>}
@@ -1391,10 +1391,10 @@ export default function CarbonIQMapsCanvas() {
                 {t.mapQuboAuditTitle}
               </div>
               <div className="mt-1 font-mono text-sm font-extrabold">
-                −{qubo.emissionReductionPct.toFixed(1)}% Emission Cost · Gap {qubo.optimalityGapPct.toFixed(2)}%
+                âˆ’{qubo.emissionReductionPct.toFixed(1)}% Emission Cost Â· Gap {qubo.optimalityGapPct.toFixed(2)}%
               </div>
               <p className="mt-1 font-mono text-[11px] opacity-85">
-                Ground State |{qubo.bestBitstring}⟩ · E*={qubo.bestEnergy.toFixed(2)} vs Shortest{" "}
+                Ground State |{qubo.bestBitstring}âŸ© Â· E*={qubo.bestEnergy.toFixed(2)} vs Shortest{" "}
                 {qubo.shortestEnergy.toFixed(2)} ({qubo.solveMs.toFixed(1)} ms)
               </p>
             </div>
@@ -1410,13 +1410,13 @@ export default function CarbonIQMapsCanvas() {
                 {t.mapClimateAuditTitle}
               </div>
               <div className="mt-1 font-mono text-sm font-extrabold">
-                {tempDisplay} · {windDisplay} ·{" "}
+                {tempDisplay} Â· {windDisplay} Â·{" "}
                 {agreementPct !== null ? `${agreementPct}% Agreement` : "Syncing"}
               </div>
               <p className="mt-1 font-mono text-[11px] opacity-85">
-                PM2.5: {climate.pm25 !== null ? `${climate.pm25.toFixed(1)} µg/m³` : "—"} · CO2:{" "}
-                {climate.co2Ppm !== null ? `${climate.co2Ppm.toFixed(0)} ppm` : "—"} · RH:{" "}
-                {climate.rhPct !== null ? `${climate.rhPct.toFixed(0)}%` : "—"}
+                PM2.5: {climate.pm25 !== null ? `${climate.pm25.toFixed(1)} Âµg/mÂ³` : "â€”"} Â· CO2:{" "}
+                {climate.co2Ppm !== null ? `${climate.co2Ppm.toFixed(0)} ppm` : "â€”"} Â· RH:{" "}
+                {climate.rhPct !== null ? `${climate.rhPct.toFixed(0)}%` : "â€”"}
               </p>
             </div>
 

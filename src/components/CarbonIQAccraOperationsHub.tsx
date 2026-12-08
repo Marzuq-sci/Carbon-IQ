@@ -138,7 +138,7 @@ export default function CarbonIQAccraOperationsHub({
       lane: newPartLane,
       area: newPartArea.trim() || "Greater Accra",
       votes: 1,
-      loggedAt: "2026-12-06",
+      loggedAt: new Date().toISOString().slice(0, 10),
       status: "OPEN_DEMAND",
     };
     persistParts([entry, ...partsLedger]);
@@ -558,7 +558,7 @@ export default function CarbonIQAccraOperationsHub({
                     rel="noopener noreferrer"
                     className="ciq-grand-btn ciq-gbtn-green"
                   >
-                    Scan &amp; Sort in EcoCycle ↗
+                    Scan &amp; Sort in EcoCycle â†—
                   </a>
                   <button type="button" onClick={() => goTab("mission")} className="ciq-grand-btn">
                     UN SDGs Impact
