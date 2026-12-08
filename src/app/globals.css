@@ -1,13 +1,18 @@
-@import "../styles/carboniq-ui-polish.css";
 @import "tailwindcss";
 @source "../components";
 @source "../app";
+
+@theme {
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
 
 @layer base {
   html,
   body {
     max-width: 100vw;
     overflow-x: hidden;
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -78,4 +83,3 @@
     animation: none !important;
   }
 }
-@import "../styles/carboniq-clean-calm.css";
