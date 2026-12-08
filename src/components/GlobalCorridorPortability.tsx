@@ -23,8 +23,8 @@ export default function GlobalCorridorPortability() {
   > = {
     EU_CBAM: {
       label: lt.corCbamLabel,
-      jurisdiction: "EU / UK Single Market Trade",
-      currency: "EUR (€) / GBP (£)",
+      jurisdiction: "EU / UK Trade Corridor",
+      currency: "EUR / GBP",
       sample: "1,420.5 kg secondary metal batch",
       delta: lt.cbamLocked,
       lane: lt.corCbamLane,
@@ -33,16 +33,16 @@ export default function GlobalCorridorPortability() {
     OYSTER_UK: {
       label: lt.corOysterLabel,
       jurisdiction: "United Kingdom (London)",
-      currency: "GBP (£)",
-      sample: "£3.40 tap-in / tap-out",
-      delta: "-1.82 kg CO2e saved vs. car",
+      currency: "GBP",
+      sample: "GBP 3.40 tap-in / tap-out",
+      delta: "-1.82 kg CO2e vs. car",
       lane: lt.corOysterLane,
       note: lt.corOysterNote,
     },
     FLIGHT_GLOBAL: {
       label: lt.corFlightLabel,
       jurisdiction: "International Aviation Corridor",
-      currency: "Multi-Currency (GBP / EUR / GHS / USD)",
+      currency: "GBP / EUR / GHS / USD",
       sample: "4,920 km leg (Economy)",
       delta: "+442.80 kg CO2e flight leg",
       lane: lt.corFlightLane,
@@ -50,10 +50,10 @@ export default function GlobalCorridorPortability() {
     },
     ACCRA_GH: {
       label: lt.corAccraLabel,
-      jurisdiction: "Accra / GhanaPostGPS & Rail",
-      currency: "GHS (₵)",
-      sample: "₵14.50 rail/transit · 18.4 kg",
-      delta: "-3.15 kg CO2e modal & recovery",
+      jurisdiction: "Accra / GPS & Rail",
+      currency: "GHS",
+      sample: "GHS 14.50 transit - 18.4 kg",
+      delta: "-3.15 kg CO2e modal shift",
       lane: lt.corAccraLane,
       note: lt.corAccraNote,
     },
@@ -66,17 +66,17 @@ export default function GlobalCorridorPortability() {
       dir={dir}
       data-ciq-corridor-switcher="true"
       style={{
-        background: "var(--ciq-surface, #ffffff)",
-        color: "var(--ciq-ink, #111418)",
-        border: "1px solid var(--ciq-border, #dfe2e6)",
-        borderRadius: 10,
+        background: "var(--apple-surface)",
+        color: "var(--apple-ink)",
+        border: "1px solid var(--apple-border)",
+        borderRadius: 18,
         padding: 20,
         marginBottom: 16,
       }}
     >
       <div
         style={{
-          borderBottom: "1px solid var(--ciq-border, #dfe2e6)",
+          borderBottom: "1px solid var(--apple-border)",
           paddingBottom: 14,
           display: "flex",
           flexWrap: "wrap",
@@ -89,35 +89,23 @@ export default function GlobalCorridorPortability() {
           <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
             <span
               style={{
-                background: "var(--ciq-accent-soft)",
-                color: "var(--ciq-accent, #0f4c3a)",
-                border: "1px solid var(--ciq-border, #dfe2e6)",
+                background: "var(--apple-accent-soft)",
+                color: "var(--apple-accent)",
                 borderRadius: 999,
-                padding: "2px 10px",
+                padding: "3px 10px",
                 fontSize: 11,
-                fontWeight: 700,
+                fontWeight: 600,
               }}
             >
               {lt.corBadge}
             </span>
-            <span
-              style={{
-                background: "rgba(217, 119, 6, 0.12)",
-                color: "#b45309",
-                borderRadius: 999,
-                padding: "2px 8px",
-                fontSize: 10,
-                fontWeight: 700,
-                fontFamily: "monospace",
-              }}
-            >
-              Demo Preview
-            </span>
           </div>
 
-          <h2 className="mt-2 text-lg font-bold">{lt.corTitle}</h2>
+          <h2 className="mt-2 text-lg font-semibold" style={{ color: "var(--apple-ink)" }}>
+            {lt.corTitle}
+          </h2>
           <p
-            style={{ color: "var(--ciq-muted, #555c68)", marginTop: 4 }}
+            style={{ color: "var(--apple-ink-2)", marginTop: 4 }}
             className="text-xs leading-relaxed"
           >
             {lt.corGuideNote}
@@ -126,21 +114,20 @@ export default function GlobalCorridorPortability() {
 
         <div
           style={{
-            background: "var(--ciq-surface-alt, #f0f1ee)",
-            border: "1px solid var(--ciq-border, #dfe2e6)",
-            borderRadius: 7,
-            padding: "7px 12px",
-            fontSize: 11.5,
+            background: "var(--apple-surface-2)",
+            border: "1px solid var(--apple-border)",
+            borderRadius: 10,
+            padding: "8px 12px",
+            fontSize: 12,
           }}
         >
-          <span style={{ color: "var(--ciq-muted, #555c68)", fontWeight: 600 }}>
+          <span style={{ color: "var(--apple-ink-2)", fontWeight: 500 }}>
             {lt.corActiveLabel}:{" "}
           </span>
-          <strong>{active.label}</strong>
+          <strong style={{ color: "var(--apple-ink)" }}>{active.label}</strong>
         </div>
       </div>
 
-      {/* Properly Spaced Corridor Buttons */}
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
         {(Object.keys(corridors) as CorridorKey[]).map((key) => {
           const item = corridors[key];
@@ -151,17 +138,13 @@ export default function GlobalCorridorPortability() {
               type="button"
               onClick={() => setActiveKey(key)}
               style={{
-                background: selected
-                  ? "var(--ciq-btn-primary, #0f4c3a)"
-                  : "var(--ciq-surface-alt, #f0f1ee)",
-                color: selected ? "#ffffff" : "var(--ciq-ink, #111418)",
-                border: selected
-                  ? "1px solid var(--ciq-btn-primary, #0f4c3a)"
-                  : "1px solid var(--ciq-border, #dfe2e6)",
-                borderRadius: 7,
-                padding: "7px 13px",
-                fontSize: 12,
-                fontWeight: 600,
+                background: selected ? "var(--apple-ink)" : "var(--apple-surface-2)",
+                color: selected ? "var(--apple-bg)" : "var(--apple-ink)",
+                border: "1px solid var(--apple-border)",
+                borderRadius: 999,
+                padding: "6px 14px",
+                fontSize: 12.5,
+                fontWeight: selected ? 600 : 500,
                 cursor: "pointer",
               }}
             >
@@ -171,80 +154,35 @@ export default function GlobalCorridorPortability() {
         })}
       </div>
 
-      {/* 3-Column Structured Telemetry Grid */}
       <div
-        className="mt-4 grid gap-3 sm:grid-cols-3"
-        style={{ fontVariantNumeric: "tabular-nums" }}
+        style={{
+          marginTop: 14,
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+          gap: 10,
+        }}
       >
-        <div
-          style={{
-            background: "var(--ciq-bg, #f6f6f4)",
-            border: "1px solid var(--ciq-border, #dfe2e6)",
-            borderRadius: 8,
-            padding: 14,
-          }}
-        >
-          <div
-            style={{ color: "var(--ciq-muted, #555c68)" }}
-            className="font-mono text-[10.5px] font-semibold uppercase"
-          >
-            {lt.corJurisdictionLabel}
-          </div>
-          <div className="mt-1 text-sm font-bold">{active.jurisdiction}</div>
-          <div
-            style={{ color: "var(--ciq-accent, #0f4c3a)" }}
-            className="mt-0.5 font-mono text-xs font-semibold"
-          >
-            {active.currency}
-          </div>
+        <div style={{ background: "var(--apple-surface-2)", borderRadius: 12, padding: 12 }}>
+          <div style={{ fontSize: 11, color: "var(--apple-ink-3)" }}>Jurisdiction</div>
+          <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>{active.jurisdiction}</div>
         </div>
-
-        <div
-          style={{
-            background: "var(--ciq-bg, #f6f6f4)",
-            border: "1px solid var(--ciq-border, #dfe2e6)",
-            borderRadius: 8,
-            padding: 14,
-          }}
-        >
-          <div
-            style={{ color: "var(--ciq-muted, #555c68)" }}
-            className="font-mono text-[10.5px] font-semibold uppercase"
-          >
-            {lt.corActivityLabel}
-          </div>
-          <div className="mt-1 text-sm font-bold">{active.sample}</div>
-          <div
-            style={{ color: "var(--ciq-signal, #166534)" }}
-            className="mt-0.5 font-mono text-xs font-semibold"
-          >
-            {active.delta}
-          </div>
+        <div style={{ background: "var(--apple-surface-2)", borderRadius: 12, padding: 12 }}>
+          <div style={{ fontSize: 11, color: "var(--apple-ink-3)" }}>Currency</div>
+          <div style={{ fontSize: 13, fontWeight: 600, marginTop: 3 }}>{active.currency}</div>
         </div>
-
-        <div
-          style={{
-            background: "var(--ciq-bg, #f6f6f4)",
-            border: "1px solid var(--ciq-border, #dfe2e6)",
-            borderRadius: 8,
-            padding: 14,
-          }}
-        >
-          <div
-            style={{ color: "var(--ciq-muted, #555c68)" }}
-            className="font-mono text-[10.5px] font-semibold uppercase"
-          >
-            {lt.corBoundaryLabel}
-          </div>
-          <div className="mt-1 text-sm font-bold">{active.lane}</div>
-          <div
-            style={{ color: "var(--ciq-muted, #555c68)" }}
-            className="mt-0.5 text-xs leading-relaxed"
-          >
-            {active.note}
-          </div>
+        <div style={{ background: "var(--apple-surface-2)", borderRadius: 12, padding: 12 }}>
+          <div style={{ fontSize: 11, color: "var(--apple-ink-3)" }}>Sample Input</div>
+          <div className="ciq-mono" style={{ fontSize: 12.5, fontWeight: 600, marginTop: 3 }}>{active.sample}</div>
+        </div>
+        <div style={{ background: "var(--apple-surface-2)", borderRadius: 12, padding: 12 }}>
+          <div style={{ fontSize: 11, color: "var(--apple-ink-3)" }}>Delta</div>
+          <div className="ciq-mono" style={{ fontSize: 12.5, fontWeight: 600, color: "var(--apple-accent)", marginTop: 3 }}>{active.delta}</div>
         </div>
       </div>
+
+      <p style={{ marginTop: 12, fontSize: 12.5, color: "var(--apple-ink-2)", lineHeight: 1.5 }}>
+        <strong style={{ color: "var(--apple-ink)" }}>{active.lane}:</strong> {active.note}
+      </p>
     </section>
   );
 }

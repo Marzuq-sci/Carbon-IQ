@@ -72,7 +72,7 @@ const CLIMATE_US_BENCHMARKS = [
 ];
 
 function formatNum(val: number | null, digits = 1, unit = ""): string {
-  if (val === null || !Number.isFinite(val)) return "—";
+  if (val === null || !Number.isFinite(val)) return "-";
   return `${val.toFixed(digits)}${unit ? ` ${unit}` : ""}`;
 }
 
@@ -415,7 +415,7 @@ export default function GlobalCoordinateEngine() {
               }}
               className="rounded-full border px-3 py-1 text-xs font-semibold transition"
             >
-              {p.label} · {p.region}
+              {p.label} Â· {p.region}
             </button>
           ))}
         </div>
@@ -649,9 +649,9 @@ export default function GlobalCoordinateEngine() {
                     style={{ color: "var(--ciq-accent, #b45309)" }}
                     className="font-semibold underline"
                   >
-                    {item.label} ↗
+                    {item.label} â†—
                   </a>{" "}
-                  <span style={{ color: "var(--ciq-muted, #57534e)" }}>— {item.detail}</span>
+                  <span style={{ color: "var(--ciq-muted, #57534e)" }}>â€” {item.detail}</span>
                 </div>
               ))}
             </div>
