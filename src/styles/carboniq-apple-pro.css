@@ -459,3 +459,229 @@
   font-size: 0.84rem;
   cursor: pointer;
 }
+
+/* === CIQ FIX: SKIP LINK, DUPLICATE BOTTOM BARS & ECOSYSTEM CARDS === */
+.ciq-skip-link {
+  position: fixed !important;
+  top: -120px !important;
+  left: 12px !important;
+  z-index: 10000 !important;
+  background: var(--apple-ink, #1d1d1f) !important;
+  color: var(--apple-bg, #ffffff) !important;
+  padding: 8px 14px !important;
+  border-radius: 8px !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  text-decoration: none !important;
+}
+.ciq-skip-link:focus {
+  top: 12px !important;
+}
+
+/* Permanently remove duplicate 7-tab dock */
+.ciq-unified-mobile-dock {
+  display: none !important;
+}
+
+/* Keep 5-tab bar strictly mobile-only */
+@media (min-width: 769px) {
+  .ciq-mobile-tabbar {
+    display: none !important;
+  }
+}
+@media (max-width: 768px) {
+  .ciq-mobile-tabbar {
+    position: fixed !important;
+    bottom: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    z-index: 90 !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-around !important;
+    padding: 6px 8px !important;
+    background: var(--apple-chrome, rgba(255,255,255,0.9)) !important;
+    backdrop-filter: saturate(180%) blur(20px) !important;
+    border-top: 1px solid var(--apple-border, rgba(0,0,0,0.08)) !important;
+  }
+}
+
+/* Apple Pro styling for Research & EcoCycle Ecosystem Hubs */
+.ciq-res-hub, .ciq-eco-hub {
+  max-width: 1120px;
+  margin: 20px auto;
+  padding: 24px;
+  background: var(--apple-surface, #ffffff);
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+  border-radius: 18px;
+  box-shadow: var(--apple-shadow-sm, 0 1px 3px rgba(0,0,0,0.04));
+}
+.ciq-res-spotlight, .ciq-eco-spotlight {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+}
+.ciq-eco-spotlight-copy { max-width: 700px; }
+.ciq-eco-pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+.ciq-res-pill, .ciq-eco-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--apple-surface-2, #f5f5f7);
+  color: var(--apple-ink-2, #6e6e73);
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+}
+.ciq-res-pill-live {
+  background: var(--apple-accent-soft, rgba(0,113,227,0.1));
+  color: var(--apple-accent, #0071e3);
+  border-color: transparent;
+}
+.ciq-eco-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--apple-ink, #1d1d1f);
+  margin: 4px 0 6px;
+  letter-spacing: -0.02em;
+}
+.ciq-eco-subtitle {
+  font-size: 0.88rem;
+  color: var(--apple-ink-2, #6e6e73);
+  line-height: 1.55;
+  margin: 0;
+}
+.ciq-eco-spotlight-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+.ciq-eco-quick-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.ciq-res-cta-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  background: var(--apple-ink, #1d1d1f);
+  color: var(--apple-bg, #ffffff) !important;
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+.ciq-eco-cta-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.12));
+  background: var(--apple-surface-2, #f5f5f7);
+  color: var(--apple-ink, #1d1d1f) !important;
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: none;
+  cursor: pointer;
+}
+.ciq-eco-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 16px;
+}
+.ciq-eco-filter-row { display: flex; flex-wrap: wrap; gap: 6px; }
+.ciq-res-filter-btn, .ciq-eco-filter-btn {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.1));
+  background: var(--apple-surface-2, #f5f5f7);
+  color: var(--apple-ink-2, #6e6e73);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ciq-res-filter-btn[data-active="true"], .ciq-eco-filter-btn[data-active="true"] {
+  background: var(--apple-ink, #1d1d1f);
+  color: var(--apple-bg, #ffffff);
+  border-color: var(--apple-ink, #1d1d1f);
+}
+.ciq-eco-search-input {
+  padding: 7px 12px;
+  border-radius: 9px;
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.12));
+  background: var(--apple-surface-2, #f5f5f7);
+  color: var(--apple-ink, #1d1d1f);
+  font-size: 0.82rem;
+  min-width: 240px;
+}
+.ciq-eco-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  gap: 14px;
+  margin-top: 16px;
+}
+.ciq-eco-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--apple-surface-2, #f5f5f7);
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+  border-top-width: 3px;
+}
+.ciq-eco-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ciq-eco-card-title {
+  font-size: 0.94rem;
+  font-weight: 600;
+  color: var(--apple-ink, #1d1d1f);
+  margin: 0;
+}
+.ciq-eco-badge {
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--apple-surface, #ffffff);
+  color: var(--apple-ink-2, #6e6e73);
+  border: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+  white-space: nowrap;
+}
+.ciq-eco-card-meta { font-size: 0.75rem; color: var(--apple-ink-3, #86868b); font-family: var(--font-mono); }
+.ciq-eco-card-desc { font-size: 0.82rem; color: var(--apple-ink-2, #6e6e73); line-height: 1.5; margin: 0; flex: 1; }
+.ciq-eco-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+}
+.ciq-eco-impact { font-size: 0.74rem; color: var(--apple-ink-3, #86868b); }
+.ciq-eco-link-btn {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--apple-accent, #0071e3);
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ciq-eco-footnote {
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--apple-border, rgba(0,0,0,0.08));
+  font-size: 0.78rem;
+  color: var(--apple-ink-3, #86868b);
+  line-height: 1.5;
+}
