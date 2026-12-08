@@ -156,6 +156,7 @@ function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guid
 export default function CarbonIQTabbedWorkspace({ children }: { children: React.ReactNode }) {
   const { t, dir } = useI18n();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("home");
+  const [homePane, setHomePane] = useState<"workspace" | "operations" | "ecosystem">("workspace");
   const [visitedTabs, setVisitedTabs] = useState<Record<WorkspaceTab, boolean>>({
     home: true,
     map: false,
@@ -395,7 +396,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           <div className="ciq-app-mark" aria-hidden="true">CQ</div>
           <div className="ciq-side-brand-text">
             <div className="ciq-side-brand-name">CarbonIQ</div>
-            <div className="ciq-side-brand-ver">Climate OS · v3.0</div>
+            <div className="ciq-side-brand-ver">Climate OS Â· v3.0</div>
           </div>
           <button
             type="button"
@@ -404,7 +405,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             aria-label="Close navigation drawer"
             title="Close navigation drawer"
           >
-            ✕
+            âœ•
           </button>
         </div>
 
@@ -511,9 +512,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-side-ext-link"
             title="Open EcoCycle Sister App"
           >
-            <span className="ciq-tab-medallion" style={{ background: "rgba(16,185,129,0.18)", borderColor: "rgba(16,185,129,0.5)" }} aria-hidden="true">♻</span>
+            <span className="ciq-tab-medallion" style={{ background: "rgba(16,185,129,0.18)", borderColor: "rgba(16,185,129,0.5)" }} aria-hidden="true">â™»</span>
             <span className="ciq-side-label">EcoCycle App</span>
-            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">â†—</span>
           </a>
           <a
             href="https://www.akofresh.com/"
@@ -522,9 +523,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-side-ext-link"
             title="AkoFresh Solar Cold Chain (External Ecosystem Reference)"
           >
-            <span className="ciq-tab-medallion" style={{ background: "rgba(245,158,11,0.18)", borderColor: "rgba(245,158,11,0.5)" }} aria-hidden="true">❄</span>
+            <span className="ciq-tab-medallion" style={{ background: "rgba(245,158,11,0.18)", borderColor: "rgba(245,158,11,0.5)" }} aria-hidden="true">â„</span>
             <span className="ciq-side-label">AkoFresh Cold Chain</span>
-            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">â†—</span>
           </a>
           <a
             href="https://recycleupghana.org/"
@@ -533,9 +534,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-side-ext-link"
             title="Recycle Up! Ghana (External Ecosystem Reference)"
           >
-            <span className="ciq-tab-medallion" style={{ background: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.5)" }} aria-hidden="true">🌱</span>
+            <span className="ciq-tab-medallion" style={{ background: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.5)" }} aria-hidden="true">ðŸŒ±</span>
             <span className="ciq-side-label">Recycle Up! Ghana</span>
-            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">â†—</span>
           </a>
         </div>
 
@@ -551,9 +552,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             style={{ width: "100%", border: "none", background: "transparent", cursor: "pointer" }}
             title="Open Monte Carlo, QUBO & Scientific Compute Ecosystem"
           >
-            <span className="ciq-tab-medallion" style={{ background: "rgba(168,85,247,0.18)", borderColor: "rgba(168,85,247,0.5)" }} aria-hidden="true">⚛</span>
+            <span className="ciq-tab-medallion" style={{ background: "rgba(168,85,247,0.18)", borderColor: "rgba(168,85,247,0.5)" }} aria-hidden="true">âš›</span>
             <span className="ciq-side-label">Research Ecosystem</span>
-            <span className="ciq-side-ext-arrow" aria-hidden="true">→</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">â†’</span>
           </button>
           <a
             href="https://colab.research.google.com/github/Marzuq-sci/carboniq-accra-routing/blob/main/notebooks/02_Algorithm_Benchmark_Colab.ipynb"
@@ -562,9 +563,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-side-ext-link"
             title="Launch CarbonIQ Monte Carlo & QUBO Explorer on Google Colab"
           >
-            <span className="ciq-tab-medallion" style={{ background: "rgba(56,189,248,0.18)", borderColor: "rgba(56,189,248,0.5)" }} aria-hidden="true">∑</span>
+            <span className="ciq-tab-medallion" style={{ background: "rgba(56,189,248,0.18)", borderColor: "rgba(56,189,248,0.5)" }} aria-hidden="true">âˆ‘</span>
             <span className="ciq-side-label">Colab GPU Explorer</span>
-            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">â†—</span>
           </a>
           <a
             href="https://github.com/Marzuq-sci/carboniq-accra-routing"
@@ -575,7 +576,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           >
             <span className="ciq-tab-medallion" style={{ background: "rgba(99,102,241,0.18)", borderColor: "rgba(99,102,241,0.5)" }} aria-hidden="true">{}</span>
             <span className="ciq-side-label">Benchmarks Repo</span>
-            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">â†—</span>
           </a>
         </div>
       </aside>
@@ -631,7 +632,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                   setToolsMenuOpen(false);
                 }}
               >
-                <span>{secondaryActive ? activeMeta.shortLabel : "More"} ▾</span>
+                <span>{secondaryActive ? activeMeta.shortLabel : "More"} â–¾</span>
               </button>
               {moreMenuOpen && (
                 <div className="ciq-popover-menu" role="menu">
@@ -682,8 +683,8 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
             className="ciq-ecocycle-top-link ciq-desktop-only"
             title="Open EcoCycle AI Waste Scanner & Circular Marketplace"
           >
-            <span aria-hidden="true">♻</span>
-            <span>EcoCycle ↗</span>
+            <span aria-hidden="true">â™»</span>
+            <span>EcoCycle â†—</span>
           </a>
 
           <div className="ciq-menu-wrap">
@@ -697,7 +698,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               }}
               title="Specs, Font Size, Quick Start & APK"
             >
-              Tools ▾
+              Tools â–¾
             </button>
             {toolsMenuOpen && (
               <div className="ciq-popover-menu" role="menu">
@@ -764,9 +765,47 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       <main id="ciq-main-viewport" className="ciq-app-viewport">
         <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
-            <CarbonIQAccraOperationsHub onSelectTab={(id) => selectTab(id as WorkspaceTab)} />
-            <CarbonIQHomePage />
-            <EcoCycleEcosystemHub />
+            <div className="ciq-home-seg-wrap">
+              <div className="ciq-segmented" role="tablist" aria-label="Home workspace mode">
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={homePane === "workspace"}
+                  data-active={homePane === "workspace" ? "true" : "false"}
+                  onClick={() => setHomePane("workspace")}
+                >
+                  Workspace
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={homePane === "operations"}
+                  data-active={homePane === "operations" ? "true" : "false"}
+                  onClick={() => setHomePane("operations")}
+                >
+                  EV Operations
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  aria-selected={homePane === "ecosystem"}
+                  data-active={homePane === "ecosystem" ? "true" : "false"}
+                  onClick={() => setHomePane("ecosystem")}
+                >
+                  Ecosystem
+                </button>
+              </div>
+            </div>
+            {homePane === "workspace" && (
+              <CarbonIQHomePage
+                onSelectTab={(target) => selectTab(target)}
+                onOpenOperations={() => setHomePane("operations")}
+              />
+            )}
+            {homePane === "operations" && (
+              <CarbonIQAccraOperationsHub onSelectTab={(id) => selectTab(id as WorkspaceTab)} />
+            )}
+            {homePane === "ecosystem" && <EcoCycleEcosystemHub />}
           </div>
 
           {visitedTabs.map && (
@@ -831,7 +870,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           </div>
           <div className="ciq-status-right">
             <span className="ciq-status-item">ZERO-CUSTODY PQC</span>
-            <span className="ciq-status-item">1-7 VIEWS · CTRL+K COMMANDS · ? GUIDE</span>
+            <span className="ciq-status-item">1-7 VIEWS Â· CTRL+K COMMANDS Â· ? GUIDE</span>
           </div>
         </footer>
       )}
