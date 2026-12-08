@@ -290,7 +290,7 @@ export default function ResearchEcosystemHub() {
             className="ciq-res-cta-primary"
           >
             <span>Open Colab GPU Notebook</span>
-            <span aria-hidden="true">-></span>
+            <span aria-hidden="true">{"->"}</span>
           </a>
           <div className="ciq-eco-quick-links">
             <a
@@ -299,14 +299,14 @@ export default function ResearchEcosystemHub() {
               rel="noopener noreferrer"
               className="ciq-eco-cta-secondary"
             >
-              Benchmarks Repo ->
+              Benchmarks Repo {"->"}
             </a>
             <a
               href="#view=home"
               className="ciq-eco-cta-secondary"
               title="Switch to the Civic & EcoCycle Ecosystem on Home"
             >
-              Civic / EcoCycle Hub ->
+              Civic / EcoCycle Hub {"->"}
             </a>
           </div>
         </div>
@@ -395,7 +395,7 @@ export default function ResearchEcosystemHub() {
                   rel="noopener noreferrer"
                   className="ciq-eco-link-btn"
                 >
-                  {item.ctaLabel} ->
+                  {item.ctaLabel} {"&rarr;"}
                 </a>
               </div>
             </article>
