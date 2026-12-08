@@ -2,6 +2,7 @@ import "../styles/carboniq-ui-polish.css";
 import NewUserOnboarding from "@/components/NewUserOnboarding";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "../styles/carboniq-shell-fix.css";
 import CarbonIQTabbedWorkspace from "@/components/CarbonIQTabbedWorkspace";
 export const metadata: Metadata = {
   title: "CarbonIQ - Offline-First Urban Mobility, Stranded SOS & Dual-PQC MRV",

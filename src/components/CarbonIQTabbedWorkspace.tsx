@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import CarbonIQAccraOperationsHub from "./CarbonIQAccraOperationsHub";
 import CarbonIQQuboSitingPanel from "./CarbonIQQuboSitingPanel";
 import CarbonIQThemeToggle from "./CarbonIQThemeToggle";
@@ -28,10 +28,23 @@ type WorkspaceTab = "home" | "map" | "csv" | "weather" | "lab" | "corridors" | "
 type AppTheme = "obsidian" | "harmattan" | "cobalt" | "terracotta" | "contrast";
 type AudienceRole = "CLIMATE_RESEARCHER" | "POLICYMAKER";
 
+const VALID_TABS: WorkspaceTab[] = ["home", "map", "csv", "weather", "lab", "corridors", "mission"];
 const TAB_KEY = "ciq_app_tab_v3";
 const THEME_KEY = "ciq_app_theme_v3";
 const ROLE_KEY = "ciq_audience_role_v4";
-const SIDEBAR_KEY = "ciq_app_sidebar_open_v1";
+
+function isWorkspaceTab(v: string | null | undefined): v is WorkspaceTab {
+  return !!v && (VALID_TABS as string[]).includes(v);
+}
+
+function readUrlTab(): WorkspaceTab | null {
+  if (typeof window === "undefined") return null;
+  const params = new URLSearchParams(window.location.search);
+  const qView = params.get("view")?.toLowerCase();
+  if (isWorkspaceTab(qView)) return qView;
+  const m = window.location.hash.toLowerCase().match(/^#view=(home|map|csv|weather|lab|corridors|mission)$/);
+  return m ? (m[1] as WorkspaceTab) : null;
+}
 
 function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guide" }) {
   const p = {
@@ -125,8 +138,9 @@ function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guid
   if (id === "menu") {
     return (
       <svg {...p}>
-        <rect x="3" y="4" width="18" height="16" rx="2" />
-        <path d="M9 4v16" />
+        <line x1="3" y1="6" x2="21" y2="6" />
+        <line x1="3" y1="12" x2="21" y2="12" />
+        <line x1="3" y1="18" x2="21" y2="18" />
       </svg>
     );
   }
@@ -142,9 +156,20 @@ function NavIcon({ id }: { id: WorkspaceTab | "more" | "search" | "menu" | "guid
 export default function CarbonIQTabbedWorkspace({ children }: { children: React.ReactNode }) {
   const { t, dir } = useI18n();
   const [activeTab, setActiveTab] = useState<WorkspaceTab>("home");
-  const [theme, setTheme] = useState<AppTheme>("obsidian");
+  const [visitedTabs, setVisitedTabs] = useState<Record<WorkspaceTab, boolean>>({
+    home: true,
+    map: false,
+    csv: false,
+    weather: false,
+    lab: false,
+    corridors: false,
+    mission: false,
+  });
+  const [theme, setTheme] = useState<AppTheme>("harmattan");
   const [role, setRole] = useState<AudienceRole>("CLIMATE_RESEARCHER");
   const [sidebarOpen, setSidebarOpen] = useState<boolean>(false);
+  const [moreMenuOpen, setMoreMenuOpen] = useState<boolean>(false);
+  const [toolsMenuOpen, setToolsMenuOpen] = useState<boolean>(false);
   const [largeFont, setLargeFont] = useState<boolean>(false);
   const [moreSheetOpen, setMoreSheetOpen] = useState<boolean>(false);
   const [online, setOnline] = useState<boolean>(true);
@@ -155,15 +180,20 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
     lng: -0.1870,
   });
 
+  const headerRef = useRef<HTMLElement | null>(null);
+
   const selectTab = useCallback((next: WorkspaceTab) => {
     setActiveTab(next);
+    setVisitedTabs((prev) => (prev[next] ? prev : { ...prev, [next]: true }));
     setMoreSheetOpen(false);
+    setMoreMenuOpen(false);
+    setToolsMenuOpen(false);
     try {
       window.localStorage.setItem(TAB_KEY, next);
       if (window.location.hash.toLowerCase() !== "#admin") {
         const targetHash = `#view=${next}`;
         if (window.location.hash !== targetHash) {
-          window.history.pushState(null, "", targetHash);
+          window.history.pushState(null, "", `${window.location.pathname}${targetHash}`);
         }
       }
     } catch {
@@ -196,29 +226,28 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
   }, []);
 
   useEffect(() => {
-    const syncAdmin = () => {
+    const syncFromUrl = () => {
       if (typeof window === "undefined") return;
       const h = window.location.hash.toLowerCase();
       setIsAdmin(h === "#admin");
-      const m = h.match(/^#view=(home|map|csv|weather|lab|corridors|mission)$/);
-      if (m) {
-        setActiveTab(m[1] as WorkspaceTab);
+      const urlTab = readUrlTab();
+      if (urlTab) {
+        setActiveTab(urlTab);
+        setVisitedTabs((prev) => (prev[urlTab] ? prev : { ...prev, [urlTab]: true }));
       }
     };
-    syncAdmin();
+
+    const initialUrlTab = readUrlTab();
+    syncFromUrl();
 
     try {
-      const savedTab = window.localStorage.getItem(TAB_KEY) as WorkspaceTab | null;
-      if (
-        savedTab === "home" ||
-        savedTab === "map" ||
-        savedTab === "csv" ||
-        savedTab === "weather" ||
-        savedTab === "lab" ||
-        savedTab === "corridors" ||
-        savedTab === "mission"
-      ) {
-        setActiveTab(savedTab);
+      // URL deep-link always wins over saved localStorage tab
+      if (!initialUrlTab) {
+        const savedTab = window.localStorage.getItem(TAB_KEY);
+        if (isWorkspaceTab(savedTab)) {
+          setActiveTab(savedTab);
+          setVisitedTabs((prev) => (prev[savedTab] ? prev : { ...prev, [savedTab]: true }));
+        }
       }
       const savedTheme = window.localStorage.getItem(THEME_KEY) as AppTheme | null;
       if (savedTheme === "obsidian" || savedTheme === "harmattan" || savedTheme === "terracotta") {
@@ -228,9 +257,6 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       if (savedRole === "CLIMATE_RESEARCHER" || savedRole === "POLICYMAKER") {
         setRole(savedRole);
       }
-      if (window.localStorage.getItem(SIDEBAR_KEY) === "1") {
-        setSidebarOpen(true);
-      }
     } catch {
       // Ignore storage limits
     }
@@ -239,17 +265,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
 
     const onNav = (e: Event) => {
       const target = (e as CustomEvent<WorkspaceTab>).detail;
-      if (
-        target === "home" ||
-        target === "map" ||
-        target === "csv" ||
-        target === "weather" ||
-        target === "lab" ||
-        target === "corridors" ||
-        target === "mission"
-      ) {
-        selectTab(target);
-      }
+      if (isWorkspaceTab(target)) selectTab(target);
     };
     const onTheme = (e: Event) => {
       const next = (e as CustomEvent<AppTheme>).detail;
@@ -272,6 +288,12 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
     const onNet = () => setOnline(navigator.onLine);
 
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setSidebarOpen(false);
+        setMoreMenuOpen(false);
+        setToolsMenuOpen(false);
+        return;
+      }
       const tag = (e.target as HTMLElement | null)?.tagName;
       const editable = (e.target as HTMLElement | null)?.isContentEditable;
       if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || editable) return;
@@ -289,7 +311,15 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       }
     };
 
-    window.addEventListener("hashchange", syncAdmin);
+    const onDocClick = (e: MouseEvent) => {
+      if (headerRef.current && !headerRef.current.contains(e.target as Node)) {
+        setMoreMenuOpen(false);
+        setToolsMenuOpen(false);
+      }
+    };
+
+    window.addEventListener("hashchange", syncFromUrl);
+    window.addEventListener("popstate", syncFromUrl);
     window.addEventListener("ciq:navigate-tab", onNav);
     window.addEventListener("ciq:theme-change", onTheme);
     window.addEventListener("ciq:audience-change", onAudience);
@@ -297,9 +327,11 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
     window.addEventListener("online", onNet);
     window.addEventListener("offline", onNet);
     window.addEventListener("keydown", onKey);
+    document.addEventListener("mousedown", onDocClick);
 
     return () => {
-      window.removeEventListener("hashchange", syncAdmin);
+      window.removeEventListener("hashchange", syncFromUrl);
+      window.removeEventListener("popstate", syncFromUrl);
       window.removeEventListener("ciq:navigate-tab", onNav);
       window.removeEventListener("ciq:theme-change", onTheme);
       window.removeEventListener("ciq:audience-change", onAudience);
@@ -307,6 +339,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       window.removeEventListener("online", onNet);
       window.removeEventListener("offline", onNet);
       window.removeEventListener("keydown", onKey);
+      document.removeEventListener("mousedown", onDocClick);
     };
   }, [selectTab, selectTheme]);
 
@@ -323,28 +356,18 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
     shortcut: string;
   }> = [
     { id: "home", section: "WORKSPACE", label: "Dashboard", shortLabel: "Home", badge: "Live", shortcut: "1" },
-    { id: "map", section: "WORKSPACE", label: t.tabMap, shortLabel: t.tabMapShort, badge: "Z22", shortcut: "2" },
+    { id: "map", section: "WORKSPACE", label: t.tabMap, shortLabel: t.tabMapShort, badge: "3D", shortcut: "2" },
     { id: "csv", section: "WORKSPACE", label: "CSV Studio", shortLabel: "CSV", badge: "5-Step", shortcut: "3" },
-    { id: "lab", section: "INSTRUMENTS", label: t.tabLab, shortLabel: t.tabLabShort, badge: "GHG", shortcut: "4" },
+    { id: "lab", section: "INSTRUMENTS", label: t.tabLab, shortLabel: t.tabLabShort, badge: "QUBO", shortcut: "4" },
     { id: "weather", section: "INSTRUMENTS", label: t.tabWeather, shortLabel: t.tabWeatherShort, badge: "4-Mod", shortcut: "5" },
     { id: "corridors", section: "INSTRUMENTS", label: t.tabCorridors, shortLabel: t.tabCorridorsShort, badge: "CBAM", shortcut: "6" },
     { id: "mission", section: "INSTRUMENTS", label: t.tabMission, shortLabel: t.tabMissionShort, badge: "SDGs", shortcut: "7" },
   ];
 
+  const primaryTopTabs = navItems.slice(0, 4);
+  const secondaryTopTabs = navItems.slice(4);
+  const secondaryActive = secondaryTopTabs.some((i) => i.id === activeTab);
   const activeMeta = navItems.find((n) => n.id === activeTab) || navItems[0];
-
-  const toggleSidebar = () => {
-    setSidebarOpen((prev) => {
-      const next = !prev;
-      try {
-        window.localStorage.setItem(SIDEBAR_KEY, next ? "1" : "0");
-      } catch {
-        // Ignore storage limits
-      }
-      requestAnimationFrame(() => window.dispatchEvent(new Event("resize")));
-      return next;
-    });
-  };
 
   return (
     <div
@@ -355,24 +378,31 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
       data-large-font={largeFont ? "true" : "false"}
       className="ciq-app-frame"
     >
-      {/* 1. Desktop Native Left Navigation Rail / Sidebar */}
       <a href="#ciq-main-viewport" className="ciq-skip-link">Skip to workspace</a>
       <span className="sr-only" aria-live="polite">{activeMeta.label}</span>
+
+      {sidebarOpen && (
+        <div
+          className="ciq-sidebar-backdrop"
+          onClick={() => setSidebarOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* 1. Clean Slide-Over Navigation Drawer (Hidden by Default, Always Full Labels When Open) */}
       <aside className="ciq-app-sidebar" aria-label="Primary App Navigation">
         <div className="ciq-side-brand">
           <div className="ciq-app-mark" aria-hidden="true">CQ</div>
-          {!sidebarOpen && (
-            <div className="ciq-side-brand-text">
-              <div className="ciq-side-brand-name">CarbonIQ</div>
-              <div className="ciq-side-brand-ver">Climate OS · v2.1</div>
-            </div>
-          )}
+          <div className="ciq-side-brand-text">
+            <div className="ciq-side-brand-name">CarbonIQ</div>
+            <div className="ciq-side-brand-ver">Climate OS · v3.0</div>
+          </div>
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
             className="ciq-side-close-btn"
-            aria-label="Hide sidebar"
-            title="Hide sidebar"
+            aria-label="Close navigation drawer"
+            title="Close navigation drawer"
           >
             ✕
           </button>
@@ -381,7 +411,7 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         <nav className="ciq-side-nav">
           {(["WORKSPACE", "INSTRUMENTS"] as const).map((group) => (
             <div key={group} className="ciq-side-group">
-              {!sidebarOpen && <div className="ciq-side-group-label">{group}</div>}
+              <div className="ciq-side-group-label">{group}</div>
               {navItems
                 .filter((i) => i.section === group)
                 .map((item) => {
@@ -393,14 +423,21 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
                       title={item.label}
                       aria-current={active ? "page" : undefined}
                       data-active={active ? "true" : "false"}
-                      onClick={() => { selectTab(item.id); setSidebarOpen(false); }}
+                      onClick={() => {
+                        selectTab(item.id);
+                        setSidebarOpen(false);
+                      }}
                       className="ciq-side-item"
-                     data-tab={item.id} aria-label={item.label || item.shortLabel}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
+                      data-tab={item.id}
+                      aria-label={item.label || item.shortLabel}
+                    >
                       <span className="ciq-side-item-left">
-                        <NavIcon id={item.id} />
-                        {!sidebarOpen && <span className="ciq-side-item-label">{item.label}</span>}
+                        <span className="ciq-tab-medallion">
+                          <CarbonIQTabIcon id={item.id} size={15} />
+                        </span>
+                        <span className="ciq-side-item-label">{item.label}</span>
                       </span>
-                      {!sidebarOpen && <span className="ciq-side-item-kbd">{item.shortcut}</span>}
+                      <span className="ciq-side-item-kbd">{item.shortcut}</span>
                     </button>
                   );
                 })}
@@ -408,172 +445,216 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           ))}
         </nav>
 
-        {/* Sidebar Footer Controls */}
         <div className="ciq-side-footer">
-          {!sidebarOpen && (
-            <div className="ciq-side-role-toggle" role="group" aria-label="Role switcher">
-              <button
-                type="button"
-                data-active={role === "CLIMATE_RESEARCHER" ? "true" : "false"}
-                onClick={() => selectRole("CLIMATE_RESEARCHER")}
-                className="ciq-mini-seg"
-              >
-                Researcher
-              </button>
-              <button
-                type="button"
-                data-active={role === "POLICYMAKER" ? "true" : "false"}
-                onClick={() => selectRole("POLICYMAKER")}
-                className="ciq-mini-seg"
-              >
-                Policy
-              </button>
-            </div>
-          )}
+          <div className="ciq-side-role-toggle" role="group" aria-label="Role switcher">
+            <button
+              type="button"
+              data-active={role === "CLIMATE_RESEARCHER" ? "true" : "false"}
+              onClick={() => selectRole("CLIMATE_RESEARCHER")}
+              className="ciq-mini-seg"
+            >
+              Researcher
+            </button>
+            <button
+              type="button"
+              data-active={role === "POLICYMAKER" ? "true" : "false"}
+              onClick={() => selectRole("POLICYMAKER")}
+              className="ciq-mini-seg"
+            >
+              Policy
+            </button>
+          </div>
 
           <button
             type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }))}
+            onClick={() => {
+              setSidebarOpen(false);
+              window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }));
+            }}
             title="Quick Start & Playbooks (?)"
             className="ciq-side-util-btn"
           >
             <NavIcon id="guide" />
-            {!sidebarOpen && <span>{t.onbGuideLabel} &amp; Playbooks</span>}
+            <span>{t.onbGuideLabel} &amp; Playbooks</span>
           </button>
 
-          {!sidebarOpen && (
-            <div className="ciq-side-prefs">
-              <div className="ciq-side-theme-row" role="group" aria-label="Theme">
-                {(
-                  [
-                    { id: "obsidian", label: "Dark" },
-                    { id: "harmattan", label: "Light" },
-                    { id: "terracotta", label: "Warm" },
-                  ] as const
-                ).map((opt) => (
-                  <button
-                    key={opt.id}
-                    type="button"
-                    data-active={theme === opt.id ? "true" : "false"}
-                    onClick={() => selectTheme(opt.id)}
-                    className="ciq-mini-seg"
-                  >
-                    {opt.label}
-                  </button>
-                ))}
-              </div>
-              <LanguageSwitcher compact />
+          <div className="ciq-side-prefs">
+            <div className="ciq-side-theme-row" role="group" aria-label="Theme">
+              {(
+                [
+                  { id: "obsidian", label: "Dark" },
+                  { id: "harmattan", label: "Light" },
+                  { id: "terracotta", label: "Warm" },
+                ] as const
+              ).map((opt) => (
+                <button
+                  key={opt.id}
+                  type="button"
+                  data-active={theme === opt.id ? "true" : "false"}
+                  onClick={() => selectTheme(opt.id)}
+                  className="ciq-mini-seg"
+                >
+                  {opt.label}
+                </button>
+              ))}
             </div>
-          )}
+            <LanguageSwitcher compact />
+          </div>
         </div>
-      
-          <div className="ciq-side-eco-section">
-            <div className="ciq-side-eco-heading">Connected Ecosystem</div>
-            <a
-              href="https://eco-cycle-app-iota.vercel.app/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ciq-side-ext-link"
-              title="Open EcoCycle Sister App"
-            >
-              <span className="ciq-tab-medallion" style={{ background: "rgba(16,185,129,0.18)", borderColor: "rgba(16,185,129,0.5)" }} aria-hidden="true">♻</span>
-              <span className="ciq-side-label">EcoCycle App</span>
-              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a
-              href="https://www.akofresh.com/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ciq-side-ext-link"
-              title="AkoFresh Solar Cold Chain (External Ecosystem Reference)"
-            >
-              <span className="ciq-tab-medallion" style={{ background: "rgba(245,158,11,0.18)", borderColor: "rgba(245,158,11,0.5)" }} aria-hidden="true">❄</span>
-              <span className="ciq-side-label">AkoFresh Cold Chain</span>
-              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a
-              href="https://recycleupghana.org/"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ciq-side-ext-link"
-              title="Recycle Up! Ghana (External Ecosystem Reference)"
-            >
-              <span className="ciq-tab-medallion" style={{ background: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.5)" }} aria-hidden="true">🌱</span>
-              <span className="ciq-side-label">Recycle Up! Ghana</span>
-              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
 
-          <div className="ciq-side-eco-section ciq-side-research-eco">
-            <div className="ciq-side-eco-heading">Research &amp; Compute</div>
-            <a
-              href="#view=lab"
-              className="ciq-side-ext-link"
-              title="Open Monte Carlo, QUBO & Scientific Compute Ecosystem"
-            >
-              <span className="ciq-tab-medallion" style={{ background: "rgba(168,85,247,0.18)", borderColor: "rgba(168,85,247,0.5)" }} aria-hidden="true">⚛</span>
-              <span className="ciq-side-label">Research Ecosystem</span>
-              <span className="ciq-side-ext-arrow" aria-hidden="true">→</span>
-            </a>
-            <a
-              href="https://colab.research.google.com/github/Marzuq-sci/carboniq-ecocycle-benchmarks/blob/main/notebooks/CarbonIQ_Explorer.ipynb"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ciq-side-ext-link"
-              title="Launch CarbonIQ Monte Carlo & QUBO Explorer on Google Colab GPU"
-            >
-              <span className="ciq-tab-medallion" style={{ background: "rgba(56,189,248,0.18)", borderColor: "rgba(56,189,248,0.5)" }} aria-hidden="true">∑</span>
-              <span className="ciq-side-label">Colab GPU Explorer</span>
-              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
-            </a>
-            <a
-              href="https://github.com/Marzuq-sci/carboniq-ecocycle-benchmarks"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="ciq-side-ext-link"
-              title="CarbonIQ-EcoCycle Reproducible Benchmarks Repository"
-            >
-              <span className="ciq-tab-medallion" style={{ background: "rgba(99,102,241,0.18)", borderColor: "rgba(99,102,241,0.5)" }} aria-hidden="true">{}</span>
-              <span className="ciq-side-label">Benchmarks Repo</span>
-              <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
-            </a>
-          </div>
-</aside>
+        <div className="ciq-side-eco-section">
+          <div className="ciq-side-eco-heading">Connected Ecosystem</div>
+          <a
+            href="https://eco-cycle-app-iota.vercel.app/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ciq-side-ext-link"
+            title="Open EcoCycle Sister App"
+          >
+            <span className="ciq-tab-medallion" style={{ background: "rgba(16,185,129,0.18)", borderColor: "rgba(16,185,129,0.5)" }} aria-hidden="true">♻</span>
+            <span className="ciq-side-label">EcoCycle App</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="https://www.akofresh.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ciq-side-ext-link"
+            title="AkoFresh Solar Cold Chain (External Ecosystem Reference)"
+          >
+            <span className="ciq-tab-medallion" style={{ background: "rgba(245,158,11,0.18)", borderColor: "rgba(245,158,11,0.5)" }} aria-hidden="true">❄</span>
+            <span className="ciq-side-label">AkoFresh Cold Chain</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="https://recycleupghana.org/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ciq-side-ext-link"
+            title="Recycle Up! Ghana (External Ecosystem Reference)"
+          >
+            <span className="ciq-tab-medallion" style={{ background: "rgba(34,197,94,0.18)", borderColor: "rgba(34,197,94,0.5)" }} aria-hidden="true">🌱</span>
+            <span className="ciq-side-label">Recycle Up! Ghana</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
 
-      {/* 2. Compact 46px Native App Title & Command Bar */}
-      <header className="ciq-app-topbar">
+        <div className="ciq-side-eco-section ciq-side-research-eco">
+          <div className="ciq-side-eco-heading">Research &amp; Compute</div>
+          <button
+            type="button"
+            onClick={() => {
+              selectTab("lab");
+              setSidebarOpen(false);
+            }}
+            className="ciq-side-ext-link"
+            style={{ width: "100%", border: "none", background: "transparent", cursor: "pointer" }}
+            title="Open Monte Carlo, QUBO & Scientific Compute Ecosystem"
+          >
+            <span className="ciq-tab-medallion" style={{ background: "rgba(168,85,247,0.18)", borderColor: "rgba(168,85,247,0.5)" }} aria-hidden="true">⚛</span>
+            <span className="ciq-side-label">Research Ecosystem</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">→</span>
+          </button>
+          <a
+            href="https://colab.research.google.com/github/Marzuq-sci/carboniq-accra-routing/blob/main/notebooks/02_Algorithm_Benchmark_Colab.ipynb"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ciq-side-ext-link"
+            title="Launch CarbonIQ Monte Carlo & QUBO Explorer on Google Colab"
+          >
+            <span className="ciq-tab-medallion" style={{ background: "rgba(56,189,248,0.18)", borderColor: "rgba(56,189,248,0.5)" }} aria-hidden="true">∑</span>
+            <span className="ciq-side-label">Colab GPU Explorer</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+          </a>
+          <a
+            href="https://github.com/Marzuq-sci/carboniq-accra-routing"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="ciq-side-ext-link"
+            title="CarbonIQ Reproducible Benchmarks Repository"
+          >
+            <span className="ciq-tab-medallion" style={{ background: "rgba(99,102,241,0.18)", borderColor: "rgba(99,102,241,0.5)" }} aria-hidden="true">{}</span>
+            <span className="ciq-side-label">Benchmarks Repo</span>
+            <span className="ciq-side-ext-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </aside>
+
+      {/* 2. Calm, Non-Clipping Top Navigation Bar */}
+      <header ref={headerRef} className="ciq-app-topbar">
         <div className="ciq-topbar-left">
           <button
             type="button"
-            onClick={toggleSidebar}
+            onClick={() => setSidebarOpen((v) => !v)}
             className="ciq-icon-btn"
             aria-expanded={sidebarOpen}
-            aria-label={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
-            title={sidebarOpen ? "Hide sidebar" : "Show sidebar"}
+            aria-label={sidebarOpen ? "Close menu" : "Open menu"}
+            title="Navigation & Ecosystem Menu"
           >
             <NavIcon id="menu" />
           </button>
-          <div className="ciq-mobile-brand-mark ciq-mobile-only" aria-hidden="true">CQ</div>
-          <div className="ciq-topbar-crumb">
-            <span className="ciq-topbar-title">{activeMeta.label}</span>
-          </div>
-          <nav className="ciq-page-links ciq-desktop-only" aria-label="Page links">
-            {navItems.map((item) => (
+
+          <button
+            type="button"
+            onClick={() => selectTab("home")}
+            className="ciq-brand-inline"
+            title="CarbonIQ Home"
+          >
+            <span className="ciq-brand-pill" aria-hidden="true">CQ</span>
+            <span>CarbonIQ</span>
+          </button>
+
+          <nav className="ciq-page-links ciq-desktop-only" aria-label="Primary sections">
+            {primaryTopTabs.map((item) => (
               <button
                 key={item.id}
                 type="button"
                 data-active={activeTab === item.id ? "true" : "false"}
                 onClick={() => selectTab(item.id)}
                 className="ciq-page-link-btn"
-               data-tab={item.id} title={item.label || item.shortLabel} aria-label={item.label || item.shortLabel}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={item.id} size={15} /></span>
-                {item.shortLabel}
+                data-tab={item.id}
+                title={item.label}
+              >
+                <CarbonIQTabIcon id={item.id} size={15} />
+                <span>{item.shortLabel}</span>
               </button>
             ))}
+
+            <div className="ciq-menu-wrap">
+              <button
+                type="button"
+                className="ciq-page-link-btn"
+                data-active={secondaryActive || moreMenuOpen ? "true" : "false"}
+                aria-expanded={moreMenuOpen}
+                onClick={() => {
+                  setMoreMenuOpen((v) => !v);
+                  setToolsMenuOpen(false);
+                }}
+              >
+                <span>{secondaryActive ? activeMeta.shortLabel : "More"} ▾</span>
+              </button>
+              {moreMenuOpen && (
+                <div className="ciq-popover-menu" role="menu">
+                  {secondaryTopTabs.map((item) => (
+                    <button
+                      key={item.id}
+                      type="button"
+                      role="menuitem"
+                      data-active={activeTab === item.id ? "true" : "false"}
+                      onClick={() => selectTab(item.id)}
+                      className="ciq-popover-item"
+                    >
+                      <span style={{ display: "inline-flex", alignItems: "center", gap: 8 }}>
+                        <CarbonIQTabIcon id={item.id} size={15} />
+                        <span>{item.label}</span>
+                      </span>
+                      <span style={{ fontSize: 11, opacity: 0.65 }}>{item.badge}</span>
+                    </button>
+                  ))}
+                </div>
+              )}
+            </div>
           </nav>
-          <div className="ciq-topbar-crumb" style={{ display: "none" }}>
-            <span className="ciq-topbar-title">{activeMeta.label}</span>
-            <span className="ciq-topbar-badge">{activeMeta.badge}</span>
-          </div>
         </div>
 
         <button
@@ -582,144 +663,180 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           className="ciq-cmd-trigger"
           aria-label="Open Command Palette"
         >
-          <NavIcon id="search" />
-          <span className="ciq-cmd-trigger-text">Jump to view, city, or command...</span>
+          <span style={{ display: "inline-flex", alignItems: "center", gap: 6, overflow: "hidden" }}>
+            <NavIcon id="search" />
+            <span className="ciq-cmd-trigger-text" style={{ whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+              Search cities or tools...
+            </span>
+          </span>
           <kbd className="ciq-kbd ciq-desktop-only">Ctrl+K</kbd>
         </button>
 
         <div className="ciq-topbar-right">
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("ciq-open-specs-modal", { detail: { tab: "formats" } }))}
-            className="ciq-inline-btn ciq-specs-top-btn"
-            title="View Pipeline Claims, CSV/QUBO File Formats, Models & 10 Free Evaluation Passes"
-          >
-            Specs · 10 Free
-          </button>
           <CarbonIQThemeToggle />
+
           <a
             href="https://eco-cycle-app-iota.vercel.app/"
             target="_blank"
             rel="noopener noreferrer"
-            className="ciq-ecocycle-top-link"
+            className="ciq-ecocycle-top-link ciq-desktop-only"
             title="Open EcoCycle AI Waste Scanner & Circular Marketplace"
           >
             <span aria-hidden="true">♻</span>
             <span>EcoCycle ↗</span>
           </a>
-          <button
-            type="button"
-            aria-pressed={largeFont}
-            onClick={() => setLargeFont((v) => !v)}
-            className="ciq-inline-btn"
-            title="Toggle larger font size for improved legibility"
-          >
-            {largeFont ? "A+ Large" : "A / A+"}
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "tour" } }))}
-            className="ciq-inline-btn"
-            title="Open onboarding guide for any user"
-          >
-            Quick Start
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new Event("ciq:open-app-access"))}
-            className="ciq-inline-btn"
-            title="Install standalone app or download Android APK"
-          >
-            App / APK
-          </button>
-          <button
-            type="button"
-            onClick={() => selectTab("map")}
-            className="ciq-coord-pill ciq-desktop-only"
-            title="Active station coordinates"
-          >
-            <span className="ciq-live-dot" aria-hidden="true" />
-            <span>{activePin.label}</span>
-          </button>
-          <button
-            type="button"
-            onClick={() => window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "playbooks" } }))}
-            className="ciq-icon-btn"
-            aria-label="Open Quick Start Guide"
-            title="Quick Start & Workflows (?)"
-          >
-            <NavIcon id="guide" />
-          </button>
+
+          <div className="ciq-menu-wrap">
+            <button
+              type="button"
+              className="ciq-inline-btn"
+              aria-expanded={toolsMenuOpen}
+              onClick={() => {
+                setToolsMenuOpen((v) => !v);
+                setMoreMenuOpen(false);
+              }}
+              title="Specs, Font Size, Quick Start & APK"
+            >
+              Tools ▾
+            </button>
+            {toolsMenuOpen && (
+              <div className="ciq-popover-menu" role="menu">
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ciq-popover-item"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    window.dispatchEvent(new CustomEvent("ciq-open-specs-modal", { detail: { tab: "formats" } }));
+                  }}
+                >
+                  <span>Specs &amp; 10 Free Passes</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ciq-popover-item"
+                  onClick={() => {
+                    setLargeFont((v) => !v);
+                    setToolsMenuOpen(false);
+                  }}
+                >
+                  <span>Text Size: {largeFont ? "Large (A+)" : "Standard (A)"}</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ciq-popover-item"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    window.dispatchEvent(new CustomEvent("ciq:open-onboarding", { detail: { tab: "tour" } }));
+                  }}
+                >
+                  <span>Quick Start Guide</span>
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ciq-popover-item"
+                  onClick={() => {
+                    setToolsMenuOpen(false);
+                    window.dispatchEvent(new Event("ciq:open-app-access"));
+                  }}
+                >
+                  <span>Install App / Android APK</span>
+                </button>
+                <div className="ciq-popover-divider" />
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="ciq-popover-item"
+                  onClick={() => selectTab("map")}
+                >
+                  <span>Active Pin: {activePin.label}</span>
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </header>
 
-      {/* 3. Independently Scrollable Application Viewport */}
+      {/* 3. Independently Scrollable Application Viewport (Heavy Modules Lazy-Mounted on First Visit) */}
       <main id="ciq-main-viewport" className="ciq-app-viewport">
-            <div className="ciq-app-stage">
+        <div className="ciq-app-stage">
           <div role="tabpanel" hidden={activeTab !== "home"} style={{ display: activeTab === "home" ? "block" : "none" }}>
-            <>
-              <CarbonIQAccraOperationsHub onSelectTab={(id) => selectTab(id as never)} />
-              <CarbonIQHomePage />
-              <EcoCycleEcosystemHub />
-            </>
+            <CarbonIQAccraOperationsHub onSelectTab={(id) => selectTab(id as WorkspaceTab)} />
+            <CarbonIQHomePage />
+            <EcoCycleEcosystemHub />
           </div>
 
-          <div role="tabpanel" hidden={activeTab !== "map"} style={{ display: activeTab === "map" ? "block" : "none" }}>
-            <CarbonIQMapsCanvas />
-          </div>
+          {visitedTabs.map && (
+            <div role="tabpanel" hidden={activeTab !== "map"} style={{ display: activeTab === "map" ? "block" : "none" }}>
+              <CarbonIQMapsCanvas />
+            </div>
+          )}
 
-          <div role="tabpanel" hidden={activeTab !== "csv"} style={{ display: activeTab === "csv" ? "block" : "none" }}>
-            <CsvResultsWizard />
-          </div>
+          {visitedTabs.csv && (
+            <div role="tabpanel" hidden={activeTab !== "csv"} style={{ display: activeTab === "csv" ? "block" : "none" }}>
+              <CsvResultsWizard />
+            </div>
+          )}
 
-          <div role="tabpanel" hidden={activeTab !== "lab"} style={{ display: activeTab === "lab" ? "block" : "none" }}>
+          {visitedTabs.lab && (
+            <div role="tabpanel" hidden={activeTab !== "lab"} style={{ display: activeTab === "lab" ? "block" : "none" }}>
               <ClimateScienceLabWorkbench />
-              <>
               <QuantumResearcherProPanel />
               <CarbonIQQuboSitingPanel />
               <ResearchEcosystemHub />
-            </>
               {children}
-          </div>
-
-          <div role="tabpanel" hidden={activeTab !== "weather"} style={{ display: activeTab === "weather" ? "block" : "none" }}>
-              <GlobalCoordinateEngine />
-          </div>
-
-          <div role="tabpanel" hidden={activeTab !== "corridors"} style={{ display: activeTab === "corridors" ? "block" : "none" }}>
-            <div style={{ maxWidth: 1220, margin: "0 auto", padding: "12px 16px 24px" }}>
-              <GlobalCorridorPortability />
-              <EuCbamProvenancePanel />
             </div>
-          </div>
+          )}
 
-          <div role="tabpanel" hidden={activeTab !== "mission"} style={{ display: activeTab === "mission" ? "block" : "none" }}>
+          {visitedTabs.weather && (
+            <div role="tabpanel" hidden={activeTab !== "weather"} style={{ display: activeTab === "weather" ? "block" : "none" }}>
+              <GlobalCoordinateEngine />
+            </div>
+          )}
+
+          {visitedTabs.corridors && (
+            <div role="tabpanel" hidden={activeTab !== "corridors"} style={{ display: activeTab === "corridors" ? "block" : "none" }}>
+              <div style={{ maxWidth: 1220, margin: "0 auto", padding: "12px 16px 24px" }}>
+                <GlobalCorridorPortability />
+                <EuCbamProvenancePanel />
+              </div>
+            </div>
+          )}
+
+          {visitedTabs.mission && (
+            <div role="tabpanel" hidden={activeTab !== "mission"} style={{ display: activeTab === "mission" ? "block" : "none" }}>
               <MissionBridgeBanner />
-          </div>
+            </div>
+          )}
         </div>
       </main>
 
-      {/* 4. Desktop 26px Native Telemetry Status Bar */}
-      <footer className="ciq-app-statusbar" aria-label="Application Status Bar">
-        <div className="ciq-status-left">
-          <span className="ciq-status-item">
-            <span className="ciq-live-dot" style={{ background: online ? "var(--ciq-signal)" : "#f59e0b" }} />
-            {online ? "ONLINE" : "OFFLINE CACHE"}
-          </span>
-          <span className="ciq-status-item">
-            LENS: {role === "CLIMATE_RESEARCHER" ? "CLIMATE RESEARCHER" : "POLICYMAKER"}
-          </span>
-          <span className="ciq-status-item">
-            WGS84 {activePin.lat.toFixed(6)}, {activePin.lng.toFixed(6)}
-          </span>
-        </div>
-        <div className="ciq-status-right">
-          <span className="ciq-status-item">ZERO-CUSTODY PQC</span>
-          <span className="ciq-status-item">1-7 VIEWS · CTRL+K COMMANDS · ? GUIDE</span>
-        </div>
-      </footer>
+      {/* 4. Technical Telemetry Status Bar (Hidden on Home so First-Time Users See a Clean Screen) */}
+      {activeTab !== "home" && (
+        <footer className="ciq-app-statusbar" aria-label="Application Status Bar">
+          <div className="ciq-status-left">
+            <span className="ciq-status-item">
+              <span className="ciq-live-dot" style={{ background: online ? "var(--ciq-signal)" : "#f59e0b" }} />
+              {online ? "ONLINE" : "OFFLINE CACHE"}
+            </span>
+            <span className="ciq-status-item">
+              LENS: {role === "CLIMATE_RESEARCHER" ? "CLIMATE RESEARCHER" : "POLICYMAKER"}
+            </span>
+            <span className="ciq-status-item">
+              WGS84 {activePin.lat.toFixed(6)}, {activePin.lng.toFixed(6)}
+            </span>
+          </div>
+          <div className="ciq-status-right">
+            <span className="ciq-status-item">ZERO-CUSTODY PQC</span>
+            <span className="ciq-status-item">1-7 VIEWS · CTRL+K COMMANDS · ? GUIDE</span>
+          </div>
+        </footer>
+      )}
 
-      {/* 5. Native Mobile / Android APK 5-Tab Bottom Bar */}
+      {/* 5. Native Mobile / Android APK 5-Tab Bottom Bar (Single Clean Icon per Tab) */}
       <nav className="ciq-mobile-tabbar" aria-label="Mobile App Navigation">
         {(
           [
@@ -737,8 +854,9 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
               data-active={active ? "true" : "false"}
               onClick={() => selectTab(tab.id)}
               className="ciq-mobile-tab-btn"
-             data-tab={tab.id}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={tab.id} size={16} /></span>
-              <NavIcon id={tab.id} />
+              data-tab={tab.id}
+            >
+              <CarbonIQTabIcon id={tab.id} size={17} />
               <span>{tab.label}</span>
             </button>
           );
@@ -752,7 +870,8 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
           }
           onClick={() => setMoreSheetOpen((v) => !v)}
           className="ciq-mobile-tab-btn"
-         data-tab={"weather"}><span className="ciq-tab-medallion"><CarbonIQTabIcon id={"weather"} size={16} /></span>
+          data-tab="weather"
+        >
           <NavIcon id="more" />
           <span>More</span>
         </button>
@@ -845,13 +964,12 @@ export default function CarbonIQTabbedWorkspace({ children }: { children: React.
         </div>
       )}
 
-      {/* 7. Global Ctrl+K Command Palette */}
+      {/* 7. Global Command Palettes & Modals */}
       <CarbonIQCommandPalette />
       <AppAccessDrawer />
       <CarbonIQFluentCommandPalette activeTab={activeTab} onSelect={(id) => selectTab(id)} />
       <CarbonIQPipelineContractModal />
       <CarbonIQMobileDock activeTab={activeTab} onSelect={(id) => selectTab(id)} />
-
     </div>
   );
 }

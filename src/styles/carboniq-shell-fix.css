@@ -1,0 +1,240 @@
+/* CarbonIQ Shell Polish — fixes clipped topbar, inverted sidebar drawer, and noisy home chrome */
+.ciq-app-frame {
+  --ciq-shell-bg: #f8fafc;
+  --ciq-shell-surface: #ffffff;
+  --ciq-shell-border: #e2e8f0;
+  --ciq-shell-text: #0f172a;
+  --ciq-shell-muted: #475569;
+  --ciq-shell-accent: #0f766e;
+  --ciq-shell-accent-soft: rgba(15, 118, 110, 0.10);
+}
+
+.ciq-app-frame[data-ciq-theme="obsidian"] {
+  --ciq-shell-bg: #070b14;
+  --ciq-shell-surface: #0f172a;
+  --ciq-shell-border: rgba(148, 163, 184, 0.18);
+  --ciq-shell-text: #f1f5f9;
+  --ciq-shell-muted: #94a3b8;
+  --ciq-shell-accent: #14b8a6;
+  --ciq-shell-accent-soft: rgba(20, 184, 166, 0.16);
+}
+
+/* Keep sidebar as a clean slide-over drawer so it never crowds or clips the viewport */
+.ciq-app-frame .ciq-app-sidebar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  bottom: 0 !important;
+  width: 280px !important;
+  max-width: 85vw !important;
+  z-index: 90 !important;
+  background: var(--ciq-shell-surface) !important;
+  border-right: 1px solid var(--ciq-shell-border) !important;
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.25) !important;
+  transform: translateX(-105%) !important;
+  transition: transform 0.2s ease !important;
+  overflow-y: auto !important;
+  padding: 14px !important;
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 12px !important;
+}
+
+.ciq-app-frame[data-sidebar-open="true"] .ciq-app-sidebar {
+  transform: translateX(0) !important;
+}
+
+.ciq-sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(2, 6, 23, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 85;
+}
+
+.ciq-app-frame .ciq-app-viewport,
+.ciq-app-frame .ciq-app-topbar,
+.ciq-app-frame .ciq-app-statusbar {
+  margin-left: 0 !important;
+  padding-left: 16px !important;
+  width: 100% !important;
+  left: 0 !important;
+}
+
+/* Clean, non-overflowing topbar */
+.ciq-app-frame .ciq-app-topbar {
+  height: 56px !important;
+  min-height: 56px !important;
+  padding: 0 16px !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 12px !important;
+  background: var(--ciq-shell-surface) !important;
+  border-bottom: 1px solid var(--ciq-shell-border) !important;
+  overflow: visible !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 60 !important;
+}
+
+.ciq-app-frame .ciq-topbar-left,
+.ciq-app-frame .ciq-topbar-right {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+
+.ciq-brand-inline {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--ciq-shell-text);
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  padding: 4px 6px;
+  white-space: nowrap;
+}
+
+.ciq-brand-pill {
+  background: var(--ciq-shell-accent);
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.72rem;
+  padding: 3px 6px;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+}
+
+.ciq-app-frame .ciq-page-links {
+  display: flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+  margin-left: 4px !important;
+}
+
+.ciq-app-frame .ciq-page-link-btn {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding: 6px 11px !important;
+  border-radius: 8px !important;
+  font-size: 0.85rem !important;
+  font-weight: 600 !important;
+  white-space: nowrap !important;
+  border: 1px solid transparent !important;
+  background: transparent !important;
+  color: var(--ciq-shell-muted) !important;
+  cursor: pointer !important;
+}
+
+.ciq-app-frame .ciq-page-link-btn[data-active="true"] {
+  background: var(--ciq-shell-accent-soft) !important;
+  color: var(--ciq-shell-accent) !important;
+  border-color: var(--ciq-shell-accent) !important;
+}
+
+.ciq-app-frame .ciq-cmd-trigger {
+  flex: 1 1 180px !important;
+  max-width: 280px !important;
+  min-width: 140px !important;
+  height: 36px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  border: 1px solid var(--ciq-shell-border) !important;
+  background: var(--ciq-shell-bg) !important;
+  color: var(--ciq-shell-muted) !important;
+  font-size: 0.82rem !important;
+  cursor: pointer !important;
+}
+
+/* Popover menus for "More" tabs and "Tools" utilities */
+.ciq-menu-wrap {
+  position: relative;
+}
+
+.ciq-popover-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  min-width: 220px;
+  background: var(--ciq-shell-surface);
+  border: 1px solid var(--ciq-shell-border);
+  border-radius: 12px;
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.18);
+  padding: 6px;
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.ciq-popover-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: none;
+  background: transparent;
+  color: var(--ciq-shell-text);
+  font-size: 0.84rem;
+  font-weight: 500;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.ciq-popover-item:hover,
+.ciq-popover-item[data-active="true"] {
+  background: var(--ciq-shell-accent-soft);
+  color: var(--ciq-shell-accent);
+}
+
+.ciq-popover-divider {
+  height: 1px;
+  background: var(--ciq-shell-border);
+  margin: 4px 6px;
+}
+
+.ciq-app-frame .ciq-side-item {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  width: 100% !important;
+  padding: 9px 10px !important;
+  border-radius: 9px !important;
+  gap: 10px !important;
+  text-align: left !important;
+}
+
+.ciq-app-frame .ciq-side-item-left {
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-width: 0 !important;
+}
+
+.ciq-app-frame .ciq-side-item-label {
+  display: inline !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+@media (max-width: 960px) {
+  .ciq-app-frame .ciq-page-links,
+  .ciq-app-frame .ciq-cmd-trigger {
+    display: none !important;
+  }
+}
