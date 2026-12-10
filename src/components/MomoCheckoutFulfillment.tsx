@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useWave4I18n } from "@/lib/i18nWave4";
 import {
   storeVerifiedProVoucher,
   verifyCiq1Voucher,
@@ -244,6 +245,7 @@ function downloadTxt(filename: string, content: string): void {
 }
 
 export default function MomoCheckoutFulfillment(props: Record<string, unknown>) {
+  const { dir, t } = useWave4I18n();
   const [selectedId, setSelectedId] = useState<string>(TIER_CATALOG[1].id);
   const [rail, setRail] = useState<PaymentRail>("BANK_TRANSFER");
   const [payerName, setPayerName] = useState<string>("");
@@ -261,7 +263,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
   const [verifiedScope, setVerifiedScope] = useState<string>("");
   const [orders, setOrders] = useState<OrderRecord[]>([]);
 
-  const selectedTier = TIER_CATALOG.find((t) => t.id === selectedId) || TIER_CATALOG[1];
+  const selectedTier = TIER_CATALOG.find((tier) => tier.id === selectedId) || TIER_CATALOG[1];
 
   useEffect(() => {
     void verifyStoredProVoucher().then((res) => {
@@ -383,6 +385,10 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent("ciq:pro-unlocked", { detail: rec }));
         }
+        const grantCb = props.onResearchPassUnlocked;
+        if (typeof grantCb === "function") {
+          try { (grantCb as (n: number) => void)(1); } catch { /* ignore */ }
+        }
         const cb = props.onFulfill || props.onUnlocked || props.onPassUnlocked;
         if (typeof cb === "function") {
           try {
@@ -460,36 +466,30 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
 
   return (
     <section
+      dir={dir}
       data-ciq-qubit-checkout="true"
       data-ciq-four-tier-dossier="true"
-      aria-label="CarbonIQ 4-Tier Compute & Audit Checkout"
+      aria-label={t.payAria}
       className="ciq-pay-panel"
     >
       {/* Header */}
       <div className="ciq-pay-head">
         <div>
-          <div className="ciq-pay-kicker">
-            4-TIER CLIMATE COMPUTE &amp; AUDIT CHECKOUT · ECDSA P-256 PRE-FULFILLMENT GATE
-          </div>
-          <h3 className="ciq-pay-title">Choose a Tier, Review Exact Deliverables, Then Pay or Verify</h3>
-          <p className="ciq-pay-sub">
-            Every tier lists its exact mathematical engine, downloadable file formats, and honest technical
-            boundaries before you pay. Unverified payment references remain locked as{" "}
-            <strong>PENDING VERIFICATION</strong> until treasury issues a signed <strong>CIQ1.</strong>{" "}
-            voucher verified offline via ECDSA P-256.
-          </p>
+          <div className="ciq-pay-kicker">{t.payKicker}</div>
+          <h3 className="ciq-pay-title">{t.payTitle}</h3>
+          <p className="ciq-pay-sub">{t.paySub}</p>
         </div>
 
         <span className="ciq-pay-status-badge" data-unlocked={proActive ? "true" : "false"}>
           {proActive
-            ? `VERIFIED (${verifiedVoucherId || "ECDSA"} · ${verifiedScope || "PRO"}) ✓`
-            : "LOCKED · PENDING VOUCHER"}
+            ? `${t.payVerifiedWord} (${verifiedVoucherId || "ECDSA"} \u00B7 ${verifiedScope || "PRO"}) \u2713`
+            : t.payLockedBadge}
         </span>
       </div>
 
       {/* STEP 1: Interactive 4-Tier Card Selector */}
       <div className="ciq-pay-block">
-        <div className="ciq-pay-box-label">Step 1 — Select One of the 4 Tiers</div>
+        <div className="ciq-pay-box-label">{t.payStep1}</div>
         <div className="ciq-tier-grid" role="radiogroup" aria-label="CarbonIQ 4-tier pricing lineup">
           {TIER_CATALOG.map((tier) => {
             const active = tier.id === selectedId;
@@ -530,9 +530,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
       <div className="ciq-dossier-box" data-ciq-prepayment-dossier="true">
         <div className="ciq-dossier-head">
           <div>
-            <div className="ciq-pay-box-label">
-              Step 2 — Pre-Payment Dossier: What You Are Paying For &amp; Exactly What It Does
-            </div>
+            <div className="ciq-pay-box-label">{t.payStep2}</div>
             <h4 className="ciq-dossier-title">
               {selectedTier.tierLabel}: {selectedTier.name} — GHS {selectedTier.amountGhs}.00 (
               {selectedTier.amountUsd} / {selectedTier.amountEur})
@@ -546,7 +544,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         <div className="ciq-dossier-grid">
           {/* Column 1: Algorithmic Engine & Exact Deliverables */}
           <div className="ciq-dossier-col">
-            <div className="ciq-dossier-subhead">A. Computational Engine &amp; What Runs</div>
+            <div className="ciq-dossier-subhead">{t.paySecA}</div>
             <ul className="ciq-dossier-list">
               {selectedTier.engineDetails.map((line) => (
                 <li key={line}>{line}</li>
@@ -554,7 +552,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
             </ul>
 
             <div className="ciq-dossier-subhead" style={{ marginTop: 12 }}>
-              B. Exact Files &amp; Outputs Unlocked After Verification
+              {t.paySecB}
             </div>
             <div className="ciq-deliverables-list">
               {selectedTier.deliverables.map((d) => (
@@ -568,7 +566,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
 
           {/* Column 2: Audience Fit, Honest Boundaries & Fulfillment Flow */}
           <div className="ciq-dossier-col">
-            <div className="ciq-dossier-subhead">C. Who This Tier Is Built For</div>
+            <div className="ciq-dossier-subhead">{t.paySecC}</div>
             <ul className="ciq-dossier-list">
               {selectedTier.idealFor.map((line) => (
                 <li key={line}>{line}</li>
@@ -576,7 +574,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
             </ul>
 
             <div className="ciq-dossier-subhead" style={{ marginTop: 12 }}>
-              D. Honest Technical &amp; Regulatory Boundaries (No Hype)
+              {t.paySecD}
             </div>
             <ul className="ciq-dossier-list ciq-dossier-warn-list">
               {selectedTier.honestBoundaries.map((line) => (
@@ -585,7 +583,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
             </ul>
 
             <div className="ciq-dossier-subhead" style={{ marginTop: 12 }}>
-              E. How Payment Confirmation Works Before Delivery
+              {t.paySecE}
             </div>
             <ol className="ciq-dossier-steps">
               <li>Pay via Bank Transfer, manual *170# MoMo, or your hosted gateway link below.</li>
@@ -609,23 +607,21 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
             onChange={(e) => setScopeAck(e.target.checked)}
           />
           <span>
-            I have reviewed what <strong>{selectedTier.name}</strong> (GHS {selectedTier.amountGhs}.00 /{" "}
-            {selectedTier.amountUsd}) unlocks, its computational boundaries, and the strict ECDSA P-256
-            pre-fulfillment verification process.
+            <strong>{selectedTier.name}</strong> (GHS {selectedTier.amountGhs}.00 / {selectedTier.amountUsd}): {t.payAckText}
           </span>
         </label>
       </div>
 
       {/* STEP 3: Payment Rails or Signed CIQ1 Redemption */}
       <div className="ciq-pay-block">
-        <div className="ciq-pay-box-label">Step 3 — Choose Payment Rail or Redeem Signed CIQ1 Voucher</div>
+        <div className="ciq-pay-box-label">{t.payStep3}</div>
         <div className="ciq-pay-rails" role="tablist" aria-label="Payment or verification rail">
           {(
             [
-              { id: "BANK_TRANSFER", label: "1. Bank Transfer (GHS)" },
-              { id: "MOMO_MANUAL", label: "2. MTN MoMo (*170#)" },
-              { id: "GATEWAY_LINK", label: "3. Paystack / Hubtel" },
-              { id: "CIQ1_VOUCHER", label: "4. Redeem Signed CIQ1 Voucher ✓" },
+              { id: "BANK_TRANSFER", label: t.payRail1 },
+              { id: "MOMO_MANUAL", label: t.payRail2 },
+              { id: "GATEWAY_LINK", label: t.payRail3 },
+              { id: "CIQ1_VOUCHER", label: t.payRail4 },
             ] as const
           ).map((tab) => (
             <button
@@ -765,7 +761,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
       <form onSubmit={(e) => void handleSubmit(e)} className="ciq-pay-form">
         <div className="ciq-pay-form-grid">
           <label className="ciq-pay-label">
-            <span>Researcher / Institution Name</span>
+            <span>{t.payFieldName}</span>
             <input
               type="text"
               value={payerName}
@@ -776,7 +772,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
           </label>
 
           <label className="ciq-pay-label">
-            <span>Receipt Email or Institutional Contact</span>
+            <span>{t.payFieldContact}</span>
             <input
               type="text"
               value={payerContact}
@@ -788,9 +784,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
 
           <label className="ciq-pay-label">
             <span>
-              {rail === "CIQ1_VOUCHER"
-                ? "Signed CIQ1.<payload>.<signature> Voucher"
-                : "Bank / MoMo / Gateway Reference ID"}
+              {rail === "CIQ1_VOUCHER" ? t.payFieldVoucher : t.payFieldRef}
             </span>
             <input
               type="text"
@@ -809,14 +803,12 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
         <div className="ciq-pay-actions">
           <button type="submit" disabled={verifying} className="ciq-pay-primary-btn">
             {verifying
-              ? "Verifying ECDSA P-256 Signature..."
+              ? t.payBtnVerifying
               : rail === "CIQ1_VOUCHER"
-              ? `Verify Signature & Unlock ${selectedTier.tierLabel} Offline ✓`
-              : `Log Pending Order (${selectedTier.tierLabel} · GHS ${selectedTier.amountGhs}.00)`}
+              ? `${t.payBtnUnlock} (${selectedTier.tierLabel}) \u2713`
+              : `${t.payBtnLogOrder} (${selectedTier.tierLabel} \u00B7 GHS ${selectedTier.amountGhs}.00)`}
           </button>
-          <span className="ciq-pay-hint">
-            Zero-custody rule: never type wallet passcodes or card numbers into this form.
-          </span>
+          <span className="ciq-pay-hint">{t.payZeroCustodyHint}</span>
         </div>
 
         {feedback && (
@@ -829,7 +821,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
       {/* Pending & Verified Order History */}
       {orders.length > 0 && (
         <div className="ciq-pay-receipts">
-          <div className="ciq-pay-box-label">Logged Orders &amp; Verified Receipts ({orders.length})</div>
+          <div className="ciq-pay-box-label">{t.payHistoryTitle} ({orders.length})</div>
           {orders.slice(0, 4).map((r) => (
             <div key={r.receiptId} className="ciq-pay-receipt-row">
               <div>
@@ -850,7 +842,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
                     }
                     className="ciq-pay-copy-btn"
                   >
-                    {copiedKey === `req_${r.receiptId}` ? "Copied Request ✓" : "Copy Request"}
+                    {copiedKey === `req_${r.receiptId}` ? `${t.payCopyReqBtn} \u2713` : t.payCopyReqBtn}
                   </button>
                 )}
                 <button
@@ -858,7 +850,7 @@ export default function MomoCheckoutFulfillment(props: Record<string, unknown>) 
                   onClick={() => handleDownloadRecord(r)}
                   className="ciq-pay-copy-btn"
                 >
-                  Download .txt
+                  {t.payDownloadTxtBtn}
                 </button>
               </div>
             </div>

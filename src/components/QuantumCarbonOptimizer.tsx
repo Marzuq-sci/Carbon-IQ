@@ -36,6 +36,7 @@ import {
   runGlobal10kCarbonSolver,
 } from "@/lib/global10kCarbon";
 import MomoCheckoutFulfillment from "@/components/MomoCheckoutFulfillment";
+import { useWave4I18n } from "@/lib/i18nWave4";
 
 type QuantumTab = "ROUTING_QAOA" | "VPP_30Q" | "MONTE_CARLO" | "VNA_RNN" | "GLOBAL_10K";
 type McSubMode = "GAMA_TELEMETRY" | "PT_MCMC" | "MRV_CBAM";
@@ -63,6 +64,7 @@ function downloadTextFile(filename: string, content: string, mime: string) {
 }
 
 export default function QuantumCarbonOptimizer() {
+  const { dir, t } = useWave4I18n();
   const [activeTab, setActiveTab] = useState<QuantumTab>("GLOBAL_10K");
   const [activeTab3Preset, setActiveTab3Preset] = useState<string>("");
   const [lambda1, setLambda1] = useState<number>(25);
@@ -173,7 +175,7 @@ export default function QuantumCarbonOptimizer() {
 
   const global10k = useMemo(
     () => runGlobal10kCarbonSolver(g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed, g10kScaleUnits),
-    [g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed]
+    [g10kMode, g10kBudgetRatio, g10kSteps, g10kSeed, g10kScaleUnits]
   );
 
   const handleAutoTune = () => {
@@ -301,10 +303,10 @@ export default function QuantumCarbonOptimizer() {
   const maxRegionAbated = Math.max(...global10k.regionBreakdown.map((r) => r.abatedTonnes), 1);
 
   return (
-    <section className="ciq-card" aria-labelledby="ciq-quantum-heading">
+    <section dir={dir} className="ciq-card" aria-labelledby="ciq-quantum-heading">
       <div className="ciq-header">
       <div className="ciq-dual-notice" style={{ marginBottom: 12 }}>
-        <strong>Compute Realism &amp; Scope:</strong> Exact statevector evaluation covers 2^8 = 256 Accra routing states; 30-qubit VPP, 10k-1M global units, and chunked antithetic Welford Monte Carlo toward 10^12 draws run via classical annealing, MCMC, and variational approximations rather than physical quantum hardware.
+        <strong>{t.qcRealismLbl}</strong> {t.qcRealismBody}
       </div>
         <div className="ciq-header-row" style={{ alignItems: "center" }}>
           <div>
@@ -314,15 +316,11 @@ export default function QuantumCarbonOptimizer() {
               <span className="ciq-pill-glass">30-Qubit SA vs. VCA</span>
               <span className="ciq-pill-glass">10,000-Unit Global QUBO</span>
             </div>
-            <h2 id="ciq-quantum-heading" className="ciq-title">
-              CarbonIQ Quantum, Global 10k-Unit &amp; Neural Annealing Lab
-            </h2>
-            <p className="ciq-subtitle">
-              Coded 8-qubit Accra QAOA + FQkit/OpenQASM 3.0 export, 30-qubit VPP SA vs. Binary VCA, GAMA Monte Carlo &amp; PT-MCMC, Variational Neural Annealing, and 10,000-unit global corridor &amp; grid optimization.
-            </p>
+            <h2 id="ciq-quantum-heading" className="ciq-title">{t.qcTitle}</h2>
+            <p className="ciq-subtitle">{t.qcSub}</p>
           </div>
           <div className="ciq-stat-box">
-            <div className="ciq-stat-label">10k Global Cost / Peak</div>
+            <div className="ciq-stat-label">{t.qcStatLbl}</div>
             <div className="ciq-stat-value">
               -{global10k.costReductionPct.toFixed(1)}% / -{global10k.peakReductionPct.toFixed(1)}%
             </div>
@@ -369,7 +367,7 @@ export default function QuantumCarbonOptimizer() {
               )
             }
           >
-            <span>Export Full Results (.json)</span>
+            <span>{t.qcExpJson}</span>
           </button>
           <button
             type="button"
@@ -382,13 +380,13 @@ export default function QuantumCarbonOptimizer() {
               )
             }
           >
-            <span>Export Global Table (.csv)</span>
+            <span>{t.qcExpCsv}</span>
           </button>
           <button type="button" className="ciq-btn-outline" onClick={handleDownloadFqkit}>
-            <span>Export FQkit (.py)</span>
+            <span>{t.qcExpFqkit}</span>
           </button>
           <button type="button" className="ciq-btn-outline" onClick={handleDownloadQasm}>
-            <span>Export OpenQASM 3.0 (.qasm)</span>
+            <span>{t.qcExpQasm}</span>
           </button>
         </div>
 
@@ -400,7 +398,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "ROUTING_QAOA" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("ROUTING_QAOA")}
           >
-            1. 8-Qubit QAOA + FQkit
+            {t.qcTab1}
           </button>
           <button
             type="button"
@@ -409,7 +407,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VPP_30Q" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VPP_30Q")}
           >
-            2. 30-Qubit SA vs. VCA
+            {t.qcTab2}
           </button>
           <button
             type="button"
@@ -418,7 +416,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "MONTE_CARLO" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("MONTE_CARLO")}
           >
-            3. Monte Carlo &amp; MCMC
+            {t.qcTab3}
           </button>
           <button
             type="button"
@@ -427,7 +425,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "VNA_RNN" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("VNA_RNN")}
           >
-            4. Neural Annealing
+            {t.qcTab4}
           </button>
           <button
             type="button"
@@ -436,7 +434,7 @@ export default function QuantumCarbonOptimizer() {
             className={activeTab === "GLOBAL_10K" ? "ciq-tab ciq-tab-active" : "ciq-tab"}
             onClick={() => setActiveTab("GLOBAL_10K")}
           >
-            5. Global Calc ({g10kScaleUnits.toLocaleString()} Units)
+            {t.qcTab5Prefix} ({g10kScaleUnits.toLocaleString()} {t.qcUnitsWord})
           </button>
         </div>
 
@@ -574,7 +572,7 @@ export default function QuantumCarbonOptimizer() {
             <div className="ciq-action-row" style={{ marginBottom: 14 }}>
               <button type="button" className="ciq-btn-primary" onClick={handleAutoTune}>
                 <QuantumOrbitalIcon />
-                <span>Auto-Tune Multi-Layer QAOA</span>
+                <span>{t.qcAutoTune}</span>
               </button>
               <button type="button" className="ciq-btn-outline" onClick={handleDownloadFqkit}>
                 <span>Export FQkit Runner (.py)</span>
@@ -591,7 +589,7 @@ export default function QuantumCarbonOptimizer() {
                 aria-pressed={showQasm}
                 onClick={() => setShowQasm(!showQasm)}
               >
-                <span>{showQasm ? "Hide OpenQASM 3.0" : "Inspect Circuit Code"}</span>
+                <span>{showQasm ? t.qcHideQasm : t.qcInspectQasm}</span>
               </button>
             </div>
 
@@ -611,7 +609,7 @@ export default function QuantumCarbonOptimizer() {
                       </div>
                       <p className="ciq-note" style={{ marginTop: 4 }}>
                         Cost: {st.emissionCost.toFixed(3)} ({st.distanceKm.toFixed(1)} km) ·{" "}
-                        {st.edgeLabels.length > 0 ? st.edgeLabels.join(" -> ") : "Zero-flow vacuum state"}
+                        {st.edgeLabels.length > 0 ? st.edgeLabels.join(" \u2192 ") : "Zero-flow vacuum state"}
                       </p>
                     </div>
                   ))}
@@ -1090,7 +1088,7 @@ export default function QuantumCarbonOptimizer() {
                           </div>
                           <p className="ciq-note" style={{ marginTop: 4 }}>
                             &lt;E&gt; = {rep.meanEnergy.toFixed(2)} · Heat Capacity C_v = {rep.heatCapacity.toFixed(2)}
-                            {rep.replica < 6 ? " · Swap R" + rep.replica + "<->R" + (rep.replica + 1) + ": " + rep.swapAcceptPct.toFixed(1) + "%" : ""}
+                            {rep.replica < 6 ? " · Swap R" + rep.replica + "\u2194R" + (rep.replica + 1) + ": " + rep.swapAcceptPct.toFixed(1) + "%" : ""}
                           </p>
                         </div>
                       ))}
@@ -1407,7 +1405,7 @@ export default function QuantumCarbonOptimizer() {
                       </div>
                       <p className="ciq-note" style={{ marginTop: 4 }}>
                         Cost: {st.emissionCost.toFixed(3)} ({st.distanceKm.toFixed(1)} km) ·{" "}
-                        {st.edges.length > 0 ? st.edges.join(" -> ") : "Zero-flow vacuum state"}
+                        {st.edges.length > 0 ? st.edges.join(" \u2192 ") : "Zero-flow vacuum state"}
                       </p>
                     </div>
                   ))}
@@ -1501,14 +1499,14 @@ export default function QuantumCarbonOptimizer() {
                     className="ciq-mini-btn-primary"
                     onClick={() => setG10kSeed((s) => s + 31)}
                   >
-                    Reseed
+                    {t.qcReseed}
                   </button>
                   <button
                     type="button"
                     className="ciq-mini-btn"
                     onClick={() => setG10kScaleUnits((u) => (u === 10000 ? 1000000 : 10000))}
                   >
-                    {g10kScaleUnits === 10000 ? "Switch to 1M" : "Switch to 10k"}
+                    {g10kScaleUnits === 10000 ? t.qcSwitch1M : t.qcSwitch10k}
                   </button>
                 </div>
               </div>

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useWave4I18n } from "@/lib/i18nWave4";
 
 type LabMode = "SHOR" | "CLASSICAL" | "DEFENSE";
 type ClassicalAttack = "FERMAT" | "POLLARD_RHO" | "WIENER";
@@ -200,7 +201,7 @@ function simulateShorOrderFinding(n: number, aInput: number, ePublic: number) {
         factors = [Math.min(f2, n / f2), Math.max(f2, n / f2)];
       }
       statusMessage = factors
-        ? `QFT peak y = ${topPeakY}/${Q} -> period r = ${activeR} -> gcd(${halfPow} +/- 1, ${n}) factored N = ${factors[0]} x ${factors[1]}.`
+        ? `QFT peak y = ${topPeakY}/${Q} \u2192 period r = ${activeR} \u2192 gcd(${halfPow} +/- 1, ${n}) factored N = ${factors[0]} x ${factors[1]}.`
         : `Period r = ${activeR} found, but factors were trivial; choose another base a.`;
     }
   }
@@ -485,6 +486,7 @@ function generateRsaShorPythonScript(shorN: number, shorA: number, fermatN: numb
 }
 
 export default function RsaShorResearchLab() {
+  const { dir, t } = useWave4I18n();
   const [mode, setMode] = useState<LabMode>("SHOR");
   const [shorN, setShorN] = useState<number>(15);
   const [shorA, setShorA] = useState<number>(7);
@@ -542,26 +544,19 @@ export default function RsaShorResearchLab() {
   return (
     <section
       id="ciq-rsa-shor-lab"
+      dir={dir}
       className="ciq-surface-shell overflow-hidden rounded-2xl border border-[#C5D5EC] bg-white text-[#0B1B36] shadow-sm dark:border-[#1E3A6E] dark:bg-[#091326] dark:text-[#EAF1FB]"
     >
       <div className="ciq-eu-banner px-6 py-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <span className="ciq-eu-pill">
-              ★ Cryptography &amp; Quantum Lab · Shor&apos;s Algorithm + Classical Attacks
-            </span>
-            <h2 className="mt-2 text-xl font-bold tracking-tight text-white">
-              RSA Factoring &amp; Shor&apos;s Period-Finding Sandbox
-            </h2>
-            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#DCE7FA]">
-              Explore how Shor&apos;s quantum period-finding and classical cryptanalysis break weak
-              or toy RSA moduli—and why CarbonIQ pairs RSA-2048 OAEP with NIST FIPS 203 ML-KEM-768
-              lattices against Harvest-Now-Decrypt-Later threats.
-            </p>
+            <span className="ciq-eu-pill">{t.rsaPill}</span>
+            <h2 className="mt-2 text-xl font-bold tracking-tight text-white">{t.rsaTitle}</h2>
+            <p className="mt-1 max-w-2xl text-xs leading-relaxed text-[#DCE7FA]">{t.rsaSub}</p>
           </div>
           <div className="rounded-xl border border-[#FFCC00]/55 bg-[#001A4D]/90 px-4 py-2 text-right ciq-tabular">
             <div className="text-[10px] font-bold uppercase tracking-wider text-[#FFCC00]">
-              Quantum Register
+              {t.rsaQRegLbl}
             </div>
             <div className="text-sm font-extrabold text-white">2^8 = 256 QFT States</div>
           </div>
@@ -578,7 +573,7 @@ export default function RsaShorResearchLab() {
             className={mode === "SHOR" ? "ciq-btn-primary" : "ciq-btn-outline"}
             onClick={() => setMode("SHOR")}
           >
-            <span>1. Shor&apos;s Quantum Period-Finding (QFT)</span>
+            <span>{t.rsaTab1}</span>
           </button>
           <button
             type="button"
@@ -587,7 +582,7 @@ export default function RsaShorResearchLab() {
             className={mode === "CLASSICAL" ? "ciq-btn-primary" : "ciq-btn-outline"}
             onClick={() => setMode("CLASSICAL")}
           >
-            <span>2. Classical Attacks (Fermat · Pollard Rho · Wiener)</span>
+            <span>{t.rsaTab2}</span>
           </button>
           <button
             type="button"
@@ -596,7 +591,7 @@ export default function RsaShorResearchLab() {
             className={mode === "DEFENSE" ? "ciq-btn-primary" : "ciq-btn-outline"}
             onClick={() => setMode("DEFENSE")}
           >
-            <span>3. Complexity &amp; CarbonIQ ML-KEM-768 Defense</span>
+            <span>{t.rsaTab3}</span>
           </button>
         </div>
 
@@ -723,25 +718,25 @@ export default function RsaShorResearchLab() {
               }}
             >
               <div className="ciq-tile" style={{ padding: "0.75rem" }}>
-                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>Recovered Period r</div>
+                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>{t.rsaMetPeriod}</div>
                 <div style={{ fontWeight: 800, fontSize: "1rem", marginTop: 4 }}>
                   {shorResult.recoveredR ?? "Direct GCD"}
                 </div>
               </div>
               <div className="ciq-tile" style={{ padding: "0.75rem" }}>
-                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>Prime Factors (p x q)</div>
+                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>{t.rsaMetFactors}</div>
                 <div style={{ fontWeight: 800, fontSize: "1rem", marginTop: 4 }}>
                   {shorResult.factors ? `${shorResult.factors[0]} x ${shorResult.factors[1]}` : "Retry base a"}
                 </div>
               </div>
               <div className="ciq-tile" style={{ padding: "0.75rem" }}>
-                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>Euler Totient phi(N)</div>
+                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>{t.rsaMetPhi}</div>
                 <div style={{ fontWeight: 800, fontSize: "1rem", marginTop: 4 }}>
                   {shorResult.phi ?? "—"}
                 </div>
               </div>
               <div className="ciq-tile" style={{ padding: "0.75rem" }}>
-                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>Recovered Private Key d</div>
+                <div className="ciq-note" style={{ fontSize: "0.72rem" }}>{t.rsaMetPriv}</div>
                 <div style={{ fontWeight: 800, fontSize: "1rem", marginTop: 4 }}>
                   {shorResult.dRecovered ?? "Choose e coprime to phi(N)"}
                 </div>
@@ -749,7 +744,7 @@ export default function RsaShorResearchLab() {
             </div>
 
             <div className="ciq-dual-notice" style={{ marginTop: 12 }}>
-              <strong>Shor Outcome:</strong> {shorResult.statusMessage}
+              <strong>{t.rsaOutcomeLbl}</strong> {shorResult.statusMessage}
             </div>
           </div>
         )}
@@ -924,9 +919,7 @@ export default function RsaShorResearchLab() {
         {/* MODE 3: COMPLEXITY & CARBONIQ POST-QUANTUM DEFENSE */}
         {mode === "DEFENSE" && (
           <div className="ciq-reg-subbox" style={{ marginTop: 14 }}>
-            <div className="ciq-kicker" style={{ color: "#003399" }}>
-              Why CarbonIQ Upgrades Past Standalone RSA-2048
-            </div>
+            <div className="ciq-kicker" style={{ color: "#003399" }}>{t.rsaDefTitle}</div>
             <div
               className="ciq-tabular"
               style={{
@@ -972,10 +965,10 @@ export default function RsaShorResearchLab() {
         {/* Standalone Python Export Actions */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, marginTop: 14 }}>
           <button type="button" className="ciq-btn-primary" onClick={downloadPython}>
-            <span>Download Standalone Python RSA/Shor Lab (.py)</span>
+            <span>{t.rsaDlPy}</span>
           </button>
           <button type="button" className="ciq-btn-outline" onClick={copyPython}>
-            <span>{copiedPy ? "Copied Python Lab Script ✓" : "Copy Python Lab Script"}</span>
+            <span>{copiedPy ? t.rsaCopiedPy : t.rsaCopyPy}</span>
           </button>
         </div>
       
@@ -985,9 +978,7 @@ export default function RsaShorResearchLab() {
           className="ciq-reg-subbox"
           style={{ marginTop: 14 }}
         >
-          <div className="ciq-kicker" style={{ color: "#003399" }}>
-            Bank of Ghana &amp; Commercial Banks Pitching Points
-          </div>
+          <div className="ciq-kicker" style={{ color: "#003399" }}>{t.rsaBankTitle}</div>
           <ul className="ciq-note" style={{ marginTop: 6, paddingLeft: 18, listStyleType: "disc" }}>
             <li>
               <strong>Zero-Custody &amp; Act 987 Boundary:</strong> CarbonIQ does not hold customer

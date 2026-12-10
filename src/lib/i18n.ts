@@ -1734,7 +1734,6 @@ function applyDocumentLocale(code: LocaleCode) {
 
 
 import React, { createContext, useContext } from 'react';
-import GlobalLocaleTranslator from '../components/GlobalLocaleTranslator';
 
 interface I18nContextValue {
   locale: LocaleCode;
@@ -1749,7 +1748,7 @@ const I18nContext = createContext<I18nContextValue | null>(null);
 
 export function I18nProvider({ children }: { children: React.ReactNode }) {
   const value = useI18nStandalone();
-  return React.createElement(I18nContext.Provider, { value }, React.createElement(GlobalLocaleTranslator), children);
+  return React.createElement(I18nContext.Provider, { value }, children);
 }
 
 function useI18nStandalone(): I18nContextValue {

@@ -13,6 +13,7 @@ const filesToCheck = [
   "src/lib/i18nShell.ts",
   "src/lib/i18nWave2.ts",
   "src/lib/i18nV5.ts",
+  "src/lib/i18nWave4.ts",
   "src/components/CarbonIQAccraOperationsHub.tsx",
   "src/components/CarbonIQThemeToggle.tsx",
   "src/components/CarbonIQMobileDock.tsx",
@@ -32,6 +33,9 @@ const filesToCheck = [
   "src/components/v5/MobileAppDownloadModal.tsx",
   "src/components/v5/MultipurposeProofView.tsx",
   "src/components/v5/FullDocumentationView.tsx",
+  "src/components/MomoCheckoutFulfillment.tsx",
+  "src/components/QuantumCarbonOptimizer.tsx",
+  "src/components/RsaShorResearchLab.tsx",
 ];
 
 const prohibited = [
@@ -50,8 +54,6 @@ for (const rel of filesToCheck) {
   const buf = fs.readFileSync(full);
   if (buf[0] === 0xef && buf[1] === 0xbb && buf[2] === 0xbf) {
     fail(`UTF-8 BOM detected in ${rel}`);
-  } else {
-    pass(`No UTF-8 BOM in ${rel}`);
   }
   const text = buf.toString("utf8");
   const firstLine = text.split(/\r?\n/)[0].trim();
@@ -62,6 +64,7 @@ for (const rel of filesToCheck) {
     if (rx.test(text)) fail(`Prohibited pattern ${rx} found in ${rel}`);
   }
 }
+pass(`BOM, "use client";, and regulatory copy hygiene checked across ${filesToCheck.length} files.`);
 
 function checkDict(rel, constName) {
   const full = path.join(root, rel);
@@ -95,9 +98,29 @@ checkDict("src/lib/i18nOps.ts", "OPS_DICTIONARY");
 checkDict("src/lib/i18nShell.ts", "SHELL_DICTIONARY");
 checkDict("src/lib/i18nWave2.ts", "WAVE2_DICTIONARY");
 checkDict("src/lib/i18nV5.ts", "V5_DICTIONARY");
+checkDict("src/lib/i18nWave4.ts", "WAVE4_DICTIONARY");
+
+// Hard gate: verify GlobalLocaleTranslator is fully retired
+const gltHits = [];
+function walkSrc(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) walkSrc(p);
+    else if (/\.(ts|tsx|js|jsx|mjs)$/.test(e.name)) {
+      const txt = fs.readFileSync(p, "utf8");
+      if (txt.includes("GlobalLocaleTranslator")) gltHits.push(path.relative(root, p));
+    }
+  }
+}
+walkSrc(path.join(root, "src"));
+if (gltHits.length > 0) {
+  fail(`GlobalLocaleTranslator still referenced in: ${gltHits.join(", ")} (run node scripts/retire-global-translator.mjs)`);
+} else {
+  pass("GlobalLocaleTranslator fully retired (0 DOM-mutation references in src/)");
+}
 
 if (failures > 0) {
-  console.error(`\nWave 3 v5 i18n verification failed with ${failures} error(s).`);
+  console.error(`\nFinal i18n verification failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log("\nWP1 + Wave 1 + Wave 2 + Wave 3 (v5) 12-Locale verification PASSED.");
+console.log("\nALL WAVES (WP1 + Waves 1-4) 12-Locale Component i18n verification PASSED.");
