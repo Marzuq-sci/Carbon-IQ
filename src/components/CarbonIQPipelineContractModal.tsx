@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useWave2I18n } from "@/lib/i18nWave2";
 
 type SpecTab = "promises" | "formats" | "models" | "passes";
 
@@ -79,6 +80,7 @@ function solveExactSmallQubo(
 }
 
 export default function CarbonIQPipelineContractModal() {
+  const { dir, t } = useWave2I18n();
   const [open, setOpen] = useState(false);
   const [tab, setTab] = useState<SpecTab>("promises");
   const [passesLeft, setPassesLeft] = useState<number>(MAX_FREE_PASSES);
@@ -157,9 +159,8 @@ export default function CarbonIQPipelineContractModal() {
     if (passesLeft <= 0) {
       setValidationMsg({
         status: "error",
-        title: "0 / 10 Free Evaluation Passes Remaining",
-        details:
-          "You have used all 10 local evaluation passes. Built-in demo runs and exported MIT Python / Colab scripts remain free forever, or you can unlock an institutional pass.",
+        title: t.specNoPassesTitle,
+        details: t.specNoPassesBody,
       });
       return;
     }
@@ -167,16 +168,14 @@ export default function CarbonIQPipelineContractModal() {
     const text = await file.text();
     const lowerName = file.name.toLowerCase();
 
-    // Case A: QUBO JSON
     if (lowerName.endsWith(".json")) {
       try {
         const parsed = JSON.parse(text);
         if (!Array.isArray(parsed.variables) || typeof parsed.linear !== "object") {
           setValidationMsg({
             status: "error",
-            title: "Invalid QUBO JSON Schema",
-            details:
-              'Required keys: "variables" (array of variable names), "linear" (object {"0": weight}), and optional "quadratic" (object {"0,1": coupling}). Download the sample QUBO .json to inspect an exact valid file.',
+            title: t.specInvalidJsonTitle,
+            details: t.specInvalidJsonBody,
           });
           return;
         }
@@ -184,19 +183,18 @@ export default function CarbonIQPipelineContractModal() {
         if (n < 1 || n > 14) {
           setValidationMsg({
             status: "error",
-            title: `Exact Browser Solver Limit: Found ${n} variables`,
-            details:
-              "This instant schema validator solves exact 2^N ground states for 1–14 variables in-browser. For 15–100+ variables, use the Research Lab annealing engine or export to Colab/D-Wave.",
+            title: `Exact Browser Solver Limit: N = ${n} (max 14)`,
+            details: t.specSt4Del,
           });
           return;
         }
         const solved = solveExactSmallQubo(n, parsed.linear || {}, parsed.quadratic || {});
-        const summary = `Solved ${n}-variable QUBO |x*>=|${solved.bestBits}>, E*=${solved.bestEnergy.toFixed(4)}`;
+        const summary = `N=${n} QUBO |x*>=|${solved.bestBits}>, E*=${solved.bestEnergy.toFixed(4)}`;
         recordFreePassRun("QUBO_JSON", file.name, summary);
         setValidationMsg({
           status: "ok",
-          title: `Valid QUBO JSON · 1 Free Pass Used (${passesLeft - 1}/${MAX_FREE_PASSES} left)`,
-          details: `${summary}. Exact enumeration checked all ${1 << n} binary states offline in your browser.`,
+          title: `${t.specValidPassLabel} (${passesLeft - 1}/${MAX_FREE_PASSES})`,
+          details: `${summary} (${1 << n} states)`,
           resultJson: JSON.stringify(
             {
               file: file.name,
@@ -213,14 +211,13 @@ export default function CarbonIQPipelineContractModal() {
       } catch {
         setValidationMsg({
           status: "error",
-          title: "JSON Parse Error",
-          details: "Could not parse the uploaded .json file. Verify valid JSON syntax with double-quoted keys.",
+          title: t.specParseErrTitle,
+          details: t.specParseErrBody,
         });
       }
       return;
     }
 
-    // Case B: CSV (Emissions/CBAM or Air Quality)
     const lines = text
       .split(/\r?\n/)
       .map((l) => l.trim())
@@ -228,8 +225,8 @@ export default function CarbonIQPipelineContractModal() {
     if (lines.length < 2) {
       setValidationMsg({
         status: "error",
-        title: "CSV File Too Short",
-        details: "Provide at least 1 header row and 1 data row.",
+        title: t.specCsvShortTitle,
+        details: t.specCsvShortBody,
       });
       return;
     }
@@ -244,8 +241,8 @@ export default function CarbonIQPipelineContractModal() {
     if (!isEmissions && !isAir) {
       setValidationMsg({
         status: "error",
-        title: "Unrecognized CSV Column Headers",
-        details: `Detected headers: [${headers.join(", ")}]. Expected either Emissions CSV (stream_type, quantity, emission_factor_kgco2e, gate_confirmed, hub_verified) or Air Sensor CSV (pm25_raw_ugm3, rh_pct). Download a template below.`,
+        title: t.specBadHeadersTitle,
+        details: `[${headers.join(", ")}]`,
       });
       return;
     }
@@ -269,12 +266,12 @@ export default function CarbonIQPipelineContractModal() {
         if (gateOk && hubOk) verifiedRows++;
       }
 
-      const summary = `${rows} rows audited · Total ${(totalKgCo2 / 1000).toFixed(4)} tCO2e · ${verifiedRows}/${rows} passed two-stage lock`;
+      const summary = `${rows} rows \u00B7 ${(totalKgCo2 / 1000).toFixed(4)} tCO2e \u00B7 ${verifiedRows}/${rows} locked`;
       recordFreePassRun("CSV_EMISSIONS", file.name, summary);
       setValidationMsg({
         status: "ok",
-        title: `Valid Emissions/CBAM CSV · 1 Free Pass Used (${passesLeft - 1}/${MAX_FREE_PASSES} left)`,
-        details: `${summary}. Audited 100% offline in your browser with zero server upload.`,
+        title: `${t.specValidPassLabel} (${passesLeft - 1}/${MAX_FREE_PASSES})`,
+        details: summary,
         resultJson: JSON.stringify(
           {
             file: file.name,
@@ -290,7 +287,6 @@ export default function CarbonIQPipelineContractModal() {
       return;
     }
 
-    // Air Quality Calibration CSV
     const idxPm = headers.indexOf("pm25_raw_ugm3");
     const idxRh = headers.indexOf("rh_pct");
     let rawSum = 0;
@@ -304,12 +300,12 @@ export default function CarbonIQPipelineContractModal() {
       rawSum += pm;
       calSum += pm / bias;
     }
-    const summary = `${rows} sensor readings · Raw mean ${(rawSum / rows).toFixed(2)} µg/m³ → RH-corrected ${(calSum / rows).toFixed(2)} µg/m³`;
+    const summary = `${rows} readings \u00B7 ${(rawSum / rows).toFixed(2)} \u00B5g/m\u00B3 \u2192 ${(calSum / rows).toFixed(2)} \u00B5g/m\u00B3`;
     recordFreePassRun("CSV_AIR", file.name, summary);
     setValidationMsg({
       status: "ok",
-      title: `Valid Air Sensor CSV · 1 Free Pass Used (${passesLeft - 1}/${MAX_FREE_PASSES} left)`,
-      details: `${summary}. Computed offline using CarbonIQ coastal hygroscopic calibration.`,
+      title: `${t.specValidPassLabel} (${passesLeft - 1}/${MAX_FREE_PASSES})`,
+      details: summary,
       resultJson: JSON.stringify(
         {
           file: file.name,
@@ -327,41 +323,42 @@ export default function CarbonIQPipelineContractModal() {
 
   return (
     <div
+      dir={dir}
       className="ciq-specs-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="CarbonIQ Claims, File Formats, Algorithms and 10 Free Passes"
+      aria-label={t.specAria}
       onClick={() => setOpen(false)}
     >
       <div className="ciq-specs-modal" onClick={(e) => e.stopPropagation()}>
         <div className="ciq-specs-header">
           <div>
-            <h2 className="ciq-specs-title">CarbonIQ Verification Contract, File Formats &amp; Models</h2>
+            <h2 className="ciq-specs-title">{t.specTitle}</h2>
             <p className="ciq-specs-sub">
-              Clear claims, exact input schemas, verifiable outputs, and{" "}
+              {t.specSubPrefix}{" "}
               <strong>
-                {passesLeft} / {MAX_FREE_PASSES} Free Evaluation Passes
+                {passesLeft} / {MAX_FREE_PASSES} {t.specFreePassesWord}
               </strong>{" "}
-              for testing your own files offline.
+              {t.specSubSuffix}
             </p>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="ciq-specs-close"
-            aria-label="Close specifications modal"
+            aria-label={t.specCloseAria}
           >
-            ✕ Close
+            {"\u2715"} {t.specCloseBtn}
           </button>
         </div>
 
         <div className="ciq-specs-tabs" role="tablist">
           {(
             [
-              ["promises", "1. What This App Promises"],
-              ["formats", "2. CSV & QUBO Formats + Validator"],
-              ["models", "3. Algorithms & Deliverables"],
-              ["passes", `4. Free Passes (${passesLeft}/${MAX_FREE_PASSES})`],
+              ["promises", t.specTab1],
+              ["formats", t.specTab2],
+              ["models", t.specTab3],
+              ["passes", `${t.specTab4Prefix} (${passesLeft}/${MAX_FREE_PASSES})`],
             ] as [SpecTab, string][]
           ).map(([id, label]) => (
             <button
@@ -381,39 +378,35 @@ export default function CarbonIQPipelineContractModal() {
         <div className="ciq-specs-body">
           {tab === "promises" && (
             <div className="ciq-specs-section">
-              <p>
-                Every stakeholder in the CarbonIQ pipeline—citizens, waste hubs, CBAM exporters, and
-                researchers—should know <strong>exactly</strong> what this app computes live vs. where
-                external verification or external hardware begins:
-              </p>
+              <p>{t.specPromLead}</p>
               <table className="ciq-specs-table">
                 <thead>
                   <tr>
-                    <th>Stakeholder</th>
-                    <th>What CarbonIQ Promises &amp; Delivers Live</th>
-                    <th>Explicit Boundary (No Hidden Claims)</th>
+                    <th>{t.specColStakeholder}</th>
+                    <th>{t.specColDelivers}</th>
+                    <th>{t.specColBoundary}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td><strong>Citizens &amp; Commuters</strong></td>
-                    <td>3D Earth/Accra corridor view, 4-model weather, and 1-click access to EcoCycle (/scan) + 17 Ghana green-tech links.</td>
-                    <td>Built-in city readings are calibrated GAMA baseline models until paired with live local sensor hardware.</td>
+                    <td><strong>{t.specSt1Name}</strong></td>
+                    <td>{t.specSt1Del}</td>
+                    <td>{t.specSt1Bnd}</td>
                   </tr>
                   <tr>
-                    <td><strong>Collectors &amp; Waste Hubs</strong></td>
-                    <td>Separates CBAM scrap metals from domestic plastics/organics and enforces two-stage gate + weighbridge verification math.</td>
-                    <td>Static browser sessions store state locally; production hub locks run on authenticated role-gated Supabase RLS.</td>
+                    <td><strong>{t.specSt2Name}</strong></td>
+                    <td>{t.specSt2Del}</td>
+                    <td>{t.specSt2Bnd}</td>
                   </tr>
                   <tr>
-                    <td><strong>Exporters &amp; Regulators</strong></td>
-                    <td>100% client-side CSV CO2e auditing, two-stage compliance checks, and clean print/PDF dossiers aligned to EU Reg. 2023/956.</td>
-                    <td>Pre-verifier audit preparation only—does not legally replace an EU-accredited CBAM verifier.</td>
+                    <td><strong>{t.specSt3Name}</strong></td>
+                    <td>{t.specSt3Del}</td>
+                    <td>{t.specSt3Bnd}</td>
                   </tr>
                   <tr>
-                    <td><strong>Researchers</strong></td>
-                    <td>10 free custom-file evaluation passes, exact 2^N QUBO (N≤14), SA/VNA/Monte Carlo offline solvers, plus OpenQASM 3.0 &amp; Python exports.</td>
-                    <td>Browser does not run physical qubits; QPU execution runs externally via exported .qasm / FQkit / Qiskit / Colab files.</td>
+                    <td><strong>{t.specSt4Name}</strong></td>
+                    <td>{t.specSt4Del}</td>
+                    <td>{t.specSt4Bnd}</td>
                   </tr>
                 </tbody>
               </table>
@@ -424,8 +417,8 @@ export default function CarbonIQPipelineContractModal() {
             <div className="ciq-specs-section">
               <div className="ciq-specs-grid-3">
                 <div className="ciq-specs-card">
-                  <h3>A. Emissions / CBAM .csv</h3>
-                  <p>Required headers (comma-separated, UTF-8):</p>
+                  <h3>{t.specFmt1Title}</h3>
+                  <p>{t.specFmt1Desc}</p>
                   <code className="ciq-specs-code">
                     event_id, timestamp_utc, corridor, stream_type, material_or_mode, quantity, unit,
                     emission_factor_kgco2e, gate_confirmed, hub_verified
@@ -433,54 +426,64 @@ export default function CarbonIQPipelineContractModal() {
                   <button
                     type="button"
                     className="ciq-specs-btn"
-                    onClick={() => downloadFile("carboniq-emissions-template.csv", SAMPLE_EMISSIONS_CSV, "text/csv")}
+                    onClick={() =>
+                      downloadFile("carboniq-emissions-template.csv", SAMPLE_EMISSIONS_CSV, "text/csv")
+                    }
                   >
-                    Download Sample .csv
+                    {t.specFmt1Btn}
                   </button>
                 </div>
 
                 <div className="ciq-specs-card">
-                  <h3>B. Air Sensor Calibration .csv</h3>
-                  <p>Required headers for coastal RH drift correction:</p>
+                  <h3>{t.specFmt2Title}</h3>
+                  <p>{t.specFmt2Desc}</p>
                   <code className="ciq-specs-code">
                     timestamp_utc, zone_code, pm25_raw_ugm3, rh_pct, temp_c, ref_pm25_ugm3
                   </code>
                   <button
                     type="button"
                     className="ciq-specs-btn"
-                    onClick={() => downloadFile("carboniq-air-calibration-template.csv", SAMPLE_AIR_CSV, "text/csv")}
+                    onClick={() =>
+                      downloadFile("carboniq-air-calibration-template.csv", SAMPLE_AIR_CSV, "text/csv")
+                    }
                   >
-                    Download Sensor .csv
+                    {t.specFmt2Btn}
                   </button>
                 </div>
 
                 <div className="ciq-specs-card">
-                  <h3>C. QUBO Matrix .json</h3>
-                  <p>Required keys for Quadratic Unconstrained Binary Optimization:</p>
+                  <h3>{t.specFmt3Title}</h3>
+                  <p>{t.specFmt3Desc}</p>
                   <code className="ciq-specs-code">
                     {`{ "problem_name", "variables": [...], "linear": {"0": w_i}, "quadratic": {"0,1": w_ij}, "lambda_penalty": 12.0 }`}
                   </code>
                   <button
                     type="button"
                     className="ciq-specs-btn"
-                    onClick={() => downloadFile("carboniq-qubo-template.json", SAMPLE_QUBO_JSON, "application/json")}
+                    onClick={() =>
+                      downloadFile("carboniq-qubo-template.json", SAMPLE_QUBO_JSON, "application/json")
+                    }
                   >
-                    Download Sample QUBO .json
+                    {t.specFmt3Btn}
                   </button>
                 </div>
               </div>
 
               <div className="ciq-specs-validator">
                 <div>
-                  <h3>Test Your Own .csv or QUBO .json Now ({passesLeft}/{MAX_FREE_PASSES} Free Passes Left)</h3>
-                  <p className="ciq-specs-sub">
-                    Runs 100% locally in your browser. Invalid schemas are flagged cleanly without
-                    spending a pass; valid custom runs return an instant verifiable JSON receipt.
-                  </p>
+                  <h3>
+                    {t.specValTitle} ({passesLeft}/{MAX_FREE_PASSES} {t.specValPassesLeft})
+                  </h3>
+                  <p className="ciq-specs-sub">{t.specValSub}</p>
                 </div>
                 <label className="ciq-specs-upload-btn">
-                  <span>Upload .csv or .json to Validate &amp; Run</span>
-                  <input type="file" accept=".csv,.json,text/csv,application/json" onChange={handleFileUpload} hidden />
+                  <span>{t.specUploadBtn}</span>
+                  <input
+                    type="file"
+                    accept=".csv,.json,text/csv,application/json"
+                    onChange={handleFileUpload}
+                    hidden
+                  />
                 </label>
               </div>
 
@@ -495,10 +498,14 @@ export default function CarbonIQPipelineContractModal() {
                         type="button"
                         className="ciq-specs-btn"
                         onClick={() =>
-                          downloadFile("carboniq-eval-output.json", validationMsg.resultJson || "{}", "application/json")
+                          downloadFile(
+                            "carboniq-eval-output.json",
+                            validationMsg.resultJson || "{}",
+                            "application/json"
+                          )
                         }
                       >
-                        Download Verified Result (.json)
+                        {t.specDownloadResultBtn}
                       </button>
                     </>
                   )}
@@ -509,43 +516,40 @@ export default function CarbonIQPipelineContractModal() {
 
           {tab === "models" && (
             <div className="ciq-specs-section">
-              <p>
-                Every algorithm inside CarbonIQ and standalone <strong>CarbonIQ-Research</strong> has a
-                fixed mathematical input and a concrete, inspectable output:
-              </p>
+              <p>{t.specModLead}</p>
               <table className="ciq-specs-table">
                 <thead>
                   <tr>
-                    <th>Model / Algorithm</th>
-                    <th>What It Expects (Input)</th>
-                    <th>What It Solves</th>
-                    <th>Exact Output You Receive</th>
+                    <th>{t.specModCol1}</th>
+                    <th>{t.specModCol2}</th>
+                    <th>{t.specModCol3}</th>
+                    <th>{t.specModCol4}</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td><strong>QUBO (Quadratic Unconstrained Binary Optimization)</strong></td>
-                    <td>Binary decision graph / <code>.json</code> linear weights Q_ii, couplings Q_ij, and penalty λ₁.</td>
-                    <td>min xᵀQx over x ∈ &#123;0,1&#125;ⁿ (exact 2ⁿ search for N≤14; SA/VCA for N≥30).</td>
-                    <td>Optimal bitstring |x*⟩, ground energy E*, constraint residual ‖Ax*−b‖₂, plus OpenQASM 3.0 (.qasm), FQkit (.py), and D-Wave BQM (.json).</td>
+                    <td><code>.json</code> Q_ii, Q_ij, {"\u03BB"}1</td>
+                    <td>min x^T Q x, x in &#123;0,1&#125;^n (exact N{"\u2264"}14; SA/VCA N{"\u2265"}30)</td>
+                    <td>|x*{"\u27E9"}, E*, ||Ax*-b||_2, OpenQASM 3.0 (.qasm), FQkit (.py), D-Wave BQM (.json)</td>
                   </tr>
                   <tr>
                     <td><strong>Antithetic Welford Monte Carlo</strong></td>
-                    <td>Sensor <code>.csv</code> or GAMA PM2.5 baselines, noise σ, coastal RH %, draw count N, PRNG seed.</td>
-                    <td>Variance-reduced stochastic sampling with online Welford mean/variance &amp; RH bias correction.</td>
-                    <td>Mean reduction %, 95% CI (O(N⁻¹/²)), P10/P50/P90 percentiles, SVG convergence plot, downloadable .csv and NumPy .py script.</td>
+                    <td>Sensor <code>.csv</code>, GAMA PM2.5, {"\u03C3"}, RH %, N, seed</td>
+                    <td>Variance-reduced Welford mean/variance &amp; RH bias correction</td>
+                    <td>Mean %, 95% CI (O(N^-1/2)), P10/P50/P90, SVG plot, .csv &amp; NumPy .py</td>
                   </tr>
                   <tr>
                     <td><strong>Parallel Tempering MCMC (PT-MCMC)</strong></td>
-                    <td>QUBO energy table, sweep count, and geometric inverse-temperature ladder β₁…β₆.</td>
-                    <td>Coupled thermal replicas with Metropolis adjacent-replica swaps to escape local minima.</td>
-                    <td>Per-replica ⟨E⟩_β, heat capacity Cv(β), swap acceptance rate %, and ground-state hitting probability.</td>
+                    <td>QUBO energy table, sweeps, ladder {"\u03B2"}1..{"\u03B2"}6</td>
+                    <td>Coupled thermal replicas with Metropolis swaps</td>
+                    <td>&lt;E&gt;_beta, Cv(beta), swap rate %, ground-state hitting probability</td>
                   </tr>
                   <tr>
                     <td><strong>30-Qubit VPP Binary VCA vs. SA</strong></td>
-                    <td>5 flexible EV/cold-chain clusters × 6 time slots (30 binary vars) + grid CO2 intensity.</td>
-                    <td>Variational Classical Annealing (factorized softmax policy) benchmarked against Simulated Annealing.</td>
-                    <td>20:00 GMT peak-shaving %, daily kg CO2 avoided, 3-series load bar chart, and reproducible PyTorch/Python benchmark.</td>
+                    <td>5 clusters x 6 slots (30 binary vars) + grid CO2</td>
+                    <td>Variational Classical Annealing vs. Simulated Annealing</td>
+                    <td>20:00 GMT peak-shaving %, kg CO2 avoided, 3-series chart &amp; PyTorch script</td>
                   </tr>
                 </tbody>
               </table>
@@ -555,15 +559,14 @@ export default function CarbonIQPipelineContractModal() {
           {tab === "passes" && (
             <div className="ciq-specs-section">
               <div className="ciq-specs-card">
-                <h3>Your Evaluation Allowance: {passesLeft} / {MAX_FREE_PASSES} Free Passes Remaining</h3>
-                <p>
-                  Every researcher and evaluator starts with <strong>10 free custom-file passes</strong>{" "}
-                  stored locally in this browser—no signup, no credit card, and no hidden data collection.
-                </p>
+                <h3>
+                  {t.specPassHeading}: {passesLeft} / {MAX_FREE_PASSES} {t.specFreePassesWord}
+                </h3>
+                <p>{t.specPassIntro}</p>
                 <ul className="ciq-specs-list">
-                  <li><strong>Always Unlimited &amp; Free (0 passes):</strong> Built-in Accra benchmarks, template downloads, schema error checks, 3D globe, weather, and MIT Python/Colab scripts.</li>
-                  <li><strong>Uses 1 Evaluation Pass:</strong> Running and generating a verified output receipt on your own uploaded custom <code>.csv</code> or QUBO <code>.json</code> dataset.</li>
-                  <li><strong>Need More Runs?</strong> Export any model directly to our free MIT Google Colab GPU notebook or unlock an Institutional Pass in the workspace.</li>
+                  <li>{t.specPassBullet1}</li>
+                  <li>{t.specPassBullet2}</li>
+                  <li>{t.specPassBullet3}</li>
                 </ul>
               </div>
 
@@ -571,11 +574,11 @@ export default function CarbonIQPipelineContractModal() {
                 <table className="ciq-specs-table">
                   <thead>
                     <tr>
-                      <th>Pass ID</th>
-                      <th>Timestamp</th>
-                      <th>Format</th>
-                      <th>File</th>
-                      <th>Verified Output</th>
+                      <th>{t.specLogColId}</th>
+                      <th>{t.specLogColTime}</th>
+                      <th>{t.specLogColFmt}</th>
+                      <th>{t.specLogColFile}</th>
+                      <th>{t.specLogColOut}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -591,9 +594,7 @@ export default function CarbonIQPipelineContractModal() {
                   </tbody>
                 </table>
               ) : (
-                <p className="ciq-specs-sub">
-                  No custom evaluation passes used yet. Switch to <strong>2. CSV &amp; QUBO Formats + Validator</strong> to download a sample file and run your first pass.
-                </p>
+                <p className="ciq-specs-sub">{t.specNoRunsYet}</p>
               )}
             </div>
           )}

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import CarbonIQTabIcon from "./CarbonIQTabIcons";
+import { useWave2I18n } from "@/lib/i18nWave2";
 
 export type FluentWorkspaceTabId =
   | "home"
@@ -14,7 +15,7 @@ export type FluentWorkspaceTabId =
 
 interface PaletteCommand {
   id: string;
-  group: "Workspace Views" | "Ecosystem & Research" | "Quick Actions";
+  group: string;
   title: string;
   subtitle: string;
   keywords: string;
@@ -24,7 +25,7 @@ interface PaletteCommand {
   action: () => void;
 }
 
-interface CarbonIQFluentCommandPaletteProps {
+export interface CarbonIQFluentCommandPaletteProps {
   activeTab: string;
   onSelect: (tab: FluentWorkspaceTabId) => void;
 }
@@ -33,6 +34,7 @@ export default function CarbonIQFluentCommandPalette({
   activeTab,
   onSelect,
 }: CarbonIQFluentCommandPaletteProps) {
+  const { dir, t } = useWave2I18n();
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
   const [selectedIdx, setSelectedIdx] = useState(0);
@@ -68,15 +70,21 @@ export default function CarbonIQFluentCommandPalette({
       return;
     }
     if (kind === "font") {
-      const btn = Array.from(document.querySelectorAll<HTMLButtonElement>(".ciq-app-topbar button")).find(
-        (b) => /A\+|font/i.test((b.textContent || "") + " " + (b.getAttribute("aria-label") || ""))
+      const btn = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(".ciq-app-topbar button")
+      ).find((b) =>
+        /A\+|font/i.test((b.textContent || "") + " " + (b.getAttribute("aria-label") || ""))
       );
       if (btn) btn.click();
       return;
     }
     if (kind === "sidebar") {
-      const btn = Array.from(document.querySelectorAll<HTMLButtonElement>(".ciq-app-topbar button")).find(
-        (b) => /sidebar|menu|☰/i.test((b.textContent || "") + " " + (b.getAttribute("aria-label") || ""))
+      const btn = Array.from(
+        document.querySelectorAll<HTMLButtonElement>(".ciq-app-topbar button")
+      ).find((b) =>
+        /sidebar|menu|\u2630/i.test(
+          (b.textContent || "") + " " + (b.getAttribute("aria-label") || "")
+        )
       );
       if (btn) btn.click();
     }
@@ -86,124 +94,124 @@ export default function CarbonIQFluentCommandPalette({
     () => [
       {
         id: "tab-home",
-        group: "Workspace Views",
-        title: "Home Dashboard & EcoCycle Directory",
-        subtitle: "Overview KPIs, quick launchers & 18-project Ghana climate-tech directory",
+        group: t.palGrpViews,
+        title: t.cmdHomeTitle,
+        subtitle: t.cmdHomeSub,
         keywords: "home dashboard overview ecocycle directory ghana",
         shortcut: "1",
         tabIcon: "home",
-        badge: activeTab === "home" ? "Current" : undefined,
+        badge: activeTab === "home" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("home"),
       },
       {
         id: "tab-map",
-        group: "Workspace Views",
-        title: "3D Earth Globe & Z22 Street Map",
-        subtitle: "Interactive 3D planetary globe, corridor presets & WGS84 telemetry",
+        group: t.palGrpViews,
+        title: t.cmdMapTitle,
+        subtitle: t.cmdMapSub,
         keywords: "earth globe map 3d wgs84 accra corridor street",
         shortcut: "2",
         tabIcon: "map",
-        badge: activeTab === "map" ? "Current" : undefined,
+        badge: activeTab === "map" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("map"),
       },
       {
         id: "tab-csv",
-        group: "Workspace Views",
-        title: "Worldwide CSV Audit Studio",
-        subtitle: "Client-side emissions CSV ingestion, auditing & verifiable exports",
+        group: t.palGrpViews,
+        title: t.cmdCsvTitle,
+        subtitle: t.cmdCsvSub,
         keywords: "csv audit studio table upload data mrv",
         shortcut: "3",
         tabIcon: "csv",
-        badge: activeTab === "csv" ? "Current" : undefined,
+        badge: activeTab === "csv" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("csv"),
       },
       {
         id: "tab-lab",
-        group: "Workspace Views",
-        title: "Climate Science, QUBO & Monte Carlo Lab",
-        subtitle: "8-qubit QAOA, 30-qubit VPP annealing, Monte Carlo & Research Ecosystem",
+        group: t.palGrpViews,
+        title: t.cmdLabTitle,
+        subtitle: t.cmdLabSub,
         keywords: "lab research quantum qubo qaoa monte carlo vna slcp pm2.5",
         shortcut: "4",
         tabIcon: "lab",
-        badge: activeTab === "lab" ? "Current" : undefined,
+        badge: activeTab === "lab" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("lab"),
       },
       {
         id: "tab-weather",
-        group: "Workspace Views",
-        title: "4-Model Weather Engine",
-        subtitle: "ECMWF, GFS, ICON & humidity drift atmospheric comparisons",
+        group: t.palGrpViews,
+        title: t.cmdWeatherTitle,
+        subtitle: t.cmdWeatherSub,
         keywords: "weather forecast ecmwf gfs icon humidity open-meteo",
         shortcut: "5",
         tabIcon: "weather",
-        badge: activeTab === "weather" ? "Current" : undefined,
+        badge: activeTab === "weather" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("weather"),
       },
       {
         id: "tab-corridors",
-        group: "Workspace Views",
-        title: "Global CBAM & Corridors",
-        subtitle: "EU Regulation 2023/956, UK CBAM, Schengen & Ghana corridor ledgers",
+        group: t.palGrpViews,
+        title: t.cmdCorridorsTitle,
+        subtitle: t.cmdCorridorsSub,
         keywords: "cbam corridors eu uk schengen steel aluminium provenance ledger",
         shortcut: "6",
         tabIcon: "corridors",
-        badge: activeTab === "corridors" ? "Current" : undefined,
+        badge: activeTab === "corridors" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("corridors"),
       },
       {
         id: "tab-mission",
-        group: "Workspace Views",
-        title: "UN SDGs & Policy Mission",
-        subtitle: "Circular economy impact alignment, SDG 11/12/13 & open governance",
+        group: t.palGrpViews,
+        title: t.cmdMissionTitle,
+        subtitle: t.cmdMissionSub,
         keywords: "sdg sdgs mission policy climate un circular",
         shortcut: "7",
         tabIcon: "mission",
-        badge: activeTab === "mission" ? "Current" : undefined,
+        badge: activeTab === "mission" ? t.palBadgeCurrent : undefined,
         action: () => navigateTab("mission"),
       },
       {
         id: "ext-ecocycle",
-        group: "Ecosystem & Research",
-        title: "Launch EcoCycle Sister App",
-        subtitle: "eco-cycle-app-iota.vercel.app — AI waste scanner & roaming collectors",
+        group: t.palGrpEco,
+        title: t.cmdEcoTitle,
+        subtitle: t.cmdEcoSub,
         keywords: "ecocycle waste scanner plastic metal scrap sister app",
-        badge: "Live ↗",
+        badge: `${t.palBadgeLive} \u2197`,
         action: () => openExternal("https://eco-cycle-app-iota.vercel.app/"),
       },
       {
         id: "ext-ecocycle-scan",
-        group: "Ecosystem & Research",
-        title: "EcoCycle AI Waste Scanner (/scan)",
-        subtitle: "Direct jump to photo classification & preparation guidance",
+        group: t.palGrpEco,
+        title: t.cmdScanTitle,
+        subtitle: t.cmdScanSub,
         keywords: "scan camera classify plastic pet bottle scrap",
-        badge: "Live ↗",
+        badge: `${t.palBadgeLive} \u2197`,
         action: () => openExternal("https://eco-cycle-app-iota.vercel.app/scan"),
       },
       {
         id: "ext-akofresh",
-        group: "Ecosystem & Research",
-        title: "AkoFresh Solar Cold Chain",
-        subtitle: "Smallholder solar cold storage reducing food loss & landfill CH4",
+        group: t.palGrpEco,
+        title: t.cmdAkoTitle,
+        subtitle: t.cmdAkoSub,
         keywords: "akofresh cold chain solar food methane ghana",
-        badge: "Partner Ref ↗",
+        badge: `${t.palBadgePartner} \u2197`,
         action: () => openExternal("https://www.akofresh.com/"),
       },
       {
         id: "ext-recycle-up",
-        group: "Ecosystem & Research",
-        title: "Recycle Up! Ghana & Upcycling Directory",
-        subtitle: "Youth circular recycling network & UpCycle Ghana references",
+        group: t.palGrpEco,
+        title: t.cmdRecUpTitle,
+        subtitle: t.cmdRecUpSub,
         keywords: "upcycle recycle up ghana plastics textiles",
-        badge: "Ref ↗",
+        badge: `${t.palBadgeRef} \u2197`,
         action: () => openExternal("https://recycleupghana.org/"),
       },
       {
         id: "ext-colab",
-        group: "Ecosystem & Research",
-        title: "CarbonIQ Explorer (Google Colab T4 GPU)",
-        subtitle: "Run large-scale Monte Carlo, PyTorch VNA & QUBO scaling sweeps",
+        group: t.palGrpEco,
+        title: t.cmdColabTitle,
+        subtitle: t.cmdColabSub,
         keywords: "colab gpu python jupyter monte carlo vna benchmarks",
-        badge: "Research ↗",
+        badge: `${t.palBadgeResearch} \u2197`,
         action: () =>
           openExternal(
             "https://colab.research.google.com/github/Marzuq-sci/carboniq-ecocycle-benchmarks/blob/main/notebooks/CarbonIQ_Explorer.ipynb"
@@ -211,40 +219,41 @@ export default function CarbonIQFluentCommandPalette({
       },
       {
         id: "ext-benchmarks",
-        group: "Ecosystem & Research",
-        title: "CarbonIQ-EcoCycle Benchmarks Repository",
-        subtitle: "GitHub datasets, exact 25-seed GS energies & solver code",
+        group: t.palGrpEco,
+        title: t.cmdBenchTitle,
+        subtitle: t.cmdBenchSub,
         keywords: "github benchmarks repo qubo ground state csv",
-        badge: "GitHub ↗",
-        action: () => openExternal("https://github.com/Marzuq-sci/carboniq-ecocycle-benchmarks"),
+        badge: "GitHub \u2197",
+        action: () =>
+          openExternal("https://github.com/Marzuq-sci/carboniq-ecocycle-benchmarks"),
       },
       {
         id: "act-sidebar",
-        group: "Quick Actions",
-        title: "Toggle Navigation Sidebar",
-        subtitle: "Expand or collapse the left Fluent navigation pane",
+        group: t.palGrpActions,
+        title: t.cmdSideTitle,
+        subtitle: t.cmdSideSub,
         keywords: "sidebar menu pane toggle collapse expand",
         action: () => triggerDomAction("sidebar"),
       },
       {
         id: "act-font",
-        group: "Quick Actions",
-        title: "Toggle Readable Font Scale (A / A+)",
-        subtitle: "Switch between standard 16px and large 18px workspace typography",
+        group: t.palGrpActions,
+        title: t.cmdFontTitle,
+        subtitle: t.cmdFontSub,
         keywords: "font size text scale large accessibility zoom",
         action: () => triggerDomAction("font"),
       },
       {
         id: "act-print",
-        group: "Quick Actions",
-        title: "Print / Save Clean PDF Dossier",
-        subtitle: "Uses CarbonIQ print stylesheet (strips chrome for CBAM/research reports)",
+        group: t.palGrpActions,
+        title: t.cmdPrintTitle,
+        subtitle: t.cmdPrintSub,
         keywords: "print pdf export report dossier cbam",
         shortcut: "Ctrl+P",
         action: () => triggerDomAction("print"),
       },
     ],
-    [activeTab, navigateTab, openExternal, triggerDomAction]
+    [activeTab, navigateTab, openExternal, triggerDomAction, t]
   );
 
   const filtered = useMemo(() => {
@@ -271,7 +280,6 @@ export default function CarbonIQFluentCommandPalette({
     }
   }, [open]);
 
-  // Capture-phase Ctrl+K / Cmd+K and topbar search-button click interception (prevents duplicate legacy modals)
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
@@ -336,16 +344,17 @@ export default function CarbonIQFluentCommandPalette({
 
   return (
     <div
+      dir={dir}
       className="ciq-fl-palette-backdrop"
       role="dialog"
       aria-modal="true"
-      aria-label="CarbonIQ Fluent Command Palette"
+      aria-label={t.palAria}
       onClick={() => setOpen(false)}
     >
       <div className="ciq-fl-palette-panel" onClick={(e) => e.stopPropagation()}>
         <div className="ciq-fl-palette-header">
           <span className="ciq-fl-palette-search-icon" aria-hidden="true">
-            ⌕
+            {"\u2315"}
           </span>
           <input
             ref={inputRef}
@@ -353,15 +362,15 @@ export default function CarbonIQFluentCommandPalette({
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={handleInputKeyDown}
-            placeholder="Jump to a view, EcoCycle, Colab GPU, Monte Carlo, or action..."
+            placeholder={t.palPlaceholder}
             className="ciq-fl-palette-input"
-            aria-label="Search CarbonIQ commands"
+            aria-label={t.palSearchAria}
           />
           <button
             type="button"
             onClick={() => setOpen(false)}
             className="ciq-fl-palette-esc"
-            aria-label="Close command palette"
+            aria-label={t.palCloseAria}
           >
             Esc
           </button>
@@ -370,7 +379,7 @@ export default function CarbonIQFluentCommandPalette({
         <div className="ciq-fl-palette-list" role="listbox">
           {filtered.length === 0 ? (
             <div className="ciq-fl-palette-empty">
-              No matching views or tools for &ldquo;{query}&rdquo;.
+              {t.palNoMatch} &ldquo;{query}&rdquo;.
             </div>
           ) : (
             filtered.map((cmd, idx) => {
@@ -394,7 +403,7 @@ export default function CarbonIQFluentCommandPalette({
                       {cmd.tabIcon ? (
                         <CarbonIQTabIcon id={cmd.tabIcon} size={17} />
                       ) : (
-                        "›"
+                        "\u203A"
                       )}
                     </span>
                     <span className="ciq-fl-palette-copy">
@@ -412,15 +421,15 @@ export default function CarbonIQFluentCommandPalette({
 
         <div className="ciq-fl-palette-footer">
           <span>
-            <kbd className="ciq-fl-kbd">↑↓</kbd> Navigate
+            <kbd className="ciq-fl-kbd">{"\u2191\u2193"}</kbd> {t.palFootNav}
           </span>
           <span>
-            <kbd className="ciq-fl-kbd">↵</kbd> Open
+            <kbd className="ciq-fl-kbd">{"\u21B5"}</kbd> {t.palFootOpen}
           </span>
           <span>
-            <kbd className="ciq-fl-kbd">Esc</kbd> Close
+            <kbd className="ciq-fl-kbd">Esc</kbd> {t.palFootClose}
           </span>
-          <span className="ciq-fl-palette-brand">CarbonIQ Fluent Command Bar</span>
+          <span className="ciq-fl-palette-brand">{t.palFootBrand}</span>
         </div>
       </div>
     </div>

@@ -23,10 +23,21 @@ import EuCbamProvenancePanel from "@/components/EuCbamProvenancePanel";
 import QuantumCarbonOptimizer from "@/components/QuantumCarbonOptimizer";
 import RsaShorResearchLab from "@/components/RsaShorResearchLab";
 import MomoCheckoutFulfillment from "@/components/MomoCheckoutFulfillment";
+import { useWave2I18n } from "@/lib/i18nWave2";
 
 type NavTab = "street" | "move" | "vault" | "labs";
 
+type ToastState =
+  | { kind: "default" }
+  | { kind: "travel" }
+  | { kind: "docs" }
+  | { kind: "night" }
+  | { kind: "day" }
+  | { kind: "module"; tab: NavTab }
+  | { kind: "custom"; text: string };
+
 export default function CarbonIqAppShell() {
+  const { dir, t } = useWave2I18n();
   const [tab, setTab] = useState<NavTab>("street");
   const [moveSheet, setMoveSheet] = useState<MoveSheet>("travel");
   const [labSheet, setLabSheet] = useState<LabSheet>("docs");
@@ -34,25 +45,53 @@ export default function CarbonIqAppShell() {
   const [sosOpen, setSosOpen] = useState<boolean>(false);
   const [appModalOpen, setAppModalOpen] = useState<boolean>(false);
   const [proofOpen, setProofOpen] = useState<boolean>(false);
-  const [toast, setToast] = useState<string>("Sovereign Mode · Accra & Global Corridor Ready");
+  const [toastState, setToastState] = useState<ToastState>({ kind: "default" });
+
+  const notifyCustom = (text: string) => setToastState({ kind: "custom", text });
+
+  const tabLabel = (id: NavTab): string => {
+    if (id === "street") return t.v5NavStreet;
+    if (id === "move") return t.v5NavMove;
+    if (id === "vault") return t.v5NavVault;
+    return t.v5NavLabs;
+  };
+
+  const toastText = (() => {
+    switch (toastState.kind) {
+      case "default":
+        return t.v5ToastDefault;
+      case "travel":
+        return t.v5ToastTravel;
+      case "docs":
+        return t.v5ToastDocs;
+      case "night":
+        return t.v5ToastNight;
+      case "day":
+        return t.v5ToastDay;
+      case "module":
+        return `${t.v5ToastActiveModule}: ${tabLabel(toastState.tab)}`;
+      case "custom":
+        return toastState.text;
+    }
+  })();
 
   const openTravelFinland = () => {
     setTab("move");
     setMoveSheet("travel");
-    setToast("Traveler & Global Corridor Arrival Hub");
+    setToastState({ kind: "travel" });
   };
 
   const openFullDocs = () => {
     setTab("labs");
     setLabSheet("docs");
-    setToast("Full 9-Chapter Documentation");
+    setToastState({ kind: "docs" });
   };
 
   const bgMain = nightMode ? "bg-[#050B14] text-slate-100" : "bg-[#F4F6FA] text-[#0A1628]";
   const muted = nightMode ? "text-slate-400" : "text-slate-600";
 
   return (
-    <div className={`min-h-screen pb-28 transition-colors duration-200 ${bgMain}`}>
+    <div dir={dir} className={`min-h-screen pb-28 transition-colors duration-200 ${bgMain}`}>
       {/* INSTITUTIONAL TOP BAR */}
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-md ${
@@ -64,7 +103,7 @@ export default function CarbonIqAppShell() {
           <button
             type="button"
             onClick={() => setTab("street")}
-            className="flex min-w-0 items-center gap-2.5 text-left"
+            className="flex min-w-0 items-center gap-2.5 text-start"
           >
             <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#D4AF37]/60 bg-[#0A1628] text-xs font-black text-[#E8C55A] shadow-sm">
               CQ
@@ -75,10 +114,10 @@ export default function CarbonIqAppShell() {
                   CarbonIQ
                 </span>
                 <span className="hidden rounded-full border border-[#D4AF37]/40 bg-[#D4AF37]/10 px-2 py-0.5 text-[10px] font-bold text-[#E8C55A] sm:inline-block">
-                  v5 Institutional
+                  {t.v5InstBadge}
                 </span>
               </div>
-              <p className={`truncate text-[11px] ${muted}`}>{toast}</p>
+              <p className={`truncate text-[11px] ${muted}`}>{toastText}</p>
             </div>
           </button>
 
@@ -89,7 +128,7 @@ export default function CarbonIqAppShell() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-red-600 px-2.5 text-xs font-black text-white shadow-xs transition hover:bg-red-500"
             >
               <SosIcon size={15} className="h-3.5 w-3.5" />
-              <span>SOS</span>
+              <span>{t.v5BtnSos}</span>
             </button>
             <button
               type="button"
@@ -97,7 +136,7 @@ export default function CarbonIqAppShell() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl bg-[#D4AF37] px-2.5 text-xs font-black text-[#060D1A] shadow-xs transition hover:bg-[#E5C14B]"
             >
               <GlobeTravelIcon size={15} className="h-3.5 w-3.5" />
-              <span>Travel</span>
+              <span>{t.v5BtnTravel}</span>
             </button>
             <button
               type="button"
@@ -105,14 +144,14 @@ export default function CarbonIqAppShell() {
               className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-[#D4AF37]/50 bg-[#0B1E3D] px-2.5 text-xs font-black text-[#E8C55A] shadow-xs transition hover:bg-[#112A54]"
             >
               <DownloadPhoneIcon size={15} className="h-3.5 w-3.5" />
-              <span>Get App</span>
+              <span>{t.v5BtnGetApp}</span>
             </button>
             <button
               type="button"
               onClick={() => setProofOpen(true)}
               className="inline-flex h-9 items-center gap-1 rounded-xl border border-blue-400/50 bg-blue-950/70 px-2.5 text-xs font-black text-blue-200 shadow-xs transition hover:bg-blue-900/70"
             >
-              <span>Proof</span>
+              <span>{t.v5BtnProof}</span>
             </button>
             <button
               type="button"
@@ -124,18 +163,18 @@ export default function CarbonIqAppShell() {
               }`}
             >
               <BookDocsIcon size={15} className="h-3.5 w-3.5" />
-              <span>Docs</span>
+              <span>{t.v5BtnDocs}</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 setNightMode((v) => {
                   const next = !v;
-                  setToast(next ? "Discreet Sovereign OLED Mode" : "Glare-Proof Day Mode");
+                  setToastState({ kind: next ? "night" : "day" });
                   return next;
                 });
               }}
-              aria-label={nightMode ? "Switch to Day Mode" : "Switch to Night Mode"}
+              aria-label={nightMode ? t.v5SwitchDayAria : t.v5SwitchNightAria}
               className={`inline-flex h-9 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-bold ${
                 nightMode
                   ? "border-[#1D2F4D] bg-[#0A1324] text-slate-200"
@@ -143,19 +182,19 @@ export default function CarbonIqAppShell() {
               }`}
             >
               <SunMoonIcon nightMode={nightMode} size={15} className="h-3.5 w-3.5" />
-              <span className="hidden sm:inline">{nightMode ? "Day" : "Night"}</span>
+              <span className="hidden sm:inline">{nightMode ? t.v5BtnDay : t.v5BtnNight}</span>
             </button>
           </div>
         </div>
       </header>
 
-      <SosStrandedDrawer open={sosOpen} onClose={() => setSosOpen(false)} onNotify={setToast} />
+      <SosStrandedDrawer open={sosOpen} onClose={() => setSosOpen(false)} onNotify={notifyCustom} />
       <MultipurposeProofView open={proofOpen} nightMode={nightMode} onClose={() => setProofOpen(false)} />
       <MobileAppDownloadModal
         open={appModalOpen}
         nightMode={nightMode}
         onClose={() => setAppModalOpen(false)}
-        onNotify={setToast}
+        onNotify={notifyCustom}
       />
 
       <main className="mx-auto max-w-5xl px-3 pt-5 sm:px-5 sm:pt-6">
@@ -170,7 +209,7 @@ export default function CarbonIqAppShell() {
             }}
             onJumpVault={() => setTab("vault")}
             onJumpDocs={openFullDocs}
-            onNotify={setToast}
+            onNotify={notifyCustom}
           />
         </section>
 
@@ -181,7 +220,7 @@ export default function CarbonIqAppShell() {
             onSelectSheet={setMoveSheet}
             onOpenSos={() => setSosOpen(true)}
             corridorSlot={<GlobalCorridorPortability />}
-            onNotify={setToast}
+            onNotify={notifyCustom}
           />
         </section>
 
@@ -190,7 +229,7 @@ export default function CarbonIqAppShell() {
             nightMode={nightMode}
             checkoutSlot={<MomoCheckoutFulfillment />}
             cbamSlot={<EuCbamProvenancePanel />}
-            onNotify={setToast}
+            onNotify={notifyCustom}
           />
         </section>
 
@@ -201,14 +240,14 @@ export default function CarbonIqAppShell() {
             onSelectSheet={setLabSheet}
             quantumSlot={<QuantumCarbonOptimizer />}
             rsaSlot={<RsaShorResearchLab />}
-            onNotify={setToast}
+            onNotify={notifyCustom}
           />
         </section>
       </main>
 
       {/* THUMB-FIRST INSTITUTIONAL BOTTOM NAV */}
       <nav
-        aria-label="CarbonIQ Primary Navigation"
+        aria-label={t.v5NavAria}
         className={`fixed inset-x-0 bottom-0 z-30 border-t backdrop-blur-md ${
           nightMode ? "border-[#16233A] bg-[#050B14]/95" : "border-slate-200 bg-white/95"
         }`}
@@ -216,10 +255,10 @@ export default function CarbonIqAppShell() {
         <div className="mx-auto grid max-w-xl grid-cols-4 gap-1.5 px-2.5 py-2">
           {(
             [
-              ["street", "Street", StreetNavIcon],
-              ["move", "Travel", GlobeTravelIcon],
-              ["vault", "Vault", VaultIcon],
-              ["labs", "Labs & Docs", LabFlaskIcon],
+              ["street", t.v5NavStreet, StreetNavIcon],
+              ["move", t.v5NavMove, GlobeTravelIcon],
+              ["vault", t.v5NavVault, VaultIcon],
+              ["labs", t.v5NavLabs, LabFlaskIcon],
             ] as [NavTab, string, React.ComponentType<{ className?: string; size?: number }>][]
           ).map(([id, label, IconComp]) => (
             <button
@@ -227,7 +266,7 @@ export default function CarbonIqAppShell() {
               type="button"
               onClick={() => {
                 setTab(id);
-                setToast(`Active module: ${label}`);
+                setToastState({ kind: "module", tab: id });
               }}
               className={`flex h-12 items-center justify-center gap-1.5 rounded-2xl px-2 text-xs font-black transition ${
                 tab === id

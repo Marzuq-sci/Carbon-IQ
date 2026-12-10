@@ -7,16 +7,21 @@ let failures = 0;
 
 function pass(msg) { console.log(`[PASS] ${msg}`); }
 function fail(msg) { console.error(`[FAIL] ${msg}`); failures += 1; }
-function warn(msg) { console.warn(`[WARN] ${msg}`); }
 
 const filesToCheck = [
   "src/lib/i18nOps.ts",
   "src/lib/i18nShell.ts",
+  "src/lib/i18nWave2.ts",
   "src/components/CarbonIQAccraOperationsHub.tsx",
   "src/components/CarbonIQThemeToggle.tsx",
   "src/components/CarbonIQMobileDock.tsx",
   "src/components/CarbonIQQuboSitingPanel.tsx",
   "src/components/CarbonIQHomePage.tsx",
+  "src/components/CarbonIQFluentCommandPalette.tsx",
+  "src/components/CarbonIQPipelineContractModal.tsx",
+  "src/components/EcoCycleEcosystemHub.tsx",
+  "src/components/ResearchEcosystemHub.tsx",
+  "src/components/v5/CarbonIqAppShell.tsx",
 ];
 
 const prohibited = [
@@ -80,9 +85,10 @@ function checkDict(rel, constName) {
 
 checkDict("src/lib/i18nOps.ts", "OPS_DICTIONARY");
 checkDict("src/lib/i18nShell.ts", "SHELL_DICTIONARY");
+checkDict("src/lib/i18nWave2.ts", "WAVE2_DICTIONARY");
 
 if (failures > 0) {
-  console.error(`\nWave 1 i18n verification failed with ${failures} error(s).`);
+  console.error(`\nWave 2 i18n verification failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log("\nWP1 + Wave 1 12-Locale verification PASSED.");
+console.log("\nWP1 + Wave 1 + Wave 2 12-Locale verification PASSED.");

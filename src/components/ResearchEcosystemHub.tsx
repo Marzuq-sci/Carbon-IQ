@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useWave2I18n, type Wave2Messages } from "@/lib/i18nWave2";
 
 type ResearchCategory =
   | "all"
@@ -15,7 +16,7 @@ interface ResearchResource {
   name: string;
   tagline: string;
   category: Exclude<ResearchCategory, "all">;
-  badge: "CarbonIQ Open Science" | "Monte Carlo & MCMC" | "Quantum & QUBO" | "Atmospheric API" | "Primary Legal Text";
+  badgeKey: keyof Wave2Messages;
   stackMeta: string;
   useCase: string;
   url: string;
@@ -23,19 +24,19 @@ interface ResearchResource {
   ctaLabel: string;
 }
 
-const RESEARCH_RESOURCES: ResearchResource[] = [
+const RESEARCH_RESOURCES: readonly ResearchResource[] = [
   {
     id: "carboniq-benchmarks",
     name: "CarbonIQ-EcoCycle Benchmarks",
     tagline:
       "Public GitHub benchmark repository containing synthetic dataset generators, starter_small/medium/large CSV suites, 25-seed exact ground-state reference files (GS_energies_*.txt), and solver code.",
     category: "carboniq",
-    badge: "CarbonIQ Open Science",
+    badgeKey: "resCatCiq",
     stackMeta: "GitHub - Python / CSV / Exact GS",
     useCase: "Reproducible QUBO, VNA & Monte Carlo peer-review benchmarking",
     url: "https://github.com/Marzuq-sci/carboniq-ecocycle-benchmarks",
     accent: "#a855f7",
-    ctaLabel: "Open GitHub Repo",
+    ctaLabel: "GitHub",
   },
   {
     id: "carboniq-colab",
@@ -43,12 +44,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "1-click cloud notebook (CarbonIQ_Explorer.ipynb) running directly on free T4 GPUs for large-scale Monte Carlo ensembles, PyTorch Variational Neural Annealing, and QUBO scaling sweeps.",
     category: "carboniq",
-    badge: "CarbonIQ Open Science",
+    badgeKey: "resCatCiq",
     stackMeta: "Google Colab - T4 GPU / Python",
     useCase: "Heavy stochastic runs beyond browser memory limits",
     url: "https://colab.research.google.com/github/Marzuq-sci/carboniq-ecocycle-benchmarks/blob/main/notebooks/CarbonIQ_Explorer.ipynb",
     accent: "#38bdf8",
-    ctaLabel: "Launch in Colab",
+    ctaLabel: "Colab",
   },
   {
     id: "zenodo-archive",
@@ -56,12 +57,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Publicly minted DOI archive (10.5281/zenodo.24608640) for independent mathematical physics and spectral analysis manuscripts - kept strictly separate from operational CBAM compliance.",
     category: "carboniq",
-    badge: "CarbonIQ Open Science",
+    badgeKey: "resCatCiq",
     stackMeta: "Zenodo - DOI 10.5281/zenodo.24608640",
     useCase: "Independent theoretical archive & citation metadata",
     url: "https://zenodo.org/records/24608640",
     accent: "#ec4899",
-    ctaLabel: "View Zenodo Record",
+    ctaLabel: "Zenodo",
   },
   {
     id: "pymc",
@@ -69,12 +70,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Probabilistic programming library in Python for building Bayesian hierarchical models and running gradient-based NUTS / Hamiltonian Monte Carlo with full posterior convergence diagnostics.",
     category: "montecarlo",
-    badge: "Monte Carlo & MCMC",
+    badgeKey: "resCatMc",
     stackMeta: "Python - NUTS / HMC / Bayesian",
     useCase: "Coastal PM2.5 humidity calibration & MRV uncertainty propagation",
     url: "https://www.pymc.io/",
     accent: "#22d3ee",
-    ctaLabel: "Visit PyMC",
+    ctaLabel: "PyMC",
   },
   {
     id: "numpyro",
@@ -82,12 +83,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Lightweight probabilistic programming library powered by JAX for automatic differentiation and JIT compilation to CPU, GPU, and TPU - built for high-throughput parallel MCMC chains.",
     category: "montecarlo",
-    badge: "Monte Carlo & MCMC",
+    badgeKey: "resCatMc",
     stackMeta: "Python / JAX - GPU & TPU MCMC",
     useCase: "Million-draw stochastic fleet & carbon-price risk simulations",
     url: "https://num.pyro.ai/",
     accent: "#6366f1",
-    ctaLabel: "Visit NumPyro Docs",
+    ctaLabel: "NumPyro",
   },
   {
     id: "scipy",
@@ -95,12 +96,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Foundational scientific computing toolkit providing Quasi-Monte Carlo Sobol/Halton sequences (scipy.stats.qmc), sparse eigensolvers, ODE integration, and numerical optimization.",
     category: "montecarlo",
-    badge: "Monte Carlo & MCMC",
+    badgeKey: "resCatMc",
     stackMeta: "Python - QMC / Sparse / Optimize",
     useCase: "Variance-reduced Quasi-Monte Carlo & exact Krylov baselines",
     url: "https://scipy.org/",
     accent: "#0ea5e9",
-    ctaLabel: "Visit SciPy",
+    ctaLabel: "SciPy",
   },
   {
     id: "fqkit",
@@ -108,12 +109,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Minimal pure-Python quantum circuit and statevector simulator built on NumPy with zero vendor lock-in by default and optional hardware extras for IBM Quantum and Amazon Braket.",
     category: "quantum",
-    badge: "Quantum & QUBO",
+    badgeKey: "resCatQ",
     stackMeta: "PyPI - pip install fqkit",
     useCase: "Lightweight local verification of exported 8-qubit Accra QAOA circuits",
     url: "https://pypi.org/project/fqkit/",
     accent: "#c084fc",
-    ctaLabel: "View on PyPI",
+    ctaLabel: "PyPI",
   },
   {
     id: "qiskit",
@@ -121,12 +122,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Open-source quantum software development kit for circuit transpilation, noise-aware simulation, and executing exported OpenQASM 3.0 QAOA workloads on real superconducting QPUs.",
     category: "quantum",
-    badge: "Quantum & QUBO",
+    badgeKey: "resCatQ",
     stackMeta: "Python - OpenQASM 3.0 / QPU",
     useCase: "Running CarbonIQ .qasm exports on Aer simulators or IBM QPUs",
     url: "https://www.ibm.com/quantum/qiskit",
     accent: "#8b5cf6",
-    ctaLabel: "Visit Qiskit",
+    ctaLabel: "Qiskit",
   },
   {
     id: "dwave-ocean",
@@ -134,12 +135,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Open-source Python SDK for Binary Quadratic Models (BQM), Ising formulations, tabu/simulated annealing samplers, and hybrid quantum-classical decomposition for large QUBO matrices.",
     category: "quantum",
-    badge: "Quantum & QUBO",
+    badgeKey: "resCatQ",
     stackMeta: "Python - BQM / QUBO / Hybrid",
     useCase: "Importing CarbonIQ 30-qubit VPP & district-scale BQM JSON exports",
     url: "https://docs.dwavequantum.com/en/latest/ocean/packages.html",
     accent: "#f43f5e",
-    ctaLabel: "Ocean SDK Docs",
+    ctaLabel: "Ocean SDK",
   },
   {
     id: "open-meteo",
@@ -147,12 +148,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Open-source weather forecast and ERA5 historical reanalysis API (1940 to present) aggregating 30+ global models (ECMWF IFS, NOAA GFS, DWD ICON) under CC BY 4.0 with no API key required.",
     category: "atmosphere",
-    badge: "Atmospheric API",
+    badgeKey: "resCatAtm",
     stackMeta: "JSON / CSV API - CC BY 4.0",
     useCase: "Multi-model meteorological boundary conditions & RH drift backtesting",
     url: "https://open-meteo.com/",
     accent: "#38bdf8",
-    ctaLabel: "Open-Meteo API",
+    ctaLabel: "Open-Meteo",
   },
   {
     id: "copernicus-cams",
@@ -160,12 +161,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "European Union Earth Observation service providing global CO2 and CH4 flux monitoring, wildfire and dust aerosol forecasts, solar radiation, and ECMWF AIFS-COMPO atmospheric datasets.",
     category: "atmosphere",
-    badge: "Atmospheric API",
+    badgeKey: "resCatAtm",
     stackMeta: "ECMWF / EU Space - Global Fluxes",
     useCase: "Validating urban PM2.5 plumes & greenhouse gas forcing baselines",
     url: "https://atmosphere.copernicus.eu/",
     accent: "#2563eb",
-    ctaLabel: "Visit CAMS",
+    ctaLabel: "CAMS",
   },
   {
     id: "openaq",
@@ -173,12 +174,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Nonprofit open-access platform aggregating and harmonizing ground-level air-quality measurements from reference and community monitors worldwide via a unified REST API.",
     category: "atmosphere",
-    badge: "Atmospheric API",
+    badgeKey: "resCatAtm",
     stackMeta: "Global Ground Stations - REST API",
     useCase: "Cross-checking Accra & global PM2.5 / NO2 sensor baselines",
     url: "https://openaq.org/",
     accent: "#14b8a6",
-    ctaLabel: "Visit OpenAQ",
+    ctaLabel: "OpenAQ",
   },
   {
     id: "climate-us",
@@ -186,12 +187,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Macro climate indicators portal tracking surface temperature anomalies, atmospheric CO2, ocean heat, ENSO dynamics, and reusable climate snapshots for research framing.",
     category: "atmosphere",
-    badge: "Atmospheric API",
+    badgeKey: "resCatAtm",
     stackMeta: "Global Indicators - Macro Trends",
     useCase: "Macro radiative-forcing & temperature-anomaly context",
     url: "https://www.climate.us/",
     accent: "#06b6d4",
-    ctaLabel: "Visit Climate.us",
+    ctaLabel: "Climate.us",
   },
   {
     id: "eu-cbam-law",
@@ -199,12 +200,12 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Official EUR-Lex legal text establishing the European Union Carbon Border Adjustment Mechanism - governing embedded-emissions reporting and verifier boundaries for iron, steel, and aluminium.",
     category: "policy",
-    badge: "Primary Legal Text",
+    badgeKey: "resCatPol",
     stackMeta: "EUR-Lex - OJ L 130 (2023)",
     useCase: "Primary statutory citation for CBAM scope & verifier methodology",
     url: "https://eur-lex.europa.eu/eli/reg/2023/956/oj",
     accent: "#f59e0b",
-    ctaLabel: "Read EUR-Lex Text",
+    ctaLabel: "EUR-Lex",
   },
   {
     id: "eu-espr-law",
@@ -212,25 +213,26 @@ const RESEARCH_RESOURCES: ResearchResource[] = [
     tagline:
       "Official EUR-Lex Ecodesign for Sustainable Products Regulation laying out the legal framework for Digital Product Passports (DPP) and circular material traceability.",
     category: "policy",
-    badge: "Primary Legal Text",
+    badgeKey: "resCatPol",
     stackMeta: "EUR-Lex - Regulation 2024/1781",
     useCase: "Digital Product Passport schema alignment for secondary materials",
     url: "https://eur-lex.europa.eu/eli/reg/2024/1781/oj",
     accent: "#fb923c",
-    ctaLabel: "Read EUR-Lex Text",
+    ctaLabel: "EUR-Lex",
   },
 ];
 
-const RESEARCH_TABS: { id: ResearchCategory; label: string }[] = [
-  { id: "all", label: `All Research Tools (${RESEARCH_RESOURCES.length})` },
-  { id: "carboniq", label: "CarbonIQ Benchmarks" },
-  { id: "montecarlo", label: "Monte Carlo & MCMC" },
-  { id: "quantum", label: "Quantum & QUBO" },
-  { id: "atmosphere", label: "Atmospheric APIs" },
-  { id: "policy", label: "EU Regulatory Texts" },
+const RESEARCH_TABS: readonly { id: ResearchCategory; labelKey: keyof Wave2Messages }[] = [
+  { id: "all", labelKey: "resCatAll" },
+  { id: "carboniq", labelKey: "resCatCiq" },
+  { id: "montecarlo", labelKey: "resCatMc" },
+  { id: "quantum", labelKey: "resCatQ" },
+  { id: "atmosphere", labelKey: "resCatAtm" },
+  { id: "policy", labelKey: "resCatPol" },
 ];
 
 export default function ResearchEcosystemHub() {
+  const { dir, t } = useWave2I18n();
   const [filter, setFilter] = useState<ResearchCategory>("all");
   const [query, setQuery] = useState("");
   const [expanded, setExpanded] = useState(false);
@@ -253,33 +255,20 @@ export default function ResearchEcosystemHub() {
   return (
     <section
       id="ciq-research-ecosystem-hub"
+      dir={dir}
       className="ciq-res-hub"
       aria-labelledby="ciq-res-hub-heading"
     >
-      {/* Dedicated Researcher Spotlight Banner */}
       <div className="ciq-res-spotlight">
         <div className="ciq-eco-spotlight-copy">
           <div className="ciq-eco-pill-row">
-            <span className="ciq-res-pill ciq-res-pill-live">
-              Separate Researcher Ecosystem - Compute &amp; Open Data
-            </span>
-            <span className="ciq-eco-pill">
-              Monte Carlo - QUBO - Atmospheric APIs
-            </span>
+            <span className="ciq-res-pill ciq-res-pill-live">{t.resPillLive}</span>
+            <span className="ciq-eco-pill">{t.resPillStack}</span>
           </div>
           <h2 id="ciq-res-hub-heading" className="ciq-eco-title">
-            Research, Monte Carlo &amp; Scientific Compute Ecosystem
+            {t.resTitle}
           </h2>
-          <p className="ciq-eco-subtitle">
-            Dedicated exclusively to climate modelers, physicists, and operations
-            researchers - kept cleanly separate from the civic EcoCycle directory on
-            Home. Launch our reproducible <strong>GitHub Benchmarks</strong> or{" "}
-            <strong>Google Colab T4 Notebook</strong>, or bridge exported datasets
-            and circuits into <strong>PyMC</strong>, <strong>NumPyro</strong>,{" "}
-            <strong>SciPy</strong>, <strong>FQkit</strong>, <strong>Qiskit</strong>,{" "}
-            <strong>D-Wave Ocean</strong>, <strong>Open-Meteo</strong>, and{" "}
-            <strong>Copernicus CAMS</strong>.
-          </p>
+          <p className="ciq-eco-subtitle">{t.resSubtitle}</p>
         </div>
 
         <div className="ciq-eco-spotlight-actions">
@@ -289,8 +278,8 @@ export default function ResearchEcosystemHub() {
             rel="noopener noreferrer"
             className="ciq-res-cta-primary"
           >
-            <span>Open Colab GPU Notebook</span>
-            <span aria-hidden="true">{"->"}</span>
+            <span>{t.resCtaColab}</span>
+            <span aria-hidden="true">{"\u2192"}</span>
           </a>
           <div className="ciq-eco-quick-links">
             <a
@@ -299,117 +288,132 @@ export default function ResearchEcosystemHub() {
               rel="noopener noreferrer"
               className="ciq-eco-cta-secondary"
             >
-              Benchmarks Repo {"->"}
+              {t.resCtaRepo} {"\u2192"}
             </a>
             <a
               href="#view=home"
               className="ciq-eco-cta-secondary"
-              title="Switch to the Civic & EcoCycle Ecosystem on Home"
+              title={t.ecoTitle}
             >
-              Civic / EcoCycle Hub {"->"}
+              {t.resCtaCivic} {"\u2192"}
             </a>
           </div>
         </div>
       </div>
 
-      <div style={{ marginTop: 14, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 12 }}><span style={{ fontSize: 12.5, color: "var(--apple-ink-2)" }}>15 external compute libraries, atmospheric APIs &amp; legal texts</span><button type="button" onClick={() => setExpanded((v) => !v)} className="ciq-eco-cta-secondary">{expanded ? "Hide External Tools" : "Browse External Tools (15)"}</button></div>
-{expanded && (<>
-{/* Filter Pills + Live Search */}
-      <div className="ciq-eco-toolbar">
-        <div
-          className="ciq-eco-filter-row"
-          role="tablist"
-          aria-label="Filter scientific research ecosystem"
+      <div
+        style={{
+          marginTop: 14,
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: 12,
+        }}
+      >
+        <span style={{ fontSize: 12.5, color: "var(--apple-ink-2)" }}>
+          {t.resSummaryLine}
+        </span>
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="ciq-eco-cta-secondary"
         >
-          {RESEARCH_TABS.map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              role="tab"
-              aria-selected={filter === tab.id}
-              data-active={filter === tab.id ? "true" : "false"}
-              onClick={() => setFilter(tab.id)}
-              className="ciq-res-filter-btn"
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-
-        <label className="ciq-eco-search-wrap">
-          <span className="sr-only">Filter research ecosystem</span>
-          <input
-            type="search"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            placeholder="Filter tools (e.g. Monte Carlo, JAX, QASM, ERA5)..."
-            className="ciq-eco-search-input"
-          />
-        </label>
+          {expanded ? t.resToggleHide : t.resToggleShow}
+        </button>
       </div>
 
-      {/* Cards Grid */}
-      {visible.length === 0 ? (
-        <div className="ciq-eco-empty">
-          No research resources match &ldquo;{query}&rdquo;.{" "}
-          <button
-            type="button"
-            onClick={() => {
-              setQuery("");
-              setFilter("all");
-            }}
-            className="ciq-eco-reset-btn"
-          >
-            Show all {RESEARCH_RESOURCES.length} tools
-          </button>
-        </div>
-      ) : (
-        <div className="ciq-eco-grid">
-          {visible.map((item) => (
-            <article
-              key={item.id}
-              className="ciq-eco-card ciq-res-card"
-              style={{ borderTopColor: item.accent }}
-            >
-              <div className="ciq-eco-card-head">
-                <h3 className="ciq-eco-card-title">{item.name}</h3>
-                <span
-                  className={
-                    item.category === "carboniq"
-                      ? "ciq-eco-badge ciq-res-badge-own"
-                      : "ciq-eco-badge"
-                  }
+      {expanded && (
+        <>
+          <div className="ciq-eco-toolbar">
+            <div className="ciq-eco-filter-row" role="tablist" aria-label={t.resTitle}>
+              {RESEARCH_TABS.map((tab) => (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === tab.id}
+                  data-active={filter === tab.id ? "true" : "false"}
+                  onClick={() => setFilter(tab.id)}
+                  className="ciq-res-filter-btn"
                 >
-                  {item.badge}
-                </span>
-              </div>
+                  {tab.id === "all"
+                    ? `${t[tab.labelKey]} (${RESEARCH_RESOURCES.length})`
+                    : t[tab.labelKey]}
+                </button>
+              ))}
+            </div>
 
-              <div className="ciq-eco-card-meta">{item.stackMeta}</div>
-              <p className="ciq-eco-card-desc">{item.tagline}</p>
+            <label className="ciq-eco-search-wrap">
+              <span className="sr-only">{t.resTitle}</span>
+              <input
+                type="search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={t.resSearchPh}
+                className="ciq-eco-search-input"
+              />
+            </label>
+          </div>
 
-              <div className="ciq-eco-card-foot">
-                <span className="ciq-eco-impact">{item.useCase}</span>
-                <a
-                  href={item.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="ciq-eco-link-btn"
+          {visible.length === 0 ? (
+            <div className="ciq-eco-empty">
+              {t.resEmptyPrefix} &ldquo;{query}&rdquo;.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setFilter("all");
+                }}
+                className="ciq-eco-reset-btn"
+              >
+                {t.resResetAll} ({RESEARCH_RESOURCES.length})
+              </button>
+            </div>
+          ) : (
+            <div className="ciq-eco-grid">
+              {visible.map((item) => (
+                <article
+                  key={item.id}
+                  className="ciq-eco-card ciq-res-card"
+                  style={{ borderTopColor: item.accent }}
                 >
-                  {item.ctaLabel} {"&rarr;"}
-                </a>
-              </div>
-            </article>
-          ))}
-        </div>
+                  <div className="ciq-eco-card-head">
+                    <h3 className="ciq-eco-card-title">{item.name}</h3>
+                    <span
+                      className={
+                        item.category === "carboniq"
+                          ? "ciq-eco-badge ciq-res-badge-own"
+                          : "ciq-eco-badge"
+                      }
+                    >
+                      {t[item.badgeKey]}
+                    </span>
+                  </div>
+
+                  <div className="ciq-eco-card-meta">{item.stackMeta}</div>
+                  <p className="ciq-eco-card-desc">{item.tagline}</p>
+
+                  <div className="ciq-eco-card-foot">
+                    <span className="ciq-eco-impact">{item.useCase}</span>
+                    <a
+                      href={item.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="ciq-eco-link-btn"
+                    >
+                      {t.ecoVisitWord} {item.ctaLabel} {"\u2192"}
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </>
       )}
 
-      </>)}
       <p className="ciq-eco-footnote">
-        <strong>Separation of concerns:</strong> Browser solvers in CarbonIQ run
-        100% offline in TypeScript (exact 8-qubit statevectors, simulated annealing,
-        VNA, and Monte Carlo). External libraries above (PyMC, NumPyro, SciPy,
-        FQkit, Qiskit, D-Wave Ocean) and open data APIs extend exported CSV, BQM
-        JSON, and OpenQASM 3.0 artifacts into full Python/GPU/QPU workflows.
+        <strong>{t.resFootnoteLabel}</strong> {t.resFootnoteBody}
       </p>
     </section>
   );
