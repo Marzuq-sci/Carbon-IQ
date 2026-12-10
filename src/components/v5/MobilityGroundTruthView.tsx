@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import TravelerGuideView from "@/components/v5/TravelerGuideView";
+import { useV5I18n } from "@/lib/i18nV5";
 
 export type MoveSheet = "travel" | "accra" | "corridor" | "trip";
 
@@ -16,7 +17,7 @@ const GHANA_RAIL = [
   {
     name: "Legacy Accra Narrow-Gauge Urban Tracks",
     state: "DORMANT",
-    badge: "Dormant / Unlit — Do Not Route at Night",
+    badge: "Dormant / Unlit - Do Not Route at Night",
     detail:
       "Runs meters from prime corporate streets (Airport Residential / Noi Fetreke St) yet turns into dirt-filled sleepers, compounds, parked trucks, and unlit crossings after dark.",
   },
@@ -30,7 +31,7 @@ const GHANA_RAIL = [
 ];
 
 const GLOBAL_PARALLEL_CITIES = [
-  { city: "Global Hub & Espoo, Global Corridor", pattern: "Integrated HSL rail/metro/tram/bus, 112 emergency & 112 Suomi, winter prep." },
+  { city: "Helsinki & Espoo, Finland", pattern: "Integrated HSL rail/metro/tram/bus, 112 emergency & 112 Suomi, winter prep." },
   { city: "Accra, Ghana", pattern: "Luxury SUVs & prime offices pressed right against dormant narrow-gauge rail beds." },
   { city: "Lagos, Nigeria", pattern: "Oshodi / Agege rail reserves shared with street markets and dense road spillover." },
   { city: "Nairobi, Kenya", pattern: "Kibera & Mukuru residential buffers pressing inches from active/legacy tracks." },
@@ -52,10 +53,11 @@ export default function MobilityGroundTruthView({
   corridorSlot: React.ReactNode;
   onNotify: (msg: string) => void;
 }) {
+  const { dir, t } = useV5I18n();
   const [distanceKm, setDistanceKm] = useState<number>(14);
   const [trotroPax, setTrotroPax] = useState<number>(14);
   const [qbsPax, setQbsPax] = useState<number>(48);
-  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) -> Global Hub (GPS)");
+  const [tripRoute, setTripRoute] = useState<string>("Accra (ACC) \u2192 Helsinki (HEL)");
   const [tripDate, setTripDate] = useState<string>("2026-12-10");
 
   const modalRows = useMemo(() => {
@@ -90,7 +92,7 @@ export default function MobilityGroundTruthView({
       "BEGIN:VEVENT",
       `DTSTART;VALUE=DATE:${cleanDate}`,
       `SUMMARY:CarbonIQ Corridor Trip: ${tripRoute}`,
-      "DESCRIPTION:Offline-first travel reminder with Global Corridor/global readiness.",
+      "DESCRIPTION:Offline-first travel reminder with Global Corridor readiness.",
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
@@ -103,26 +105,26 @@ export default function MobilityGroundTruthView({
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onNotify(`Downloaded carboniq_trip_${cleanDate}.ics`);
+    onNotify(`carboniq_trip_${cleanDate}.ics`);
   };
 
   return (
-    <div className="space-y-4">
+    <div dir={dir} className="space-y-4">
       <div className={`rounded-2xl border p-1.5 ${card}`}>
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           {(
             [
-              ["travel", "Travel & Global Corridor"],
-              ["accra", "SUV & Accra Rail"],
-              ["corridor", "Global Corridors"],
-              ["trip", "Offline Trip .ics"],
+              ["travel", t.mvTabTravel],
+              ["accra", t.mvTabAccra],
+              ["corridor", t.mvTabCorridor],
+              ["trip", t.mvTabTrip],
             ] as [MoveSheet, string][]
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => onSelectSheet(id)}
-              className={`h-10 rounded-xl text-xs font-extrabold transition ${
+              className={`min-h-[44px] rounded-xl px-2 text-xs font-extrabold transition ${
                 activeSheet === id
                   ? "bg-[#003399] text-[#FFCC00]"
                   : nightMode
@@ -144,25 +146,55 @@ export default function MobilityGroundTruthView({
         <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-              Equation (1) Reality Check · Emissions Inequality
+              {t.mvEqBadge}
             </div>
             <h2 className="mt-0.5 text-lg font-black">
-              Luxury SUV vs. Shared Accra Transit ({distanceKm} km Corridor)
+              {t.mvEqTitle} ({distanceKm} km)
             </h2>
           </div>
 
           <div className="grid gap-3 text-xs sm:grid-cols-3">
             <label className={`rounded-2xl border p-3 space-y-1 ${inner}`}>
-              <span className="font-bold">Trip Distance: {distanceKm} km</span>
-              <input type="range" min={2} max={45} step={1} value={distanceKm} onChange={(e) => setDistanceKm(parseInt(e.target.value, 10))} className="w-full" />
+              <span className="font-bold">
+                {t.mvDistLabel}: {distanceKm} km
+              </span>
+              <input
+                type="range"
+                min={2}
+                max={45}
+                step={1}
+                value={distanceKm}
+                onChange={(e) => setDistanceKm(parseInt(e.target.value, 10))}
+                className="w-full"
+              />
             </label>
             <label className={`rounded-2xl border p-3 space-y-1 ${inner}`}>
-              <span className="font-bold">Trotro Occupancy: {trotroPax} pax</span>
-              <input type="range" min={5} max={20} step={1} value={trotroPax} onChange={(e) => setTrotroPax(parseInt(e.target.value, 10))} className="w-full" />
+              <span className="font-bold">
+                {t.mvTrotroLabel}: {trotroPax} pax
+              </span>
+              <input
+                type="range"
+                min={5}
+                max={20}
+                step={1}
+                value={trotroPax}
+                onChange={(e) => setTrotroPax(parseInt(e.target.value, 10))}
+                className="w-full"
+              />
             </label>
             <label className={`rounded-2xl border p-3 space-y-1 ${inner}`}>
-              <span className="font-bold">Aayalolo QBS Occupancy: {qbsPax} pax</span>
-              <input type="range" min={15} max={75} step={1} value={qbsPax} onChange={(e) => setQbsPax(parseInt(e.target.value, 10))} className="w-full" />
+              <span className="font-bold">
+                {t.mvQbsLabel}: {qbsPax} pax
+              </span>
+              <input
+                type="range"
+                min={15}
+                max={75}
+                step={1}
+                value={qbsPax}
+                onChange={(e) => setQbsPax(parseInt(e.target.value, 10))}
+                className="w-full"
+              />
             </label>
           </div>
 
@@ -174,7 +206,7 @@ export default function MobilityGroundTruthView({
               >
                 <div>
                   <span className="font-extrabold">{row.label}</span>{" "}
-                  <span className={`ml-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${muted}`}>
+                  <span className={`ms-1 rounded-full px-2 py-0.5 text-[10px] font-bold ${muted}`}>
                     {row.tag}
                   </span>
                 </div>
@@ -182,7 +214,7 @@ export default function MobilityGroundTruthView({
                   <span className="font-black">{row.kg.toFixed(2)} kg CO2e</span>
                   {row.savedVsSuv > 0 && (
                     <span className="rounded-lg bg-[#003399] px-2 py-0.5 text-[11px] font-bold text-[#FFCC00]">
-                      -{row.savedVsSuv.toFixed(2)} kg vs. SUV
+                      -{row.savedVsSuv.toFixed(2)} kg {t.mvVsSuv}
                     </span>
                   )}
                 </div>
@@ -193,9 +225,9 @@ export default function MobilityGroundTruthView({
 
         <div className={`rounded-3xl border p-5 ${card}`}>
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-            Real Daily Accra Movers (90%+ Road Share)
+            {t.mvMoversBadge}
           </div>
-          <h2 className="mt-1 text-base font-black">Ride-Hail &amp; Licensed EV Hubs</h2>
+          <h2 className="mt-1 text-base font-black">{t.mvMoversTitle}</h2>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-4">
             {[
               { name: "Uber Accra", url: "https://m.uber.com/" },
@@ -218,7 +250,7 @@ export default function MobilityGroundTruthView({
 
         <div className={`rounded-3xl border p-5 ${card}`}>
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-            3-Status Ghana Rail Ground Truth
+            {t.mvRailBadge}
           </div>
           <div className="mt-3 grid gap-3 md:grid-cols-3">
             {GHANA_RAIL.map((r) => (
@@ -243,7 +275,7 @@ export default function MobilityGroundTruthView({
 
         <div className={`rounded-3xl border p-5 ${card}`}>
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-            Cross-Border &amp; Global Corridors
+            {t.mvParBadge}
           </div>
           <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
             {GLOBAL_PARALLEL_CITIES.map((row) => (
@@ -262,26 +294,34 @@ export default function MobilityGroundTruthView({
         <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-              Offline Advance Trip Planner
+              {t.mvTripBadge}
             </div>
-            <h2 className="mt-1 text-base font-black">Export Calendar Reminder (.ics)</h2>
+            <h2 className="mt-1 text-base font-black">{t.mvTripTitle}</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <label className="space-y-1 text-xs font-bold">
-              <span>Corridor / Flight</span>
+              <span>{t.mvTripRouteLabel}</span>
               <select
                 value={tripRoute}
                 onChange={(e) => setTripRoute(e.target.value)}
                 className={`h-11 w-full rounded-xl border px-3 text-xs font-semibold ${inner}`}
               >
-                <option value="Accra (ACC) -> Global Hub (GPS)">Accra (ACC) -&gt; Global Hub (GPS)</option>
-                <option value="Global Hub (GPS) -> Espoo / Tampere (VR/HSL)">Global Hub (GPS) -&gt; Espoo / Tampere (VR/HSL)</option>
-                <option value="Accra (ACC) -> London (LHR)">Accra (ACC) -&gt; London (LHR)</option>
-                <option value="Tema Harbour -> Afienya (Ghana Rail)">Tema Harbour -&gt; Afienya (Ghana Rail)</option>
+                <option value="Accra (ACC) \u2192 Helsinki (HEL)">
+                  Accra (ACC) {"\u2192"} Helsinki (HEL)
+                </option>
+                <option value="Helsinki (HEL) \u2192 Espoo / Tampere (VR/HSL)">
+                  Helsinki (HEL) {"\u2192"} Espoo / Tampere (VR/HSL)
+                </option>
+                <option value="Accra (ACC) \u2192 London (LHR)">
+                  Accra (ACC) {"\u2192"} London (LHR)
+                </option>
+                <option value="Tema Harbour \u2192 Afienya (Ghana Rail)">
+                  Tema Harbour {"\u2192"} Afienya (Ghana Rail)
+                </option>
               </select>
             </label>
             <label className="space-y-1 text-xs font-bold">
-              <span>Departure Date</span>
+              <span>{t.mvTripDateLabel}</span>
               <input
                 type="date"
                 value={tripDate}
@@ -293,9 +333,9 @@ export default function MobilityGroundTruthView({
           <button
             type="button"
             onClick={handleDownloadIcs}
-            className="h-11 rounded-xl bg-[#FFCC00] px-5 text-xs font-black text-slate-950"
+            className="min-h-[44px] rounded-xl bg-[#FFCC00] px-5 text-xs font-black text-slate-950"
           >
-            Download Offline .ics File
+            {t.mvTripDownload}
           </button>
         </div>
       </div>

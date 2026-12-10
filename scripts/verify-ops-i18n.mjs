@@ -12,6 +12,7 @@ const filesToCheck = [
   "src/lib/i18nOps.ts",
   "src/lib/i18nShell.ts",
   "src/lib/i18nWave2.ts",
+  "src/lib/i18nV5.ts",
   "src/components/CarbonIQAccraOperationsHub.tsx",
   "src/components/CarbonIQThemeToggle.tsx",
   "src/components/CarbonIQMobileDock.tsx",
@@ -22,6 +23,15 @@ const filesToCheck = [
   "src/components/EcoCycleEcosystemHub.tsx",
   "src/components/ResearchEcosystemHub.tsx",
   "src/components/v5/CarbonIqAppShell.tsx",
+  "src/components/v5/StreetCoverView.tsx",
+  "src/components/v5/MobilityGroundTruthView.tsx",
+  "src/components/v5/TravelerGuideView.tsx",
+  "src/components/v5/VaultAndCbamView.tsx",
+  "src/components/v5/LabsAndDocsView.tsx",
+  "src/components/v5/SosStrandedDrawer.tsx",
+  "src/components/v5/MobileAppDownloadModal.tsx",
+  "src/components/v5/MultipurposeProofView.tsx",
+  "src/components/v5/FullDocumentationView.tsx",
 ];
 
 const prohibited = [
@@ -47,8 +57,6 @@ for (const rel of filesToCheck) {
   const firstLine = text.split(/\r?\n/)[0].trim();
   if (firstLine !== '"use client";') {
     fail(`Line 1 must be "use client"; in ${rel} (found: ${firstLine})`);
-  } else {
-    pass(`"use client"; verified on line 1 of ${rel}`);
   }
   for (const rx of prohibited) {
     if (rx.test(text)) fail(`Prohibited pattern ${rx} found in ${rel}`);
@@ -86,9 +94,10 @@ function checkDict(rel, constName) {
 checkDict("src/lib/i18nOps.ts", "OPS_DICTIONARY");
 checkDict("src/lib/i18nShell.ts", "SHELL_DICTIONARY");
 checkDict("src/lib/i18nWave2.ts", "WAVE2_DICTIONARY");
+checkDict("src/lib/i18nV5.ts", "V5_DICTIONARY");
 
 if (failures > 0) {
-  console.error(`\nWave 2 i18n verification failed with ${failures} error(s).`);
+  console.error(`\nWave 3 v5 i18n verification failed with ${failures} error(s).`);
   process.exit(1);
 }
-console.log("\nWP1 + Wave 1 + Wave 2 12-Locale verification PASSED.");
+console.log("\nWP1 + Wave 1 + Wave 2 + Wave 3 (v5) 12-Locale verification PASSED.");

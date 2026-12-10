@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import FullDocumentationView from "@/components/v5/FullDocumentationView";
+import { useV5I18n } from "@/lib/i18nV5";
 
 export type LabSheet = "docs" | "ev" | "quantum" | "rsa";
 
@@ -43,6 +44,7 @@ export default function LabsAndDocsView({
   rsaSlot: React.ReactNode;
   onNotify: (msg: string) => void;
 }) {
+  const { dir, t } = useV5I18n();
   const [presetId, setPresetId] = useState<string>(EV_PRESETS[0].id);
   const preset = useMemo(
     () => EV_PRESETS.find((p) => p.id === presetId) ?? EV_PRESETS[0],
@@ -99,22 +101,22 @@ export default function LabsAndDocsView({
   const muted = nightMode ? "text-slate-400" : "text-slate-600";
 
   return (
-    <div className="space-y-4">
+    <div dir={dir} className="space-y-4">
       <div className={`rounded-2xl border p-1.5 ${card}`}>
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           {(
             [
-              ["docs", "Full Docs (9 Ch)"],
-              ["ev", "EV & ES_0.99"],
-              ["quantum", "QUBO & 10k"],
-              ["rsa", "RSA / Shor"],
+              ["docs", t.lbTabDocs],
+              ["ev", t.lbTabEv],
+              ["quantum", t.lbTabQuantum],
+              ["rsa", t.lbTabRsa],
             ] as [LabSheet, string][]
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => onSelectSheet(id)}
-              className={`h-10 rounded-xl text-xs font-extrabold transition ${
+              className={`min-h-[44px] rounded-xl px-2 text-xs font-extrabold transition ${
                 activeSheet === id
                   ? "bg-[#003399] text-[#FFCC00]"
                   : nightMode
@@ -136,9 +138,9 @@ export default function LabsAndDocsView({
         <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-              Decision Theory &amp; Tail Risk
+              {t.lbEvBadge}
             </div>
-            <h2 className="mt-0.5 text-lg font-black">EV, Suboptimality &amp; 10k ES_0.99</h2>
+            <h2 className="mt-0.5 text-lg font-black">{t.lbEvTitle}</h2>
           </div>
 
           <div className="flex flex-wrap gap-1.5">
@@ -147,7 +149,7 @@ export default function LabsAndDocsView({
                 key={p.id}
                 type="button"
                 onClick={() => selectPreset(p.id)}
-                className={`rounded-xl px-3 py-1.5 text-xs font-bold ${
+                className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-bold ${
                   presetId === p.id
                     ? "bg-[#003399] text-[#FFCC00]"
                     : nightMode
@@ -162,19 +164,21 @@ export default function LabsAndDocsView({
 
           <div className="grid gap-3 sm:grid-cols-3 tabular-nums">
             <div className={`rounded-2xl border p-4 ${inner}`}>
-              <div className={`text-[11px] font-bold uppercase ${muted}`}>Expected Value</div>
+              <div className={`text-[11px] font-bold uppercase ${muted}`}>{t.lbEvVal}</div>
               <div className="mt-1 text-xl font-black">{fmtUsd(evMetrics.ev)}</div>
               <div className="mt-0.5 text-[11px] font-bold text-[#FFCC00]">
-                {evMetrics.ev < 0 ? "REJECT — NEGATIVE EV" : "POSITIVE EV"}
+                {evMetrics.ev < 0 ? t.lbEvReject : t.lbEvAccept}
               </div>
             </div>
             <div className={`rounded-2xl border p-4 ${inner}`}>
-              <div className={`text-[11px] font-bold uppercase ${muted}`}>Suboptimality Gap</div>
+              <div className={`text-[11px] font-bold uppercase ${muted}`}>{t.lbEvGap}</div>
               <div className="mt-1 text-xl font-black">{fmtUsd(evMetrics.suboptGap)}</div>
-              <div className={`mt-0.5 text-[11px] ${muted}`}>vs. V* = {fmtUsd(preset.benchmarkEv)}</div>
+              <div className={`mt-0.5 text-[11px] ${muted}`}>
+                vs. V* = {fmtUsd(preset.benchmarkEv)}
+              </div>
             </div>
             <div className={`rounded-2xl border p-4 ${inner}`}>
-              <div className={`text-[11px] font-bold uppercase ${muted}`}>10k-Trial ES_0.99</div>
+              <div className={`text-[11px] font-bold uppercase ${muted}`}>{t.lbEvEs}</div>
               <div className="mt-1 text-xl font-black text-rose-400">
                 ${Math.round(evMetrics.es99).toLocaleString("en-US")}
               </div>
@@ -186,19 +190,73 @@ export default function LabsAndDocsView({
 
           <div className="grid gap-3 text-xs sm:grid-cols-3">
             <label className={`rounded-2xl border p-3.5 space-y-1.5 ${inner}`}>
-              <span className="font-bold">Upside: {Math.round(pUp * 100)}% * ${uUp}</span>
-              <input type="range" min={0} max={1} step={0.01} value={pUp} onChange={(e) => setPUp(parseFloat(e.target.value))} className="w-full" />
-              <input type="range" min={0} max={50000} step={500} value={uUp} onChange={(e) => setUUp(parseFloat(e.target.value))} className="w-full" />
+              <span className="font-bold">
+                {t.lbSliderUp}: {Math.round(pUp * 100)}% * ${uUp}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={pUp}
+                onChange={(e) => setPUp(parseFloat(e.target.value))}
+                className="w-full"
+              />
+              <input
+                type="range"
+                min={0}
+                max={50000}
+                step={500}
+                value={uUp}
+                onChange={(e) => setUUp(parseFloat(e.target.value))}
+                className="w-full"
+              />
             </label>
             <label className={`rounded-2xl border p-3.5 space-y-1.5 ${inner}`}>
-              <span className="font-bold">Credibility: {Math.round(pCred * 100)}% * ${lCred}</span>
-              <input type="range" min={0} max={1} step={0.01} value={pCred} onChange={(e) => setPCred(parseFloat(e.target.value))} className="w-full" />
-              <input type="range" min={0} max={100000} step={1000} value={lCred} onChange={(e) => setLCred(parseFloat(e.target.value))} className="w-full" />
+              <span className="font-bold">
+                {t.lbSliderCred}: {Math.round(pCred * 100)}% * ${lCred}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={1}
+                step={0.01}
+                value={pCred}
+                onChange={(e) => setPCred(parseFloat(e.target.value))}
+                className="w-full"
+              />
+              <input
+                type="range"
+                min={0}
+                max={100000}
+                step={1000}
+                value={lCred}
+                onChange={(e) => setLCred(parseFloat(e.target.value))}
+                className="w-full"
+              />
             </label>
             <label className={`rounded-2xl border p-3.5 space-y-1.5 ${inner}`}>
-              <span className="font-bold">Tail: {(pTail * 100).toFixed(1)}% * ${lTail}</span>
-              <input type="range" min={0} max={0.15} step={0.002} value={pTail} onChange={(e) => setPTail(parseFloat(e.target.value))} className="w-full" />
-              <input type="range" min={0} max={5000000} step={25000} value={lTail} onChange={(e) => setLTail(parseFloat(e.target.value))} className="w-full" />
+              <span className="font-bold">
+                {t.lbSliderTail}: {(pTail * 100).toFixed(1)}% * ${lTail}
+              </span>
+              <input
+                type="range"
+                min={0}
+                max={0.15}
+                step={0.002}
+                value={pTail}
+                onChange={(e) => setPTail(parseFloat(e.target.value))}
+                className="w-full"
+              />
+              <input
+                type="range"
+                min={0}
+                max={5000000}
+                step={25000}
+                value={lTail}
+                onChange={(e) => setLTail(parseFloat(e.target.value))}
+                className="w-full"
+              />
             </label>
           </div>
         </div>

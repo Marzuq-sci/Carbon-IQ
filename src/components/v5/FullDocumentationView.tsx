@@ -2,6 +2,7 @@
 
 import React, { useMemo, useState } from "react";
 import { DOC_CHAPTERS, FULL_DOCUMENTATION_MD } from "@/lib/carboniqFullDocs";
+import { useV5I18n } from "@/lib/i18nV5";
 
 export default function FullDocumentationView({
   nightMode,
@@ -10,6 +11,7 @@ export default function FullDocumentationView({
   nightMode: boolean;
   onNotify: (msg: string) => void;
 }) {
+  const { dir, t } = useV5I18n();
   const [selectedId, setSelectedId] = useState<string>(DOC_CHAPTERS[0].id);
   const [query, setQuery] = useState<string>("");
 
@@ -39,7 +41,7 @@ export default function FullDocumentationView({
     a.click();
     document.body.removeChild(a);
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    onNotify("Downloaded CARBONIQ_FULL_DOCUMENTATION.md (9 chapters)");
+    onNotify("CARBONIQ_FULL_DOCUMENTATION.md");
   };
 
   const card = nightMode
@@ -51,24 +53,21 @@ export default function FullDocumentationView({
   const muted = nightMode ? "text-slate-400" : "text-slate-600";
 
   return (
-    <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
+    <div dir={dir} className={`rounded-3xl border p-5 space-y-4 ${card}`}>
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-            Complete Institutional &amp; Traveler Manual (9 Chapters)
+            {t.docBadge}
           </div>
-          <h2 className="mt-0.5 text-lg font-black">CarbonIQ v5 Full Documentation</h2>
-          <p className={`mt-1 text-xs ${muted}`}>
-            Stranded SOS &amp; Global Corridor guide, Accra ground truth, Cedi vs. GBP anatomy, Equation
-            (1) &amp; QUBO, Dual-PQC, Act 987, EU CBAM, and pre-flight audit gates.
-          </p>
+          <h2 className="mt-0.5 text-lg font-black">{t.docTitle}</h2>
+          <p className={`mt-1 text-xs ${muted}`}>{t.docSub}</p>
         </div>
         <button
           type="button"
           onClick={handleDownload}
-          className="h-10 shrink-0 rounded-xl bg-[#FFCC00] px-4 text-xs font-black text-slate-950 shadow-xs hover:bg-[#f2c200]"
+          className="min-h-[44px] shrink-0 rounded-xl bg-[#FFCC00] px-4 text-xs font-black text-slate-950 shadow-xs hover:bg-[#f2c200]"
         >
-          Download Manual (.md)
+          {t.docDownloadBtn}
         </button>
       </div>
 
@@ -76,7 +75,7 @@ export default function FullDocumentationView({
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
-        placeholder="Search docs (e.g. SOS, Global Corridor, eSIM, Cedi, GBP, QUBO, Act 987, ****1742 (Verified Treasury Ref))..."
+        placeholder={t.docSearchPh}
         className={`h-11 w-full rounded-2xl border px-4 text-xs font-semibold outline-none focus:border-[#FFCC00] ${inner}`}
       />
 
@@ -88,7 +87,7 @@ export default function FullDocumentationView({
               key={ch.id}
               type="button"
               onClick={() => setSelectedId(ch.id)}
-              className={`rounded-xl px-3 py-1.5 text-xs font-bold transition ${
+              className={`min-h-[38px] rounded-xl px-3 py-1.5 text-xs font-bold transition ${
                 active
                   ? "bg-[#003399] text-[#FFCC00] ring-1 ring-[#FFCC00]/60"
                   : nightMode
@@ -104,13 +103,13 @@ export default function FullDocumentationView({
 
       {filtered.length === 0 ? (
         <div className={`rounded-2xl border p-5 text-xs ${inner}`}>
-          No chapters matched &quot;{query}&quot;.
+          {t.docNoMatch} &quot;{query}&quot;.
         </div>
       ) : (
         <article className={`rounded-2xl border p-5 space-y-3 ${inner}`}>
           <div>
             <div className="text-[11px] font-black uppercase tracking-wider text-[#FFCC00]">
-              Chapter {activeChapter.number} of 09
+              {t.docChapterOf} {activeChapter.number} / 09
             </div>
             <h3 className="mt-0.5 text-base font-black">{activeChapter.title}</h3>
             <p className={`mt-0.5 text-xs ${muted}`}>{activeChapter.subtitle}</p>

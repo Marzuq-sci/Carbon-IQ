@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useV5I18n } from "@/lib/i18nV5";
 
 type VaultSheet = "payee" | "currency" | "checkout" | "cbam";
 
@@ -20,6 +21,7 @@ export default function VaultAndCbamView({
   cbamSlot: React.ReactNode;
   onNotify: (msg: string) => void;
 }) {
+  const { dir, t } = useV5I18n();
   const [sheet, setSheet] = useState<VaultSheet>("payee");
 
   const card = nightMode
@@ -33,29 +35,29 @@ export default function VaultAndCbamView({
   const copyVal = async (label: string, val: string) => {
     try {
       await navigator.clipboard.writeText(val);
-      onNotify(`Copied ${label}: ${val}`);
+      onNotify(`${label}: ${val}`);
     } catch {
       onNotify(`${label}: ${val}`);
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div dir={dir} className="space-y-4">
       <div className={`rounded-2xl border p-1.5 ${card}`}>
         <div className="grid grid-cols-2 gap-1 sm:grid-cols-4">
           {(
             [
-              ["payee", "Absa & MoMo"],
-              ["currency", "Cedi vs. GBP"],
-              ["checkout", "Pass Checkout"],
-              ["cbam", "EU CBAM Ledger"],
+              ["payee", t.vlTabPayee],
+              ["currency", t.vlTabCurrency],
+              ["checkout", t.vlTabCheckout],
+              ["cbam", t.vlTabCbam],
             ] as [VaultSheet, string][]
           ).map(([id, label]) => (
             <button
               key={id}
               type="button"
               onClick={() => setSheet(id)}
-              className={`h-10 rounded-xl text-xs font-extrabold transition ${
+              className={`min-h-[44px] rounded-xl px-2 text-xs font-extrabold transition ${
                 sheet === id
                   ? "bg-[#003399] text-[#FFCC00]"
                   : nightMode
@@ -74,12 +76,12 @@ export default function VaultAndCbamView({
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-                Non-Custodial Settlement (Act 987 Boundary)
+                {t.vlNonCust}
               </div>
               <h2 className="mt-1 text-lg font-black">{ABSA_ACCOUNT_NAME}</h2>
             </div>
             <span className="rounded-full bg-[#003399] px-3 py-1 text-[11px] font-bold text-[#FFCC00]">
-              Zero PINs · Zero Deposits
+              {t.vlZeroDep}
             </span>
           </div>
 
@@ -90,10 +92,10 @@ export default function VaultAndCbamView({
               <div className={`mt-0.5 text-[11px] ${muted}`}>{ABSA_ACCOUNT_NAME}</div>
               <button
                 type="button"
-                onClick={() => copyVal("Absa Account", ABSA_ACCOUNT_NO)}
-                className="mt-3 h-9 rounded-xl bg-[#FFCC00] px-3.5 text-xs font-black text-slate-950"
+                onClick={() => copyVal(ABSA_BANK_NAME, ABSA_ACCOUNT_NO)}
+                className="mt-3 min-h-[40px] rounded-xl bg-[#FFCC00] px-3.5 text-xs font-black text-slate-950"
               >
-                Copy Account No
+                {t.vlCopyAcct}
               </button>
             </div>
 
@@ -104,19 +106,15 @@ export default function VaultAndCbamView({
               <button
                 type="button"
                 onClick={() => copyVal("MTN MoMo", MOMO_LINE)}
-                className="mt-3 h-9 rounded-xl bg-[#003399] px-3.5 text-xs font-black text-[#FFCC00]"
+                className="mt-3 min-h-[40px] rounded-xl bg-[#003399] px-3.5 text-xs font-black text-[#FFCC00]"
               >
-                Copy MoMo Line
+                {t.vlCopyMomo}
               </button>
             </div>
           </div>
 
           <div className={`rounded-2xl border p-4 text-xs leading-relaxed ${inner}`}>
-            <strong>Dual-PQC Vault Posture:</strong> Client envelopes use{" "}
-            <code className="font-mono">ML-KEM-768 + QCSD-3328 + HKDF-SHA-512 + AES-256-GCM</code>.
-            Private keys remain strictly offline in{" "}
-            <code className="font-mono">secrets/carboniq-private-keys.enc.json</code> and never ship
-            in Git or browser bundles.
+            <strong>{t.vlPqcTitle}</strong> {t.vlPqcBody}
           </div>
         </div>
       </div>
@@ -125,41 +123,36 @@ export default function VaultAndCbamView({
         <div className={`rounded-3xl border p-5 space-y-4 ${card}`}>
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-              Physical Cash Fallback · 3-Tier Anti-Fraud Anatomy
+              {t.vlCurrBadge}
             </div>
-            <h2 className="mt-0.5 text-lg font-black">
-              Ghana Cedi (Heritage Series, Dec 2026) vs. UK Pound Sterling
-            </h2>
+            <h2 className="mt-0.5 text-lg font-black">{t.vlCurrTitle}</h2>
           </div>
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="rounded-2xl border border-blue-500/40 bg-blue-950/30 p-4 text-xs">
-              <div className="font-black text-blue-300">LEVEL 1 — PUBLIC (Look · Feel · Tilt)</div>
+              <div className="font-black text-blue-300">LEVEL 1 - PUBLIC (Look {"\u00B7"} Feel {"\u00B7"} Tilt)</div>
               <p className="mt-1 text-slate-200">
                 <strong>Cedi:</strong> Intaglio ridges, tactile bars, tilt patch, compact tropical
-                substrate, bi-metallic GH¢2/GH¢1 coins. <strong>GBP:</strong> Polymer substrate,
-                transparent foil window, hologram, 12-sided £1 coin.
+                substrate, bi-metallic GH{"\u20B5"}2/GH{"\u20B5"}1 coins. <strong>GBP:</strong> Polymer substrate,
+                transparent foil window, hologram, 12-sided {"\u00A3"}1 coin.
               </p>
             </div>
             <div className="rounded-2xl border border-amber-500/40 bg-amber-950/30 p-4 text-xs">
-              <div className="font-black text-amber-300">LEVEL 2 — RETAIL / ATM (UV · Microprint)</div>
+              <div className="font-black text-amber-300">LEVEL 2 - RETAIL / ATM (UV {"\u00B7"} Microprint)</div>
               <p className="mt-1 text-slate-200">
                 UV-fluorescent threads &amp; numerals glow brightly over a non-fluorescent base;
                 microprinting and magnetic serials verified by ATMs &amp; official BoG Cedi app.
               </p>
             </div>
             <div className="rounded-2xl border border-purple-500/40 bg-purple-950/30 p-4 text-xs">
-              <div className="font-black text-purple-300">LEVEL 3 — FORENSIC (Central Bank)</div>
+              <div className="font-black text-purple-300">LEVEL 3 - FORENSIC (Central Bank)</div>
               <p className="mt-1 text-slate-200">
                 Covert chemical/spectral taggants validated exclusively on BoG / BoE high-speed
-                sorters (GH¢1 note held back briefly for additional security upgrades).
+                sorters (GH{"\u20B5"}1 note held back briefly for additional security upgrades).
               </p>
             </div>
             <div className="rounded-2xl border border-rose-500/40 bg-rose-950/30 p-4 text-xs">
-              <div className="font-black text-rose-300">TRANSITION FRAUD ALERT</div>
-              <p className="mt-1 text-slate-200">
-                Existing Ghana Cedi notes remain legal tender alongside the Heritage Series. Reject
-                scammers offering discounted swaps.
-              </p>
+              <div className="font-black text-rose-300">{t.vlFraudTitle}</div>
+              <p className="mt-1 text-slate-200">{t.vlFraudBody}</p>
             </div>
           </div>
         </div>

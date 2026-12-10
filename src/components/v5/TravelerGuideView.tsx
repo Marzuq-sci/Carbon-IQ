@@ -1,11 +1,12 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { useV5I18n } from "@/lib/i18nV5";
 
 const FINLAND_ARRIVAL_STEPS = [
   {
     id: "esim-before-flight",
-    label: "Install a Global Corridor/Europe travel eSIM on Wi-Fi before flying",
+    label: "Install a Europe/Finland travel eSIM on Wi-Fi before flying",
     detail:
       "Activates cleanly on your first Finnish/EU tower so you are never stranded offline after landing.",
   },
@@ -19,7 +20,7 @@ const FINLAND_ARRIVAL_STEPS = [
     id: "reject-rail-shortcuts",
     label: "Never follow dark satellite walking shortcuts beside tracks or isolated parks",
     detail:
-      "Always verify night routes stay on lit main streets, stations, or bus/tram corridors—not unlit shortcuts.",
+      "Always verify night routes stay on lit main streets, stations, or bus/tram corridors - not unlit shortcuts.",
   },
   {
     id: "cold-and-112",
@@ -38,6 +39,7 @@ export default function TravelerGuideView({
   onOpenSos: () => void;
   onNotify: (msg: string) => void;
 }) {
+  const { dir, t } = useV5I18n();
   const [checked, setChecked] = useState<Record<string, boolean>>({});
   const [carrierCheck, setCarrierCheck] = useState<string>("esim-prepaid");
   const [stayAddress, setStayAddress] = useState<string>("");
@@ -69,66 +71,49 @@ export default function TravelerGuideView({
       .join("\n");
     try {
       await navigator.clipboard.writeText(summary);
-      onNotify("Copied Global Corridor traveler & emergency card");
+      onNotify(t.trCopyCardBtn);
     } catch {
-      onNotify("Global Corridor emergency line: 112 (24/7)");
+      onNotify("112 (24/7)");
     }
   };
 
   return (
-    <div className="space-y-4">
+    <div dir={dir} className="space-y-4">
       <div className={`rounded-3xl border p-5 sm:p-6 ${card}`}>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <span className="inline-flex items-center rounded-full bg-[#003399] px-3 py-1 text-[11px] font-black uppercase tracking-wider text-[#FFCC00]">
-            Traveler &amp; Global Corridor Arrival Hub
+            {t.trBadge}
           </span>
           <button
             type="button"
             onClick={onOpenSos}
-            className="h-8 rounded-xl bg-rose-600 px-3 text-xs font-black text-white hover:bg-rose-500"
+            className="min-h-[40px] rounded-xl bg-rose-600 px-3 text-xs font-black text-white hover:bg-rose-500"
           >
-            Stranded? Open SOS Beacon
+            {t.trSosBtn}
           </button>
         </div>
 
-        <h2 className="mt-2.5 text-xl font-black tracking-tight">
-          Arriving in Global Corridor as a Newcomer? Get Connected &amp; Stay Safe.
-        </h2>
-        <p className={`mt-1.5 text-xs leading-relaxed sm:text-sm ${muted}`}>
-          Built for solo travelers crossing time zones: pre-flight eSIM setup, real emergency lines,
-          HSL/VR transit, and cold-weather phone protection—all available offline.
-        </p>
+        <h2 className="mt-2.5 text-xl font-black tracking-tight">{t.trTitle}</h2>
+        <p className={`mt-1.5 text-xs leading-relaxed sm:text-sm ${muted}`}>{t.trSub}</p>
 
         <div className={`mt-4 rounded-2xl border p-4 space-y-3 ${inner}`}>
           <div className="text-xs font-black uppercase tracking-wider text-[#FFCC00]">
-            Connectivity Options in Global Corridor
+            {t.trConnHead}
           </div>
           <div className="grid gap-2.5 sm:grid-cols-3">
             {[
-              {
-                id: "esim-prepaid",
-                title: "1. Travel eSIM Before Flight",
-                desc: "Install over Wi-Fi before leaving; activates on first Finnish/EU tower.",
-              },
-              {
-                id: "airport-local",
-                title: "2. Airport & Local SIMs",
-                desc: "Airport kiosks focus on physical tourist SIMs; Telia, DNA & Elisa serve local plans.",
-              },
-              {
-                id: "wifi-fallback",
-                title: "3. Offline Maps & Tickets",
-                desc: "Cache Global Hub/Espoo map tiles & hotel pins before leaving Wi-Fi.",
-              },
+              { id: "esim-prepaid", title: t.trOpt1T, desc: t.trOpt1D },
+              { id: "airport-local", title: t.trOpt2T, desc: t.trOpt2D },
+              { id: "wifi-fallback", title: t.trOpt3T, desc: t.trOpt3D },
             ].map((opt) => (
               <button
                 key={opt.id}
                 type="button"
                 onClick={() => {
                   setCarrierCheck(opt.id);
-                  onNotify(`Connectivity mode: ${opt.title}`);
+                  onNotify(opt.title);
                 }}
-                className={`rounded-2xl border p-3.5 text-left transition ${
+                className={`rounded-2xl border p-3.5 text-start transition ${
                   carrierCheck === opt.id
                     ? "border-[#FFCC00] bg-[#003399]/25"
                     : "border-transparent bg-black/15 hover:border-slate-600"
@@ -146,15 +131,15 @@ export default function TravelerGuideView({
             href="tel:112"
             className="flex min-h-[54px] flex-col justify-center rounded-2xl bg-[#FFCC00] px-4 py-2.5 text-slate-950 hover:bg-[#f2c200]"
           >
-            <span className="text-xs font-black">Call 112 (FI/EU)</span>
+            <span className="text-xs font-black">112 (FI/EU)</span>
             <span className="text-[11px] font-semibold">24/7 Emergency</span>
           </a>
           <a
             href="tel:116117"
             className={`flex min-h-[54px] flex-col justify-center rounded-2xl border px-4 py-2.5 hover:border-[#FFCC00] ${inner}`}
           >
-            <span className="text-xs font-black">Medical: 116 117</span>
-            <span className={`text-[11px] ${muted}`}>Urgent advice</span>
+            <span className="text-xs font-black">116 117</span>
+            <span className={`text-[11px] ${muted}`}>Medical Advice</span>
           </a>
           <a
             href="https://www.hsl.fi/en"
@@ -162,8 +147,8 @@ export default function TravelerGuideView({
             rel="noopener noreferrer"
             className={`flex min-h-[54px] flex-col justify-center rounded-2xl border px-4 py-2.5 hover:border-[#FFCC00] ${inner}`}
           >
-            <span className="text-xs font-black">HSL Global Hub</span>
-            <span className={`text-[11px] ${muted}`}>Metro · Rail · Bus</span>
+            <span className="text-xs font-black">HSL Helsinki</span>
+            <span className={`text-[11px] ${muted}`}>Metro {"\u00B7"} Rail {"\u00B7"} Bus</span>
           </a>
           <a
             href="https://www.vr.fi/en"
@@ -171,8 +156,8 @@ export default function TravelerGuideView({
             rel="noopener noreferrer"
             className={`flex min-h-[54px] flex-col justify-center rounded-2xl border px-4 py-2.5 hover:border-[#FFCC00] ${inner}`}
           >
-            <span className="text-xs font-black">Global Rail Search Rail</span>
-            <span className={`text-[11px] ${muted}`}>Intercity trains</span>
+            <span className="text-xs font-black">VR Finland Rail</span>
+            <span className={`text-[11px] ${muted}`}>Intercity Rail</span>
           </a>
         </div>
       </div>
@@ -181,16 +166,16 @@ export default function TravelerGuideView({
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-              Session Traveler Scratchpad (Local Only)
+              {t.trScratchBadge}
             </div>
-            <h3 className="text-base font-black">Save Stay Address &amp; Copy Quick Card</h3>
+            <h3 className="text-base font-black">{t.trScratchTitle}</h3>
           </div>
           <button
             type="button"
             onClick={copyEmergencyPack}
-            className="h-9 rounded-xl bg-[#003399] px-3.5 text-xs font-black text-[#FFCC00]"
+            className="min-h-[40px] rounded-xl bg-[#003399] px-3.5 text-xs font-black text-[#FFCC00]"
           >
-            Copy Quick Card
+            {t.trCopyCardBtn}
           </button>
         </div>
 
@@ -199,14 +184,14 @@ export default function TravelerGuideView({
             type="text"
             value={stayAddress}
             onChange={(e) => setStayAddress(e.target.value)}
-            placeholder="Hotel / host address in Global Hub, Espoo, Tampere..."
+            placeholder={t.trAddrPh}
             className={`h-11 rounded-xl border px-3.5 text-xs font-semibold outline-none focus:border-[#FFCC00] ${inner}`}
           />
           <input
             type="text"
             value={stayNotes}
             onChange={(e) => setStayNotes(e.target.value)}
-            placeholder="Flight / VR train / eSIM activation note..."
+            placeholder={t.trNotesPh}
             className={`h-11 rounded-xl border px-3.5 text-xs font-semibold outline-none focus:border-[#FFCC00] ${inner}`}
           />
         </div>
@@ -215,10 +200,10 @@ export default function TravelerGuideView({
       <div className={`rounded-3xl border p-5 space-y-2.5 ${card}`}>
         <div className="flex items-center justify-between">
           <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#FFCC00]">
-            First-Time Global Corridor Readiness Checklist
+            {t.trReadyHead}
           </div>
           <span className={`text-xs font-bold ${muted}`}>
-            {completedCount}/{FINLAND_ARRIVAL_STEPS.length} ready
+            {completedCount}/{FINLAND_ARRIVAL_STEPS.length} {t.trReadyWord}
           </span>
         </div>
         {FINLAND_ARRIVAL_STEPS.map((item, idx) => {
@@ -237,7 +222,7 @@ export default function TravelerGuideView({
                   setChecked((prev) => {
                     const next = { ...prev, [item.id]: !prev[item.id] };
                     const count = FINLAND_ARRIVAL_STEPS.filter((s) => Boolean(next[s.id])).length;
-                    onNotify(`Global Corridor readiness: ${count}/${FINLAND_ARRIVAL_STEPS.length}`);
+                    onNotify(`${t.trReadyHead}: ${count}/${FINLAND_ARRIVAL_STEPS.length}`);
                     return next;
                   });
                 }}
