@@ -42,6 +42,8 @@ jobs:
           mkdir -p "$SDK_DIR/licenses"
           yes | sdkmanager --sdk_root="$SDK_DIR" --licenses >/dev/null 2>&1 || true
 
+      - name: Verify 12-locale i18n parity & hygiene
+        run: node scripts/verify-ops-i18n.mjs
       - name: Build offline web bundle and sync Capacitor Android
         run: |
           npm ci --ignore-scripts --legacy-peer-deps

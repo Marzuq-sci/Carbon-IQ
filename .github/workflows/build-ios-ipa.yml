@@ -24,6 +24,8 @@ jobs:
       - name: Install dependencies from lockfile
         run: npm ci --ignore-scripts
 
+      - name: Verify 12-locale i18n parity & hygiene
+        run: node scripts/verify-ops-i18n.mjs
       - name: Build static web export
         run: |
           npm run build
