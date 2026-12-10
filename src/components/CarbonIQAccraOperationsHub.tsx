@@ -1,496 +1,680 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
-import {
-  ACCRA_CHARGERS,
-  ChargerStatus,
-  ConnectorType,
-  EV_FAULT_MATRIX,
-  EV_MODELS_IN_GHANA,
-  INITIAL_PARTS_LEDGER,
-  PartsDemandEntry,
-  TriageLane,
-} from "../lib/accraOperationsData";
+import { useOpsI18n, type OpsMessages } from "@/lib/i18nOps";
 
-type HubPane = "triage" | "parts_chargers" | "compact";
-type CompactRole = "street" | "driver" | "entrepreneur" | "policy" | "researcher";
+type OpsTab = "triage" | "checklist" | "ledger" | "chargers" | "compact";
+type TriageLane = "LANE_A" | "LANE_B";
+type PartGrade = "GENUINE" | "OEM" | "AFTERMARKET";
+type InfraFilter = "ALL" | "DC_FAST" | "AC_L2" | "RAIL";
 
-const PARTS_KEY = "ciq_accra_parts_ledger_v1";
-const STATUS_KEY = "ciq_accra_charger_status_v1";
-
-function downloadText(filename: string, content: string, mime = "text/plain;charset=utf-8") {
-  const blob = new Blob([content], { type: mime });
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = filename;
-  a.click();
-  URL.revokeObjectURL(url);
+interface FleetVehicle {
+  id: string;
+  name: string;
+  connector: string;
+  hvBus: string;
+  liftSpec: string;
 }
 
-interface CarbonIQAccraOperationsHubProps {
-  onSelectTab: (tab: string) => void;
+interface SymptomItem {
+  id: string;
+  labelKey: keyof OpsMessages;
+  lane: TriageLane;
 }
 
-export default function CarbonIQAccraOperationsHub({
-  onSelectTab,
-}: CarbonIQAccraOperationsHubProps) {
-  const [pane, setPane] = useState<HubPane>("triage");
+interface LedgerEntry {
+  event_uuid: string;
+  timestamp_utc: string;
+  vehicleId: string;
+  partName: string;
+  lane: TriageLane;
+  grade: PartGrade;
+  vinPrefix: string;
+}
 
-  // Pane 1: Driver EV Breakdown Triage
-  const [selectedModel, setSelectedModel] = useState(EV_MODELS_IN_GHANA[0]);
-  const [selectedFaultId, setSelectedFaultId] = useState(EV_FAULT_MATRIX[0].id);
-  const [checkedSteps, setCheckedSteps] = useState<Record<string, boolean>>({});
+interface InfraNode {
+  id: string;
+  name: string;
+  location: string;
+  category: Exclude<InfraFilter, "ALL">;
+  spec: string;
+  lat: number;
+  lng: number;
+}
 
-  // Pane 2: Parts Demand Ledger + Connector-Matched Chargers
-  const [partsLedger, setPartsLedger] = useState<PartsDemandEntry[]>(INITIAL_PARTS_LEDGER);
-  const [newPartModel, setNewPartModel] = useState(EV_MODELS_IN_GHANA[0]);
-  const [newPartYear, setNewPartYear] = useState("2023");
-  const [newPartName, setNewPartName] = useState("");
-  const [newPartArea, setNewPartArea] = useState("Abossey Okai / Kaneshie");
-  const [newPartLane, setNewPartLane] = useState<TriageLane>("ABOSSEY_OKAI");
-  const [plugFilter, setPlugFilter] = useState<"ALL" | ConnectorType>("ALL");
-  const [chargerStatuses, setChargerStatuses] = useState<Record<string, ChargerStatus>>(() => {
-    const init: Record<string, ChargerStatus> = {};
-    for (let i = 0; i < ACCRA_CHARGERS.length; i++) {
-      init[ACCRA_CHARGERS[i].id] = ACCRA_CHARGERS[i].defaultStatus;
-    }
-    return init;
-  });
+const FLEET_VEHICLES: readonly FleetVehicle[] = [
+  {
+    id: "byd-dolphin",
+    name: "BYD Dolphin",
+    connector: "CCS2 / GB/T",
+    hvBus: "350-450 V DC",
+    liftSpec: "Outer pinch-weld",
+  },
+  {
+    id: "byd-seagull",
+    name: "BYD Seagull",
+    connector: "GB/T (CCS2 adapter)",
+    hvBus: "310-390 V DC",
+    liftSpec: "Outer pinch-weld",
+  },
+  {
+    id: "smarttransyt-ev",
+    name: "SmartTransyt EV Minibus",
+    connector: "CCS2 / GB/T DC",
+    hvBus: "500-650 V DC",
+    liftSpec: "Frame rail jack points",
+  },
+];
 
-  // Pane 3: 5-Player Accra Compact
-  const [activeRole, setActiveRole] = useState<CompactRole>("driver");
-  const [dailyKm, setDailyKm] = useState(180);
-  const [ewasteKm, setEwasteKm] = useState(40);
-  const [wasteBagsReady, setWasteBagsReady] = useState(6);
+const SYMPTOMS: readonly SymptomItem[] = [
+  { id: "susp", labelKey: "symptomSusp", lane: "LANE_A" },
+  { id: "brakes", labelKey: "symptomBrakes", lane: "LANE_A" },
+  { id: "aux12v", labelKey: "symptomAux12v", lane: "LANE_A" },
+  { id: "hvac", labelKey: "symptomHvac", lane: "LANE_A" },
+  { id: "portLock", labelKey: "symptomPortLock", lane: "LANE_B" },
+  { id: "hvPack", labelKey: "symptomHvPack", lane: "LANE_B" },
+  { id: "thermal", labelKey: "symptomThermal", lane: "LANE_B" },
+  { id: "triangle", labelKey: "symptomTriangle", lane: "LANE_B" },
+];
+
+const CHECKLIST_KEYS: readonly (keyof OpsMessages)[] = [
+  "chk1",
+  "chk2",
+  "chk3",
+  "chk4",
+  "chk5",
+  "chk6",
+];
+
+const INFRA_NODES: readonly InfraNode[] = [
+  {
+    id: "dizengoff",
+    name: "Dizengoff Complex Fast Charger",
+    location: "Industrial Area, Accra",
+    category: "DC_FAST",
+    spec: "60 kW DC Fast (CCS2 / GB/T)",
+    lat: 5.5735,
+    lng: -0.2236,
+  },
+  {
+    id: "ac-mall",
+    name: "A&C Mall EV Station",
+    location: "East Legon, Accra",
+    category: "AC_L2",
+    spec: "Level 2 AC Charging",
+    lat: 5.6377,
+    lng: -0.1598,
+  },
+  {
+    id: "total-liberation",
+    name: "TotalEnergies Station",
+    location: "Liberation Road, Accra",
+    category: "AC_L2",
+    spec: "Level 2 AC Charging",
+    lat: 5.5913,
+    lng: -0.1787,
+  },
+  {
+    id: "palace-spintex",
+    name: "Palace Mall EV Station",
+    location: "Spintex Road, Accra",
+    category: "AC_L2",
+    spec: "Level 2 AC Charging",
+    lat: 5.6326,
+    lng: -0.1235,
+  },
+  {
+    id: "kempinski",
+    name: "Kempinski Hotel Station",
+    location: "Central Accra (Ridge)",
+    category: "AC_L2",
+    spec: "Level 2 AC Charging",
+    lat: 5.5546,
+    lng: -0.1972,
+  },
+  {
+    id: "ghana-rail-tema",
+    name: "Ghana Rail (Tema-Mpakadan)",
+    location: "Tema Harbour - Ashaiman - Afienya - Shai Hills - Mpakadan",
+    category: "RAIL",
+    spec: "96.7 km Standard-Gauge Rail",
+    lat: 5.6263,
+    lng: 0.0085,
+  },
+];
+
+const CHECKLIST_STORAGE_KEY = "ciq_ev_checklist_v1";
+const LEDGER_STORAGE_KEY = "ciq_parts_ledger_v1";
+
+function createDeterministicEventUuid(seed: string): string {
+  const now = new Date();
+  const datePart = now.toISOString().slice(0, 10).replace(/-/g, "");
+  let hash = 2166136261;
+  const input = `${seed}|${now.getTime()}`;
+  for (let i = 0; i < input.length; i += 1) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 16777619);
+  }
+  const hex = (hash >>> 0).toString(16).padStart(8, "0");
+  return `ciq-ev-${datePart}-${hex}`;
+}
+
+export interface CarbonIQAccraOperationsHubProps { onSelectTab?: (id: string) => void; }
+export default function CarbonIQAccraOperationsHub(props: CarbonIQAccraOperationsHubProps = {}) {
+  void props.onSelectTab;
+  const { dir, t } = useOpsI18n();
+
+  const [activeTab, setActiveTab] = useState<OpsTab>("triage");
+  const [selectedVehicleId, setSelectedVehicleId] = useState<string>(FLEET_VEHICLES[0].id);
+  const [selectedSymptomId, setSelectedSymptomId] = useState<string>(SYMPTOMS[0].id);
+  const [showDangerDetails, setShowDangerDetails] = useState<boolean>(true);
+  const [infraFilter, setInfraFilter] = useState<InfraFilter>("ALL");
+
+  const [checkedMap, setCheckedMap] = useState<Record<string, boolean>>({});
+  const [ledger, setLedger] = useState<LedgerEntry[]>([]);
+
+  const [partInput, setPartInput] = useState<string>("");
+  const [laneInput, setLaneInput] = useState<TriageLane>("LANE_A");
+  const [gradeInput, setGradeInput] = useState<PartGrade>("OEM");
+  const [vinInput, setVinInput] = useState<string>("");
 
   useEffect(() => {
     try {
-      const savedParts = window.localStorage.getItem(PARTS_KEY);
-      if (savedParts) {
-        const parsed = JSON.parse(savedParts);
-        if (Array.isArray(parsed) && parsed.length > 0) setPartsLedger(parsed);
+      const savedChecks = window.localStorage.getItem(CHECKLIST_STORAGE_KEY);
+      if (savedChecks) {
+        const parsed = JSON.parse(savedChecks) as Record<string, boolean>;
+        if (parsed && typeof parsed === "object") setCheckedMap(parsed);
       }
-      const savedStatus = window.localStorage.getItem(STATUS_KEY);
-      if (savedStatus) {
-        const parsedSt = JSON.parse(savedStatus);
-        if (parsedSt && typeof parsedSt === "object") {
-          setChargerStatuses((prev) => ({ ...prev, ...parsedSt }));
-        }
+      const savedLedger = window.localStorage.getItem(LEDGER_STORAGE_KEY);
+      if (savedLedger) {
+        const parsed = JSON.parse(savedLedger) as LedgerEntry[];
+        if (Array.isArray(parsed)) setLedger(parsed);
       }
     } catch {
-      // Ignore storage errors
+      // Offline storage fallback ignored cleanly
     }
   }, []);
 
-  const goTab = (id: string) => {
-    onSelectTab(id);
-    if (typeof window !== "undefined") {
-      window.history.replaceState(null, "", "#view=" + id);
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-  };
-
-  const persistParts = (next: PartsDemandEntry[]) => {
-    setPartsLedger(next);
+  const persistChecks = (next: Record<string, boolean>) => {
+    setCheckedMap(next);
     try {
-      window.localStorage.setItem(PARTS_KEY, JSON.stringify(next));
+      window.localStorage.setItem(CHECKLIST_STORAGE_KEY, JSON.stringify(next));
     } catch {
-      // ignore
+      // Ignore storage quota errors
     }
   };
 
-  const updateChargerStatus = (id: string, status: ChargerStatus) => {
-    const next = { ...chargerStatuses, [id]: status };
-    setChargerStatuses(next);
+  const persistLedger = (next: LedgerEntry[]) => {
+    setLedger(next);
     try {
-      window.localStorage.setItem(STATUS_KEY, JSON.stringify(next));
+      window.localStorage.setItem(LEDGER_STORAGE_KEY, JSON.stringify(next));
     } catch {
-      // ignore
+      // Ignore storage quota errors
     }
   };
 
-  const activeFault = useMemo(
-    () => EV_FAULT_MATRIX.find((f) => f.id === selectedFaultId) || EV_FAULT_MATRIX[0],
-    [selectedFaultId]
+  const activeVehicle = useMemo(
+    () => FLEET_VEHICLES.find((v) => v.id === selectedVehicleId) ?? FLEET_VEHICLES[0],
+    [selectedVehicleId]
   );
 
-  const filteredChargers = useMemo(() => {
-    if (plugFilter === "ALL") return ACCRA_CHARGERS;
-    return ACCRA_CHARGERS.filter((c) => c.connectors.includes(plugFilter));
-  }, [plugFilter]);
+  const activeSymptom = useMemo(
+    () => SYMPTOMS.find((s) => s.id === selectedSymptomId) ?? SYMPTOMS[0],
+    [selectedSymptomId]
+  );
 
-  const handleEscalateToLedger = () => {
-    setNewPartModel(selectedModel);
-    setNewPartName(activeFault.defaultMissingPart);
-    setNewPartLane(activeFault.lane);
-    setPane("parts_chargers");
+  const filteredInfra = useMemo(() => {
+    if (infraFilter === "ALL") return INFRA_NODES;
+    return INFRA_NODES.filter((node) => node.category === infraFilter);
+  }, [infraFilter]);
+
+  const completedChecks = useMemo(
+    () => CHECKLIST_KEYS.filter((k) => Boolean(checkedMap[k])).length,
+    [checkedMap]
+  );
+
+  const handleQuickLogFromTriage = () => {
+    setPartInput(t[activeSymptom.labelKey]);
+    setLaneInput(activeSymptom.lane);
+    setActiveTab("ledger");
   };
 
-  const handleLogMissingPart = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newPartName.trim()) return;
-    const entry: PartsDemandEntry = {
-      id: "PRT-ACC-" + String(200 + (partsLedger.length + 1) * 7),
-      vehicleModel: newPartModel,
-      year: newPartYear.trim() || "2023",
-      partName: newPartName.trim(),
-      lane: newPartLane,
-      area: newPartArea.trim() || "Greater Accra",
-      votes: 1,
-      loggedAt: new Date().toISOString().slice(0, 10),
-      status: "OPEN_DEMAND",
+  const handleAddLedgerItem = (ev: React.FormEvent) => {
+    ev.preventDefault();
+    const trimmed = partInput.trim();
+    if (!trimmed) return;
+    const entry: LedgerEntry = {
+      event_uuid: createDeterministicEventUuid(`${selectedVehicleId}:${trimmed}`),
+      timestamp_utc: new Date().toISOString(),
+      vehicleId: selectedVehicleId,
+      partName: trimmed,
+      lane: laneInput,
+      grade: gradeInput,
+      vinPrefix: vinInput.trim().toUpperCase(),
     };
-    persistParts([entry, ...partsLedger]);
-    setNewPartName("");
+    persistLedger([entry, ...ledger]);
+    setPartInput("");
   };
 
-  const handleVotePart = (id: string) => {
-    persistParts(
-      partsLedger.map((item) => (item.id === id ? { ...item, votes: item.votes + 1 } : item))
-    );
+  const handleRemoveLedgerItem = (uuid: string) => {
+    persistLedger(ledger.filter((item) => item.event_uuid !== uuid));
   };
 
-  const exportPartsCsv = () => {
-    const header = "id,vehicle_model,year,part_name,triage_lane,area,driver_demand_votes,logged_at,status";
-    const rows = partsLedger.map((p) => {
-      const safeName = p.partName.replace(/"/g, '""');
-      return (
-        '"' + p.id + '","' + p.vehicleModel + '","' + p.year + '","' + safeName + '","' +
-        p.lane + '","' + p.area + '",' + String(p.votes) + ',"' + p.loggedAt + '","' + p.status + '"'
-      );
+  const handleExportLedgerJson = () => {
+    const payload = {
+      schema_version: "ciq.manifest.v1",
+      domain: "EV_PARTS_LEDGER",
+      exported_utc: new Date().toISOString(),
+      currency_code: "GHS",
+      currency_symbol: "\u20B5",
+      entries: ledger,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
     });
-    downloadText("accra-ev-parts-demand-ledger.csv", [header, ...rows].join("\n") + "\n", "text/csv");
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "carboniq-accra-parts-ledger.json";
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
-  const dieselFuelGhs = (dailyKm / 10) * 15.5;
-  const evChargeGhs = dailyKm * 0.16 * 3.2;
-  const dailySavingsGhs = dieselFuelGhs - evChargeGhs + dailyKm * (0.38 - 0.12);
+  const gradeLabel = (grade: PartGrade): string => {
+    if (grade === "GENUINE") return t.ledgerGradeGenuine;
+    if (grade === "OEM") return t.ledgerGradeOem;
+    return t.ledgerGradeAftermarket;
+  };
 
   return (
     <section
-      id="ciq-accra-operations-hub"
-      className="ciq-grand-wrap"
-      aria-labelledby="ciq-grand-heading"
+      dir={dir}
+      className="ciq-ev-ops-root"
+      aria-labelledby="ciq-ev-ops-title"
     >
-      <div className="ciq-grand-header">
-        <div>
-          <span className="ciq-grand-kicker">CarbonIQ Unified Operations | Accra Street-to-Policy Spine</span>
-          <h2 id="ciq-grand-heading" className="ciq-grand-title">
-            Solve Real Street Bottlenecks First -- Then Connect Every Player on One Ledger
+      {/* Header */}
+      <header className="ciq-ev-header">
+        <div className="ciq-ev-header-copy">
+          <span className="ciq-ev-badge">{t.hubBadge}</span>
+          <h2 id="ciq-ev-ops-title" className="ciq-ev-title">
+            {t.hubTitle}
           </h2>
-          <p className="ciq-grand-muted">
-            Practical tools for Uber/Bolt/Yango EV drivers, Abossey Okai parts dealers, households,
-            company heads, policymakers, and researchers -- linked directly into CarbonIQ Earth, CSV
-            Studio, QUBO Lab, CBAM, and EcoCycle.
-          </p>
+          <p className="ciq-ev-subtitle">{t.hubSubtitle}</p>
         </div>
 
-        <div className="ciq-grand-tabs" role="tablist" aria-label="Accra Operations Modules">
-          {(
-            [
-              ["triage", "1. Driver EV Triage (Abossey Okai vs HV)"],
-              ["parts_chargers", "2. Parts Ledger & Plug Chargers"],
-              ["compact", "3. The 5-Player Accra Compact"],
-            ] as [HubPane, string][]
-          ).map(([id, label]) => (
-            <button
-              key={id}
-              type="button"
-              role="tab"
-              aria-selected={pane === id}
-              data-active={pane === id ? "true" : "false"}
-              onClick={() => setPane(id)}
-              className="ciq-grand-tab"
-            >
-              {label}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      {/* PANE 1: DRIVER EV TRIAGE */}
-      {pane === "triage" && (
-        <div className="ciq-grand-pane">
-          <div className="ciq-grand-between">
+        {/* Vehicle Selector (375px safe stack) */}
+        <div className="ciq-ev-vehicle-box">
+          <label htmlFor="ciq-ev-vehicle-select" className="ciq-ev-field-label">
+            {t.vehicleLabel}
+          </label>
+          <select
+            id="ciq-ev-vehicle-select"
+            value={selectedVehicleId}
+            onChange={(e) => setSelectedVehicleId(e.target.value)}
+            className="ciq-ev-select"
+          >
+            {FLEET_VEHICLES.map((v) => (
+              <option key={v.id} value={v.id}>
+                {v.name}
+              </option>
+            ))}
+          </select>
+          <dl className="ciq-ev-vehicle-specs">
             <div>
-              <h3 className="ciq-grand-subhead">Breakdown Triage: What Goes to Abossey Okai vs. Certified EV Bay</h3>
-              <p className="ciq-grand-muted">
-                Pick your vehicle and symptom to get instant lane routing, a safety/fitment checklist,
-                and 1-tap escalation into the Accra Parts Demand Ledger.
-              </p>
+              <dt>{t.vehicleConnector}</dt>
+              <dd className="ciq-tabular">{activeVehicle.connector}</dd>
             </div>
-            <label className="ciq-grand-field" style={{ maxWidth: 320 }}>
-              Vehicle Model
-              <select value={selectedModel} onChange={(e) => setSelectedModel(e.target.value)}>
-                {EV_MODELS_IN_GHANA.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            </label>
+            <div>
+              <dt>{t.vehicleVoltage}</dt>
+              <dd className="ciq-tabular">{activeVehicle.hvBus}</dd>
+            </div>
+            <div>
+              <dt>{t.vehicleJackNote}</dt>
+              <dd>{activeVehicle.liftSpec}</dd>
+            </div>
+          </dl>
+        </div>
+      </header>
+
+      {/* ISO/IEC/IEEE 26514:2022 High-Voltage DANGER Banner */}
+      <aside className="ciq-ev-danger-box" role="alert">
+        <div className="ciq-ev-danger-head">
+          <strong className="ciq-ev-danger-title">{t.dangerTitle}</strong>
+          <button
+            type="button"
+            className="ciq-ev-danger-toggle"
+            aria-expanded={showDangerDetails}
+            onClick={() => setShowDangerDetails((prev) => !prev)}
+          >
+            {showDangerDetails ? t.dangerToggleHide : t.dangerToggleShow}
+          </button>
+        </div>
+        {showDangerDetails && (
+          <div className="ciq-ev-danger-grid">
+            <div className="ciq-ev-danger-item">
+              <h3>{t.dangerRule1Title}</h3>
+              <p>{t.dangerRule1Body}</p>
+            </div>
+            <div className="ciq-ev-danger-item">
+              <h3>{t.dangerRule2Title}</h3>
+              <p>{t.dangerRule2Body}</p>
+            </div>
+            <div className="ciq-ev-danger-item">
+              <h3>{t.dangerRule3Title}</h3>
+              <p>{t.dangerRule3Body}</p>
+            </div>
+          </div>
+        )}
+      </aside>
+
+      {/* Scroll-Safe >=44px Sub-Navigation Tabs */}
+      <nav className="ciq-ev-tabs" role="tablist" aria-label={t.hubTitle}>
+        {(
+          [
+            { id: "triage", label: t.tabTriage },
+            { id: "checklist", label: t.tabChecklist },
+            { id: "ledger", label: t.tabLedger },
+            { id: "chargers", label: t.tabChargers },
+            { id: "compact", label: t.tabCompact },
+          ] as const
+        ).map((tab) => (
+          <button
+            key={tab.id}
+            type="button"
+            role="tab"
+            aria-selected={activeTab === tab.id}
+            onClick={() => setActiveTab(tab.id)}
+            className={
+              activeTab === tab.id
+                ? "ciq-ev-tab ciq-ev-tab-active"
+                : "ciq-ev-tab"
+            }
+          >
+            {tab.label}
+          </button>
+        ))}
+      </nav>
+
+      {/* TAB 1: DRIVER EV TRIAGE (LANE A vs LANE B) */}
+      {activeTab === "triage" && (
+        <div className="ciq-ev-panel" role="tabpanel">
+          <h3 className="ciq-ev-section-title">{t.triageHeading}</h3>
+          <p className="ciq-ev-muted">{t.triageLead}</p>
+
+          <div className="ciq-ev-symptom-grid">
+            {SYMPTOMS.map((item) => {
+              const isSelected = item.id === activeSymptom.id;
+              const laneClass =
+                item.lane === "LANE_A" ? "ciq-pill-lane-a" : "ciq-pill-lane-b";
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={isSelected}
+                  onClick={() => setSelectedSymptomId(item.id)}
+                  className={`ciq-ev-symptom-btn ${isSelected ? "is-selected" : ""}`}
+                >
+                  <span className={`ciq-ev-lane-chip ${laneClass}`}>
+                    {item.lane === "LANE_A" ? "Lane A" : "Lane B"}
+                  </span>
+                  <span className="ciq-ev-symptom-text">{t[item.labelKey]}</span>
+                </button>
+              );
+            })}
           </div>
 
-          <div className="ciq-grand-fault-grid">
-            {EV_FAULT_MATRIX.map((f) => (
+          <article
+            className={
+              activeSymptom.lane === "LANE_A"
+                ? "ciq-ev-verdict ciq-ev-verdict-a"
+                : "ciq-ev-verdict ciq-ev-verdict-b"
+            }
+          >
+            <div className="ciq-ev-verdict-badge">
+              {activeSymptom.lane === "LANE_A" ? t.laneABadge : t.laneBBadge}
+            </div>
+            <h4 className="ciq-ev-verdict-route">
+              {activeSymptom.lane === "LANE_A" ? t.laneARoute : t.laneBRoute}
+            </h4>
+            <p className="ciq-ev-verdict-body">
+              {activeSymptom.lane === "LANE_A"
+                ? t.laneAProtocol
+                : t.laneBProtocol}
+            </p>
+            <button
+              type="button"
+              onClick={handleQuickLogFromTriage}
+              className="ciq-ev-primary-btn"
+            >
+              {t.logToLedgerCta}
+            </button>
+          </article>
+        </div>
+      )}
+
+      {/* TAB 2: SAFETY & FITMENT CHECKLIST */}
+      {activeTab === "checklist" && (
+        <div className="ciq-ev-panel" role="tabpanel">
+          <div className="ciq-ev-row-between">
+            <h3 className="ciq-ev-section-title">{t.checklistHeading}</h3>
+            <span className="ciq-ev-progress-pill ciq-tabular">
+              {t.checklistProgress}: {completedChecks} / {CHECKLIST_KEYS.length}
+            </span>
+          </div>
+
+          <ul className="ciq-ev-checklist">
+            {CHECKLIST_KEYS.map((key) => {
+              const checked = Boolean(checkedMap[key]);
+              return (
+                <li key={key}>
+                  <label className="ciq-ev-check-row">
+                    <input
+                      type="checkbox"
+                      checked={checked}
+                      onChange={() =>
+                        persistChecks({ ...checkedMap, [key]: !checked })
+                      }
+                      className="ciq-ev-checkbox"
+                    />
+                    <span>{t[key]}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+
+          <button
+            type="button"
+            onClick={() => persistChecks({})}
+            className="ciq-ev-secondary-btn"
+          >
+            {t.checklistReset}
+          </button>
+        </div>
+      )}
+
+      {/* TAB 3: ACCRA PARTS DEMAND LEDGER */}
+      {activeTab === "ledger" && (
+        <div className="ciq-ev-panel" role="tabpanel">
+          <div className="ciq-ev-row-between">
+            <div>
+              <h3 className="ciq-ev-section-title">{t.ledgerHeading}</h3>
+              <p className="ciq-ev-muted">{t.ledgerSubtitle}</p>
+            </div>
+            {ledger.length > 0 && (
+              <button
+                type="button"
+                onClick={handleExportLedgerJson}
+                className="ciq-ev-secondary-btn"
+              >
+                {t.ledgerExportBtn}
+              </button>
+            )}
+          </div>
+
+          <form onSubmit={handleAddLedgerItem} className="ciq-ev-ledger-form">
+            <div className="ciq-ev-field">
+              <label htmlFor="ciq-part-name" className="ciq-ev-field-label">
+                {t.ledgerPartLabel}
+              </label>
+              <input
+                id="ciq-part-name"
+                type="text"
+                value={partInput}
+                onChange={(e) => setPartInput(e.target.value)}
+                placeholder={t.ledgerPartPlaceholder}
+                className="ciq-ev-input"
+                required
+              />
+            </div>
+
+            <div className="ciq-ev-form-row">
+              <div className="ciq-ev-field">
+                <label htmlFor="ciq-part-lane" className="ciq-ev-field-label">
+                  {t.ledgerLaneLabel}
+                </label>
+                <select
+                  id="ciq-part-lane"
+                  value={laneInput}
+                  onChange={(e) => setLaneInput(e.target.value as TriageLane)}
+                  className="ciq-ev-select"
+                >
+                  <option value="LANE_A">{t.laneABadge}</option>
+                  <option value="LANE_B">{t.laneBBadge}</option>
+                </select>
+              </div>
+
+              <div className="ciq-ev-field">
+                <label htmlFor="ciq-part-grade" className="ciq-ev-field-label">
+                  {t.ledgerGradeLabel}
+                </label>
+                <select
+                  id="ciq-part-grade"
+                  value={gradeInput}
+                  onChange={(e) => setGradeInput(e.target.value as PartGrade)}
+                  className="ciq-ev-select"
+                >
+                  <option value="GENUINE">{t.ledgerGradeGenuine}</option>
+                  <option value="OEM">{t.ledgerGradeOem}</option>
+                  <option value="AFTERMARKET">{t.ledgerGradeAftermarket}</option>
+                </select>
+              </div>
+            </div>
+
+            <div className="ciq-ev-field">
+              <label htmlFor="ciq-part-vin" className="ciq-ev-field-label">
+                {t.ledgerVinLabel}
+              </label>
+              <input
+                id="ciq-part-vin"
+                type="text"
+                value={vinInput}
+                onChange={(e) => setVinInput(e.target.value)}
+                placeholder={t.ledgerVinPlaceholder}
+                className="ciq-ev-input"
+                maxLength={17}
+              />
+            </div>
+
+            <button type="submit" className="ciq-ev-primary-btn">
+              {t.ledgerAddBtn}
+            </button>
+          </form>
+
+          {ledger.length === 0 ? (
+            <p className="ciq-ev-empty">{t.ledgerEmpty}</p>
+          ) : (
+            <div className="ciq-ev-ledger-list">
+              {ledger.map((item) => (
+                <article key={item.event_uuid} className="ciq-ev-ledger-card">
+                  <div className="ciq-ev-row-between">
+                    <span
+                      className={`ciq-ev-lane-chip ${
+                        item.lane === "LANE_A"
+                          ? "ciq-pill-lane-a"
+                          : "ciq-pill-lane-b"
+                      }`}
+                    >
+                      {item.lane === "LANE_A" ? "Lane A" : "Lane B"}
+                    </span>
+                    <code className="ciq-ev-uuid ciq-tabular">
+                      {item.event_uuid}
+                    </code>
+                  </div>
+                  <h4 className="ciq-ev-ledger-name">{item.partName}</h4>
+                  <div className="ciq-ev-ledger-meta">
+                    <span>{gradeLabel(item.grade)}</span>
+                    {item.vinPrefix && (
+                      <span className="ciq-tabular">VIN: {item.vinPrefix}</span>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveLedgerItem(item.event_uuid)}
+                      className="ciq-ev-remove-btn"
+                    >
+                      {t.ledgerRemove}
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* TAB 4: EC-LICENSED CHARGERS & GHANA RAIL */}
+      {activeTab === "chargers" && (
+        <div className="ciq-ev-panel" role="tabpanel">
+          <h3 className="ciq-ev-section-title">{t.chargersHeading}</h3>
+          <p className="ciq-ev-muted">{t.chargersSubtitle}</p>
+
+          <div className="ciq-ev-filter-row">
+            {(
+              [
+                { id: "ALL", label: t.filterAll },
+                { id: "DC_FAST", label: t.filterDc },
+                { id: "AC_L2", label: t.filterAc },
+                { id: "RAIL", label: t.filterRail },
+              ] as const
+            ).map((f) => (
               <button
                 key={f.id}
                 type="button"
-                data-active={selectedFaultId === f.id ? "true" : "false"}
-                onClick={() => setSelectedFaultId(f.id)}
-                className="ciq-grand-fault-btn"
+                aria-pressed={infraFilter === f.id}
+                onClick={() => setInfraFilter(f.id)}
+                className={
+                  infraFilter === f.id
+                    ? "ciq-ev-filter-pill is-active"
+                    : "ciq-ev-filter-pill"
+                }
               >
-                <span className={f.lane === "ABOSSEY_OKAI" ? "ciq-grand-badge ciq-gb-ok" : "ciq-grand-badge ciq-gb-hv"}>
-                  {f.lane === "ABOSSEY_OKAI" ? "Lane A: Abossey Okai Safe" : "Lane B: Certified EV Bay"}
-                </span>
-                <strong>{f.label}</strong>
-                <span className="ciq-grand-small">{f.symptoms}</span>
+                {f.label}
               </button>
             ))}
           </div>
 
-          <div
-            className={
-              activeFault.lane === "ABOSSEY_OKAI"
-                ? "ciq-grand-banner ciq-gb-lane-ok"
-                : "ciq-grand-banner ciq-gb-lane-hv"
-            }
-          >
-            <div className="ciq-grand-between">
-              <div>
-                <span className={activeFault.lane === "ABOSSEY_OKAI" ? "ciq-grand-badge ciq-gb-ok" : "ciq-grand-badge ciq-gb-hv"}>
-                  {activeFault.lane === "ABOSSEY_OKAI"
-                    ? "SAFE FOR ABOSSEY OKAI / STANDARD MECHANICAL SUPPLY"
-                    : "HIGH-VOLTAGE SYSTEM -- DO NOT OPEN AT ROADSIDE FITTER"}
-                </span>
-                <h3 className="ciq-grand-subhead" style={{ marginTop: 6 }}>
-                  {activeFault.label} -- {selectedModel}
-                </h3>
-              </div>
-              <div className="ciq-grand-row">
-                <span className="ciq-grand-badge ciq-gb-warn">Wait: {activeFault.typicalWait}</span>
-                <span className="ciq-grand-badge ciq-gb-ok">{activeFault.costRangeGhs}</span>
-              </div>
-            </div>
-            <p className="ciq-grand-muted" style={{ marginTop: 6 }}>{activeFault.whyThisLane}</p>
-          </div>
+          <p className="ciq-ev-rail-banner ciq-tabular">{t.railFareNote}</p>
 
-          <div className="ciq-grand-grid-2">
-            <div className="ciq-grand-box">
-              <h4>Driver Fitment &amp; Safety Checklist</h4>
-              <ul className="ciq-grand-list">
-                {activeFault.checklist.map((step, i) => {
-                  const key = activeFault.id + "-" + String(i);
-                  return (
-                    <li key={key}>
-                      <label className="ciq-grand-check">
-                        <input
-                          type="checkbox"
-                          checked={!!checkedSteps[key]}
-                          onChange={(e) =>
-                            setCheckedSteps((prev) => ({ ...prev, [key]: e.target.checked }))
-                          }
-                        />
-                        <span style={{ textDecoration: checkedSteps[key] ? "line-through" : "none" }}>
-                          {step}
-                        </span>
-                      </label>
-                    </li>
-                  );
-                })}
-              </ul>
-            </div>
-
-            <div className="ciq-grand-box">
-              <h4>Verified Accra Routing &amp; Next Actions</h4>
-              {activeFault.recommendedHubs.map((h) => (
-                <div key={h.name} className="ciq-grand-hub-item">
-                  <strong>{h.name}</strong>
-                  <div className="ciq-grand-small">{h.location} | <strong>{h.contact}</strong></div>
-                  <div className="ciq-grand-small">{h.note}</div>
-                </div>
-              ))}
-              <div className="ciq-grand-row">
-                <button type="button" onClick={handleEscalateToLedger} className="ciq-grand-btn ciq-gbtn-primary">
-                  Part Missing in Accra? Log Demand -&gt;
-                </button>
-                <button type="button" onClick={() => goTab("map")} className="ciq-grand-btn">
-                  Open 3D Earth &amp; Corridors
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* PANE 2: PARTS DEMAND LEDGER & CONNECTOR-MATCHED CHARGERS */}
-      {pane === "parts_chargers" && (
-        <div className="ciq-grand-pane">
-          <div className="ciq-grand-between">
-            <div>
-              <h3 className="ciq-grand-subhead">Accra EV Spare-Parts Demand Ledger (For Dealers &amp; Fleets)</h3>
-              <p className="ciq-grand-muted">
-                Every driver vote aggregates into an exportable CSV demand signal so Abossey Okai
-                importers and fleet depots know exactly which EV wear-parts to stock.
-              </p>
-            </div>
-            <button type="button" onClick={exportPartsCsv} className="ciq-grand-btn ciq-gbtn-green">
-              Export Parts Demand (.csv)
-            </button>
-          </div>
-
-          <form onSubmit={handleLogMissingPart} className="ciq-grand-row" style={{ alignItems: "flex-end" }}>
-            <label className="ciq-grand-field">
-              Vehicle Model
-              <select value={newPartModel} onChange={(e) => setNewPartModel(e.target.value)}>
-                {EV_MODELS_IN_GHANA.map((m) => (
-                  <option key={m} value={m}>{m}</option>
-                ))}
-              </select>
-            </label>
-            <label className="ciq-grand-field" style={{ maxWidth: 92 }}>
-              Year
-              <input value={newPartYear} onChange={(e) => setNewPartYear(e.target.value)} />
-            </label>
-            <label className="ciq-grand-field">
-              Missing Part Name
-              <input
-                value={newPartName}
-                onChange={(e) => setNewPartName(e.target.value)}
-                placeholder="e.g. Front strut mount / GB/T charge relay"
-                required
-              />
-            </label>
-            <label className="ciq-grand-field" style={{ maxWidth: 185 }}>
-              Service Lane
-              <select value={newPartLane} onChange={(e) => setNewPartLane(e.target.value as TriageLane)}>
-                <option value="ABOSSEY_OKAI">Abossey Okai Mechanical</option>
-                <option value="CERTIFIED_EV_BAY">Certified HV EV Bay</option>
-              </select>
-            </label>
-            <label className="ciq-grand-field" style={{ maxWidth: 185 }}>
-              Accra Zone
-              <input value={newPartArea} onChange={(e) => setNewPartArea(e.target.value)} />
-            </label>
-            <button type="submit" className="ciq-grand-btn ciq-gbtn-primary">
-              + Log Missing Part
-            </button>
-          </form>
-
-          <div className="ciq-grand-table-wrap">
-            <table className="ciq-grand-table">
-              <thead>
-                <tr>
-                  <th>Part &amp; Vehicle</th>
-                  <th>Lane</th>
-                  <th>Zone</th>
-                  <th>Driver Demand</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody>
-                {partsLedger
-                  .slice()
-                  .sort((a, b) => b.votes - a.votes)
-                  .map((item) => (
-                    <tr key={item.id}>
-                      <td>
-                        <strong>{item.partName}</strong>
-                        <div className="ciq-grand-small">
-                          {item.vehicleModel} ({item.year}) | <code>{item.id}</code>
-                        </div>
-                      </td>
-                      <td>
-                        <span className={item.lane === "ABOSSEY_OKAI" ? "ciq-grand-badge ciq-gb-ok" : "ciq-grand-badge ciq-gb-hv"}>
-                          {item.lane === "ABOSSEY_OKAI" ? "Abossey Okai" : "HV EV Bay"}
-                        </span>
-                      </td>
-                      <td>{item.area}</td>
-                      <td><strong>{item.votes} drivers</strong></td>
-                      <td>
-                        <button type="button" onClick={() => handleVotePart(item.id)} className="ciq-grand-btn">
-                          +1 Need This Too
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-              </tbody>
-            </table>
-          </div>
-
-          <div className="ciq-grand-divider" />
-
-          <div className="ciq-grand-between">
-            <div>
-              <h3 className="ciq-grand-subhead">Connector-Matched Accra Chargers &amp; ECG Outage Flags</h3>
-              <p className="ciq-grand-muted">
-                Filter strictly by plug (GB/T vs. CCS2 vs. Type 2 vs. Swap) and flag live ECG feeder outages.
-              </p>
-            </div>
-            <div className="ciq-grand-row">
-              {(["ALL", "GB/T", "CCS2", "Type 2", "Swap"] as const).map((p) => (
-                <button
-                  key={p}
-                  type="button"
-                  data-active={plugFilter === p ? "true" : "false"}
-                  onClick={() => setPlugFilter(p)}
-                  className="ciq-grand-pill"
-                >
-                  {p === "ALL" ? "All Plugs" : p}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="ciq-grand-grid-2">
-            {filteredChargers.map((st) => {
-              const currentStatus = chargerStatuses[st.id] || st.defaultStatus;
+          <div className="ciq-ev-infra-grid">
+            {filteredInfra.map((node) => {
+              const mapsHref = `https://www.google.com/maps/search/?api=1&query=${node.lat},${node.lng}`;
               return (
-                <article key={st.id} className="ciq-grand-box">
-                  <div className="ciq-grand-between">
-                    <strong>{st.name}</strong>
-                    <span
-                      className={
-                        currentStatus === "WORKING"
-                          ? "ciq-grand-badge ciq-gb-ok"
-                          : currentStatus === "ECG_OUTAGE"
-                          ? "ciq-grand-badge ciq-gb-hv"
-                          : "ciq-grand-badge ciq-gb-warn"
-                      }
-                    >
-                      {currentStatus === "WORKING"
-                        ? "Working"
-                        : currentStatus === "ECG_OUTAGE"
-                        ? "ECG Feeder Down"
-                        : "Queue / Busy"}
+                <article key={node.id} className="ciq-ev-infra-card">
+                  <div className="ciq-ev-infra-head">
+                    <h4>{node.name}</h4>
+                    <span className="ciq-ev-spec-tag ciq-tabular">
+                      {node.spec}
                     </span>
                   </div>
-                  <div className="ciq-grand-small">{st.area} | <strong>{st.powerKw}</strong></div>
-                  <div className="ciq-grand-row">
-                    {st.connectors.map((c) => (
-                      <span key={c} className="ciq-grand-badge ciq-gb-ok">{c}</span>
-                    ))}
-                  </div>
-                  <div className="ciq-grand-small">{st.backupNote}</div>
-                  <div className="ciq-grand-row">
-                    <span className="ciq-grand-small">Report:</span>
-                    {(
-                      [
-                        ["WORKING", "Working"],
-                        ["ECG_OUTAGE", "ECG Down"],
-                        ["QUEUE", "Queue"],
-                      ] as [ChargerStatus, string][]
-                    ).map(([code, lbl]) => (
-                      <button
-                        key={code}
-                        type="button"
-                        data-active={currentStatus === code ? "true" : "false"}
-                        onClick={() => updateChargerStatus(st.id, code)}
-                        className="ciq-grand-pill"
-                      >
-                        {lbl}
-                      </button>
-                    ))}
-                  </div>
+                  <p className="ciq-ev-muted">{node.location}</p>
+                  <a
+                    href={mapsHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ciq-ev-map-link"
+                  >
+                    {t.openMaps} &rarr;
+                  </a>
                 </article>
               );
             })}
@@ -498,219 +682,31 @@ export default function CarbonIQAccraOperationsHub({
         </div>
       )}
 
-      {/* PANE 3: THE 5-PLAYER ACCRA COMPACT */}
-      {pane === "compact" && (
-        <div className="ciq-grand-pane">
-          <div className="ciq-grand-row" role="tablist" aria-label="Select stakeholder role">
+      {/* TAB 5: 5-PLAYER ACCRA COMPACT */}
+      {activeTab === "compact" && (
+        <div className="ciq-ev-panel" role="tabpanel">
+          <h3 className="ciq-ev-section-title">{t.compactHeading}</h3>
+          <p className="ciq-ev-muted">{t.compactSubtitle}</p>
+          <div className="ciq-ev-compact-grid">
             {(
               [
-                ["street", "1. Guy on the Street"],
-                ["driver", "2. Uber/Bolt/Yango & SmartTransyt"],
-                ["entrepreneur", "3. Entrepreneurs & Fleet Heads"],
-                ["policy", "4. Policymakers & Utilities"],
-                ["researcher", "5. Researchers & Statisticians"],
-              ] as [CompactRole, string][]
-            ).map(([id, label]) => (
-              <button
-                key={id}
-                type="button"
-                data-active={activeRole === id ? "true" : "false"}
-                onClick={() => setActiveRole(id)}
-                className="ciq-grand-pill"
-              >
-                {label}
-              </button>
+                { title: t.player1Title, body: t.player1Body },
+                { title: t.player2Title, body: t.player2Body },
+                { title: t.player3Title, body: t.player3Body },
+                { title: t.player4Title, body: t.player4Body },
+                { title: t.player5Title, body: t.player5Body },
+              ] as const
+            ).map((player) => (
+              <article key={player.title} className="ciq-ev-compact-card">
+                <h4>{player.title}</h4>
+                <p>{player.body}</p>
+              </article>
             ))}
           </div>
-
-          {activeRole === "street" && (
-            <div className="ciq-grand-grid-2">
-              <div className="ciq-grand-box">
-                <h4>Small Agreement: Zero-Burn Street Waste Batching</h4>
-                <p className="ciq-grand-muted">
-                  Instead of burning household rubbish behind the house when a Zoomlion truck delays,
-                  neighbors pool ready bags so an <em>Aboboyaa</em>, Zoomlion contractor, or EcoCycle
-                  collector sees one guaranteed profitable pickup.
-                </p>
-                <label className="ciq-grand-field">
-                  Pooled Bags Ready on Your Street: <strong>{wasteBagsReady} bags (~{wasteBagsReady * 8} kg)</strong>
-                  <input
-                    type="range"
-                    min={1}
-                    max={20}
-                    value={wasteBagsReady}
-                    onChange={(e) => setWasteBagsReady(Number(e.target.value))}
-                  />
-                </label>
-              </div>
-              <div className="ciq-grand-box">
-                <span className="ciq-grand-badge ciq-gb-ok">
-                  {wasteBagsReady >= 5 ? "Batch Threshold Met -- Pickup Viable" : "Pool 5+ Bags to Trigger Dispatch"}
-                </span>
-                <div className="ciq-grand-kpi">{(wasteBagsReady * 8 * 9.8).toFixed(0)} g PM2.5 Soot Avoided</div>
-                <p className="ciq-grand-muted">
-                  Prevents {(wasteBagsReady * 8 * 1.45).toFixed(1)} kg CO2e of backyard open-burn smoke.
-                </p>
-                <div className="ciq-grand-row">
-                  <a
-                    href="https://eco-cycle-app-iota.vercel.app/scan"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="ciq-grand-btn ciq-gbtn-green"
-                  >
-                    Scan &amp; Sort in EcoCycle â†—
-                  </a>
-                  <button type="button" onClick={() => goTab("mission")} className="ciq-grand-btn">
-                    UN SDGs Impact
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeRole === "driver" && (
-            <div className="ciq-grand-grid-2">
-              <div className="ciq-grand-box">
-                <h4>Small Agreement: EV Ride-Hail + Shared Street Intel</h4>
-                <p className="ciq-grand-muted">
-                  SmartTransyt electric <em>trotros</em> and Uber/Bolt/Yango EVs already cut fuel and
-                  servicing costs (GHS 650/yr EVCare Pro benchmark). Pairing that with Abossey Okai
-                  triage and ECG outage flags protects daily uptime.
-                </p>
-                <label className="ciq-grand-field">
-                  Daily Ride-Hail Distance: <strong>{dailyKm} km/day</strong>
-                  <input
-                    type="range"
-                    min={80}
-                    max={300}
-                    step={10}
-                    value={dailyKm}
-                    onChange={(e) => setDailyKm(Number(e.target.value))}
-                  />
-                </label>
-              </div>
-              <div className="ciq-grand-box">
-                <span className="ciq-grand-badge ciq-gb-ok">Illustrative Daily EV Margin Edge</span>
-                <div className="ciq-grand-kpi">+GHS {dailySavingsGhs.toFixed(0)} / day over diesel</div>
-                <p className="ciq-grand-muted">
-                  Fuel ~GHS {dieselFuelGhs.toFixed(0)} vs. Charging ~GHS {evChargeGhs.toFixed(0)}.
-                </p>
-                <div className="ciq-grand-row">
-                  <button type="button" onClick={() => setPane("triage")} className="ciq-grand-btn ciq-gbtn-primary">
-                    Open Breakdown Triage
-                  </button>
-                  <button type="button" onClick={() => goTab("map")} className="ciq-grand-btn">
-                    3D Earth &amp; Corridors
-                  </button>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {activeRole === "entrepreneur" && (
-            <div className="ciq-grand-grid-2">
-              <div className="ciq-grand-box">
-                <h4>1. Post-Styrofoam Craftsmanship (Jan 1, 2027 Ban)</h4>
-                <p className="ciq-grand-muted">
-                  EPA&apos;s EPS ban opens immediate demand across chop bars, hostels, and canteens.
-                  Build durable local brands -- properly glazed ceramics, stainless returnable loops,
-                  and unlined agri-fiber packs -- instead of unlabelled melamine bowls that leach into
-                  boiling tomato stew/microwaves and carry zero scrap value.
-                </p>
-                <div className="ciq-grand-row">
-                  <button type="button" onClick={() => goTab("corridors")} className="ciq-grand-btn">
-                    CBAM &amp; Provenance Ledger
-                  </button>
-                </div>
-              </div>
-              <div className="ciq-grand-box">
-                <h4>2. Whole-Chain E-Waste Haulage Integrity</h4>
-                <p className="ciq-grand-muted">
-                  Collecting EV e-waste with a diesel truck undercuts electric mobility gains:
-                </p>
-                <label className="ciq-grand-field">
-                  E-Waste Round-Trip Haul: <strong>{ewasteKm} km</strong>
-                  <input
-                    type="range"
-                    min={10}
-                    max={140}
-                    step={5}
-                    value={ewasteKm}
-                    onChange={(e) => setEwasteKm(Number(e.target.value))}
-                  />
-                </label>
-                <p className="ciq-grand-muted">
-                  Diesel truck: <strong>{(ewasteKm * 0.85).toFixed(1)} kg CO2e</strong> vs. EV van:{" "}
-                  <strong>{(ewasteKm * 0.14).toFixed(1)} kg CO2e</strong> (84% cleaner chain).
-                </p>
-                <button type="button" onClick={() => goTab("csv")} className="ciq-grand-btn ciq-gbtn-primary">
-                  Audit Fleet CSV Offline -&gt;
-                </button>
-              </div>
-            </div>
-          )}
-
-          {activeRole === "policy" && (
-            <div className="ciq-grand-grid-2">
-              <div className="ciq-grand-box">
-                <h4>Strategic Public EV Stations Like State Fuel Forecourts</h4>
-                <p className="ciq-grand-muted">
-                  Co-locating dual CCS2/GB/T chargers and swap bays at public forecourts and transit
-                  anchors -- coordinated across Energy Commission, PURC, ECG/NEDCo, GSA, and EPA --
-                  turns range anxiety into nationwide confidence.
-                </p>
-                <button type="button" onClick={() => goTab("lab")} className="ciq-grand-btn ciq-gbtn-primary">
-                  Open Q-Energic QUBO Station Siting in Lab -&gt;
-                </button>
-              </div>
-              <div className="ciq-grand-box">
-                <h4>Downstream Packaging &amp; Air Surveillance</h4>
-                <p className="ciq-grand-muted">
-                  Zone-aggregated logs detect post-2027 packaging price surcharges, lined-paper
-                  contamination, and calibrated coastal PM2.5 drift without exposing personal identities.
-                </p>
-                <button type="button" onClick={() => goTab("weather")} className="ciq-grand-btn">
-                  Check 4-Model Weather &amp; RH
-                </button>
-              </div>
-            </div>
-          )}
-
-          {activeRole === "researcher" && (
-            <div className="ciq-grand-grid-2">
-              <div className="ciq-grand-box">
-                <h4>QUBO Station Siting &amp; Statistical Calibration</h4>
-                <p className="ciq-grand-muted">
-                  Runs exact Q-Energic station-siting QUBO (GECCO 2026, DOI <code>10.1145/3795101.3814703</code>),
-                  8-qubit routing QAOA, 30-qubit VPP Binary VCA, and Antithetic Monte Carlo coastal RH
-                  calibration -- with 10 free local custom-file evaluation passes.
-                </p>
-                <div className="ciq-grand-row">
-                  <button type="button" onClick={() => goTab("lab")} className="ciq-grand-btn ciq-gbtn-primary">
-                    Open Research Lab -&gt;
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() =>
-                      window.dispatchEvent(new CustomEvent("ciq-open-specs-modal", { detail: { tab: "formats" } }))
-                    }
-                    className="ciq-grand-btn"
-                  >
-                    CSV/QUBO Schemas &amp; 10 Free Passes
-                  </button>
-                </div>
-              </div>
-              <div className="ciq-grand-box">
-                <h4>Open-Data Feedback Loop</h4>
-                <p className="ciq-grand-muted">
-                  Export real missing-parts demand CSVs from Pane 2 and exact QUBO siting JSONs from
-                  the Research Lab to bridge street reality straight into Python, PyMC, FQkit, or Qiskit.
-                </p>
-              </div>
-            </div>
-          )}
         </div>
       )}
+
+      <footer className="ciq-ev-footer">{t.offlineNotice}</footer>
     </section>
   );
 }

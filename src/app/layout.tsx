@@ -2,6 +2,7 @@ import NewUserOnboarding from "@/components/NewUserOnboarding";
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "../styles/carboniq-shell-fix.css";
+import "@/styles/carboniq-ev-ops-375.css";
 import "../styles/carboniq-apple-pro.css";
 import CarbonIQTabbedWorkspace from "@/components/CarbonIQTabbedWorkspace";
 

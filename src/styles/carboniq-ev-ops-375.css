@@ -1,0 +1,614 @@
+/* ============================================================================
+   carboniq-ev-ops-375.css
+   Append to src/styles/carboniq-shell-fix.css (or import last in layout.tsx)
+   Guarantees:
+     - Zero horizontal overflow down to 320px / 375px viewports
+     - >= 44px WCAG 2.1 AA touch targets across all tabs, pills & checkboxes
+     - Logical CSS properties for automatic Arabic (dir="rtl") mirroring
+     - Theme-aware light/dark Ceramic-Titanium contrast (90 / 9 / 1 ratio)
+   ============================================================================ */
+
+.ciq-ev-ops-root {
+  --ev-bg: var(--ciq-surface-card, #ffffff);
+  --ev-subtle: var(--ciq-canvas-tint, #f5f5f7);
+  --ev-border: var(--ciq-soft-border, #d1d5db);
+  --ev-ink: var(--ciq-ink-dark, #1d1d1f);
+  --ev-muted: var(--ciq-muted-text, #4b5563);
+  --ev-forest: var(--ciq-deep-forest, #193b33);
+  --ev-emerald: var(--ciq-eco-emerald, #15803d);
+  --ev-cobalt: #0b4f8a;
+  --ev-danger: #b91c1c;
+  --ev-danger-bg: #fef2f2;
+  --ev-lane-a-bg: #ecfdf5;
+  --ev-lane-b-bg: #fef2f2;
+
+  background: var(--ev-bg);
+  color: var(--ev-ink);
+  border: 1px solid var(--ev-border);
+  border-radius: 14px;
+  padding: 1rem;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .ciq-ev-ops-root {
+    --ev-bg: #121716;
+    --ev-subtle: #1a2320;
+    --ev-border: #2c3c36;
+    --ev-ink: #f3f6f4;
+    --ev-muted: #a6b7b0;
+    --ev-forest: #245749;
+    --ev-emerald: #22c55e;
+    --ev-danger: #f87171;
+    --ev-danger-bg: #2a1414;
+    --ev-lane-a-bg: #11291e;
+    --ev-lane-b-bg: #2a1414;
+  }
+}
+
+[data-theme="dark"] .ciq-ev-ops-root {
+  --ev-bg: #121716;
+  --ev-subtle: #1a2320;
+  --ev-border: #2c3c36;
+  --ev-ink: #f3f6f4;
+  --ev-muted: #a6b7b0;
+  --ev-forest: #245749;
+  --ev-emerald: #22c55e;
+  --ev-danger: #f87171;
+  --ev-danger-bg: #2a1414;
+  --ev-lane-a-bg: #11291e;
+  --ev-lane-b-bg: #2a1414;
+}
+
+.ciq-ev-ops-root *,
+.ciq-ev-ops-root *::before,
+.ciq-ev-ops-root *::after {
+  box-sizing: border-box;
+  min-width: 0;
+}
+
+.ciq-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Header & Vehicle Selector */
+.ciq-ev-header {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.875rem;
+  border-bottom: 1px solid var(--ev-border);
+  padding-bottom: 0.875rem;
+}
+
+@media (min-width: 768px) {
+  .ciq-ev-header {
+    grid-template-columns: 1.35fr 1fr;
+    align-items: start;
+  }
+}
+
+.ciq-ev-badge {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 0.22rem 0.65rem;
+  border-radius: 9999px;
+  background: var(--ev-subtle);
+  border: 1px solid var(--ev-border);
+  color: var(--ev-forest);
+}
+
+.ciq-ev-title {
+  margin: 0.45rem 0 0.25rem;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.ciq-ev-subtitle,
+.ciq-ev-muted {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: var(--ev-muted);
+  overflow-wrap: anywhere;
+}
+
+.ciq-ev-vehicle-box {
+  background: var(--ev-subtle);
+  border: 1px solid var(--ev-border);
+  border-radius: 10px;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ciq-ev-field-label {
+  display: block;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--ev-muted);
+}
+
+.ciq-ev-select,
+.ciq-ev-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--ev-border);
+  background: var(--ev-bg);
+  color: var(--ev-ink);
+  font-size: 0.9rem;
+}
+
+.ciq-ev-vehicle-specs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.25rem 0 0;
+}
+
+@media (max-width: 400px) {
+  .ciq-ev-vehicle-specs {
+    grid-template-columns: 1fr;
+  }
+}
+
+.ciq-ev-vehicle-specs dt {
+  font-size: 0.68rem;
+  color: var(--ev-muted);
+}
+
+.ciq-ev-vehicle-specs dd {
+  margin: 0.1rem 0 0;
+  font-size: 0.78rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+/* ISO 26514 DANGER Banner */
+.ciq-ev-danger-box {
+  background: var(--ev-danger-bg);
+  border: 1px solid var(--ev-danger);
+  border-inline-start-width: 4px;
+  border-radius: 10px;
+  padding: 0.85rem;
+}
+
+.ciq-ev-danger-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ciq-ev-danger-title {
+  font-size: 0.85rem;
+  color: var(--ev-danger);
+  line-height: 1.35;
+}
+
+.ciq-ev-danger-toggle {
+  min-height: 44px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--ev-danger);
+  background: transparent;
+  color: var(--ev-danger);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ciq-ev-danger-grid {
+  margin-top: 0.75rem;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 768px) {
+  .ciq-ev-danger-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.ciq-ev-danger-item h3 {
+  margin: 0 0 0.2rem;
+  font-size: 0.82rem;
+  color: var(--ev-danger);
+}
+
+.ciq-ev-danger-item p {
+  margin: 0;
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+/* Horizontal Scroll-Safe Tabs (>=44px touch targets) */
+.ciq-ev-tabs {
+  display: flex;
+  gap: 0.45rem;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 0.25rem;
+  scrollbar-width: thin;
+}
+
+.ciq-ev-tab {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 0.5rem 0.9rem;
+  border-radius: 9999px;
+  border: 1px solid var(--ev-border);
+  background: var(--ev-subtle);
+  color: var(--ev-ink);
+  font-size: 0.82rem;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.ciq-ev-tab-active {
+  background: var(--ev-forest);
+  border-color: var(--ev-forest);
+  color: #ffffff;
+}
+
+/* Panels & Triage Cards */
+.ciq-ev-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.ciq-ev-section-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ciq-ev-symptom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.55rem;
+}
+
+@media (min-width: 640px) {
+  .ciq-ev-symptom-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ciq-ev-symptom-btn {
+  min-height: 48px;
+  width: 100%;
+  padding: 0.65rem 0.75rem;
+  border-radius: 10px;
+  border: 1px solid var(--ev-border);
+  background: var(--ev-subtle);
+  color: var(--ev-ink);
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  text-align: start;
+  cursor: pointer;
+}
+
+.ciq-ev-symptom-btn.is-selected {
+  border-color: var(--ev-forest);
+  box-shadow: inset 0 0 0 1px var(--ev-forest);
+  background: var(--ev-bg);
+}
+
+.ciq-ev-symptom-text {
+  font-size: 0.83rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.ciq-ev-lane-chip {
+  flex: 0 0 auto;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 0.2rem 0.5rem;
+  border-radius: 6px;
+}
+
+.ciq-pill-lane-a {
+  background: var(--ev-lane-a-bg);
+  color: var(--ev-emerald);
+  border: 1px solid var(--ev-emerald);
+}
+
+.ciq-pill-lane-b {
+  background: var(--ev-lane-b-bg);
+  color: var(--ev-danger);
+  border: 1px solid var(--ev-danger);
+}
+
+.ciq-ev-verdict {
+  border-radius: 10px;
+  padding: 0.9rem;
+  border: 1px solid var(--ev-border);
+  border-inline-start-width: 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.ciq-ev-verdict-a {
+  background: var(--ev-lane-a-bg);
+  border-color: var(--ev-emerald);
+}
+
+.ciq-ev-verdict-b {
+  background: var(--ev-lane-b-bg);
+  border-color: var(--ev-danger);
+}
+
+.ciq-ev-verdict-badge {
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.ciq-ev-verdict-route {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.ciq-ev-verdict-body {
+  margin: 0;
+  font-size: 0.84rem;
+  line-height: 1.45;
+}
+
+/* Buttons */
+.ciq-ev-primary-btn,
+.ciq-ev-secondary-btn,
+.ciq-ev-filter-pill,
+.ciq-ev-remove-btn {
+  min-height: 44px;
+  padding: 0.55rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.84rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ciq-ev-primary-btn {
+  border: none;
+  background: var(--ev-forest);
+  color: #ffffff;
+  width: 100%;
+}
+
+@media (min-width: 640px) {
+  .ciq-ev-primary-btn {
+    width: auto;
+    align-self: flex-start;
+  }
+}
+
+.ciq-ev-secondary-btn {
+  border: 1px solid var(--ev-border);
+  background: var(--ev-subtle);
+  color: var(--ev-ink);
+}
+
+/* Checklist */
+.ciq-ev-checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.ciq-ev-check-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.65rem;
+  min-height: 44px;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--ev-border);
+  background: var(--ev-subtle);
+  font-size: 0.84rem;
+  line-height: 1.4;
+  cursor: pointer;
+}
+
+.ciq-ev-checkbox {
+  width: 20px;
+  height: 20px;
+  margin-top: 2px;
+  flex: 0 0 auto;
+  accent-color: var(--ev-forest);
+}
+
+.ciq-ev-row-between {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+}
+
+.ciq-ev-progress-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.25rem 0.6rem;
+  border-radius: 9999px;
+  background: var(--ev-subtle);
+  border: 1px solid var(--ev-border);
+}
+
+/* Parts Ledger */
+.ciq-ev-ledger-form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  background: var(--ev-subtle);
+  border: 1px solid var(--ev-border);
+  border-radius: 10px;
+  padding: 0.8rem;
+}
+
+.ciq-ev-form-row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .ciq-ev-form-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ciq-ev-ledger-list,
+.ciq-ev-infra-grid,
+.ciq-ev-compact-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.65rem;
+}
+
+@media (min-width: 640px) {
+  .ciq-ev-infra-grid,
+  .ciq-ev-compact-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.ciq-ev-ledger-card,
+.ciq-ev-infra-card,
+.ciq-ev-compact-card {
+  border: 1px solid var(--ev-border);
+  border-radius: 10px;
+  background: var(--ev-subtle);
+  padding: 0.8rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.ciq-ev-ledger-name,
+.ciq-ev-infra-head h4,
+.ciq-ev-compact-card h4 {
+  margin: 0;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.ciq-ev-compact-card p {
+  margin: 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--ev-muted);
+}
+
+.ciq-ev-uuid {
+  font-size: 0.72rem;
+  color: var(--ev-muted);
+  word-break: break-all;
+}
+
+.ciq-ev-ledger-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--ev-muted);
+}
+
+.ciq-ev-remove-btn {
+  margin-inline-start: auto;
+  border: 1px solid var(--ev-danger);
+  background: transparent;
+  color: var(--ev-danger);
+  font-size: 0.75rem;
+}
+
+/* Chargers & Rail */
+.ciq-ev-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+}
+
+.ciq-ev-filter-pill {
+  border: 1px solid var(--ev-border);
+  background: var(--ev-subtle);
+  color: var(--ev-ink);
+  border-radius: 9999px;
+}
+
+.ciq-ev-filter-pill.is-active {
+  background: var(--ev-cobalt);
+  border-color: var(--ev-cobalt);
+  color: #ffffff;
+}
+
+.ciq-ev-rail-banner {
+  margin: 0;
+  padding: 0.65rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--ev-border);
+  border-inline-start: 4px solid var(--ev-forest);
+  background: var(--ev-subtle);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.ciq-ev-infra-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem;
+}
+
+.ciq-ev-spec-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--ev-emerald);
+}
+
+.ciq-ev-map-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--ev-cobalt);
+  text-decoration: none;
+}
+
+.ciq-ev-empty {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--ev-muted);
+  font-style: italic;
+}
+
+.ciq-ev-footer {
+  border-top: 1px solid var(--ev-border);
+  padding-top: 0.65rem;
+  font-size: 0.76rem;
+  color: var(--ev-muted);
+}
