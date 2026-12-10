@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useShellI18n } from "@/lib/i18nShell";
 
 const MODE_STORAGE_KEY = "ciq_light_dark_mode_v1";
 
@@ -8,6 +9,7 @@ function applyGlobalMode(mode: "light" | "dark") {
   if (typeof document === "undefined") return;
   const root = document.documentElement;
   root.setAttribute("data-ciq-mode", mode);
+  root.setAttribute("data-theme", mode);
   root.setAttribute("data-ciq-theme", mode === "light" ? "harmattan" : "obsidian");
   root.classList.toggle("dark", mode === "dark");
 
@@ -18,6 +20,7 @@ function applyGlobalMode(mode: "light" | "dark") {
 }
 
 export default function CarbonIQThemeToggle() {
+  const { t } = useShellI18n();
   const [mode, setMode] = useState<"light" | "dark">("dark");
 
   useEffect(() => {
@@ -52,16 +55,18 @@ export default function CarbonIQThemeToggle() {
     window.dispatchEvent(new CustomEvent("ciq-mode-change", { detail: { mode: next } }));
   };
 
+  const label = mode === "dark" ? t.themeSwitchLight : t.themeSwitchDark;
+
   return (
     <button
       type="button"
       onClick={toggle}
       className="ciq-inline-btn ciq-theme-toggle-btn"
-      aria-label={mode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-      title={mode === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+      aria-label={label}
+      title={label}
     >
-      <span aria-hidden="true">{mode === "dark" ? "☀" : "☾"}</span>
-      <span>{mode === "dark" ? "Light" : "Dark"}</span>
+      <span aria-hidden="true">{mode === "dark" ? "\u2600" : "\u263E"}</span>
+      <span>{mode === "dark" ? t.themeLight : t.themeDark}</span>
     </button>
   );
 }

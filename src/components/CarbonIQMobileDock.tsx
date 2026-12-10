@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from "react";
 import CarbonIQTabIcon from "./CarbonIQTabIcons";
+import { useShellI18n, type ShellMessages } from "@/lib/i18nShell";
 
 export type UnifiedMobileTabId =
   | "home"
@@ -12,23 +13,23 @@ export type UnifiedMobileTabId =
   | "corridors"
   | "mission";
 
-interface DockTabItem {
+interface DockTabSpec {
   id: UnifiedMobileTabId;
-  label: string;
-  fullTitle: string;
+  labelKey: keyof ShellMessages;
+  titleKey: keyof ShellMessages;
 }
 
-const UNIFIED_TABS: DockTabItem[] = [
-  { id: "home", label: "Home", fullTitle: "Home Dashboard & EcoCycle Directory" },
-  { id: "map", label: "Earth", fullTitle: "3D Earth Globe & Z22 Map" },
-  { id: "csv", label: "CSV", fullTitle: "Worldwide CSV Audit Studio" },
-  { id: "lab", label: "Lab", fullTitle: "Climate Science, QUBO & Monte Carlo Lab" },
-  { id: "weather", label: "Weather", fullTitle: "4-Model Weather Engine" },
-  { id: "corridors", label: "CBAM", fullTitle: "Global CBAM & Corridor Ledger" },
-  { id: "mission", label: "SDGs", fullTitle: "UN SDGs & Policy Mission" },
+const UNIFIED_TABS: readonly DockTabSpec[] = [
+  { id: "home", labelKey: "dockHome", titleKey: "dockHomeTitle" },
+  { id: "map", labelKey: "dockMap", titleKey: "dockMapTitle" },
+  { id: "csv", labelKey: "dockCsv", titleKey: "dockCsvTitle" },
+  { id: "lab", labelKey: "dockLab", titleKey: "dockLabTitle" },
+  { id: "weather", labelKey: "dockWeather", titleKey: "dockWeatherTitle" },
+  { id: "corridors", labelKey: "dockCorridors", titleKey: "dockCorridorsTitle" },
+  { id: "mission", labelKey: "dockMission", titleKey: "dockMissionTitle" },
 ];
 
-interface CarbonIQMobileDockProps {
+export interface CarbonIQMobileDockProps {
   activeTab: string;
   onSelect: (tab: UnifiedMobileTabId) => void;
 }
@@ -37,9 +38,9 @@ export default function CarbonIQMobileDock({
   activeTab,
   onSelect,
 }: CarbonIQMobileDockProps) {
+  const { dir, t } = useShellI18n();
   const activeBtnRef = useRef<HTMLButtonElement | null>(null);
 
-  // Keep active tab centered inside the swipeable mobile dock
   useEffect(() => {
     if (activeBtnRef.current) {
       activeBtnRef.current.scrollIntoView({
@@ -50,7 +51,6 @@ export default function CarbonIQMobileDock({
     }
   }, [activeTab]);
 
-  // Safely hide any legacy fixed-bottom "Street | Travel | Vault | Labs" bar from older page shells
   useEffect(() => {
     const tagLegacyBars = () => {
       const candidates = document.querySelectorAll<HTMLElement>("nav, div, footer");
@@ -84,8 +84,9 @@ export default function CarbonIQMobileDock({
 
   return (
     <nav
+      dir={dir}
       className="ciq-unified-mobile-dock"
-      aria-label="CarbonIQ 7-tab mobile navigation"
+      aria-label={t.dockAria}
     >
       <div className="ciq-unified-dock-track">
         {UNIFIED_TABS.map((tab) => {
@@ -98,14 +99,14 @@ export default function CarbonIQMobileDock({
               data-tab={tab.id}
               data-active={isActive ? "true" : "false"}
               aria-current={isActive ? "page" : undefined}
-              title={tab.fullTitle}
+              title={t[tab.titleKey]}
               onClick={() => handleTap(tab.id)}
               className="ciq-unified-dock-btn"
             >
               <span className="ciq-tab-medallion ciq-dock-medallion">
                 <CarbonIQTabIcon id={tab.id} size={17} />
               </span>
-              <span className="ciq-dock-label">{tab.label}</span>
+              <span className="ciq-dock-label">{t[tab.labelKey]}</span>
             </button>
           );
         })}

@@ -37,7 +37,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .ciq-ev-ops-root {
+  :root:not([data-theme="light"]):not([data-ciq-mode="light"]) .ciq-ev-ops-root {
     --ev-bg: #121716;
     --ev-subtle: #1a2320;
     --ev-border: #2c3c36;
@@ -52,7 +52,9 @@
   }
 }
 
-[data-theme="dark"] .ciq-ev-ops-root {
+[data-theme="dark"] .ciq-ev-ops-root,
+[data-ciq-mode="dark"] .ciq-ev-ops-root,
+.dark .ciq-ev-ops-root {
   --ev-bg: #121716;
   --ev-subtle: #1a2320;
   --ev-border: #2c3c36;

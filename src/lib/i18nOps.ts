@@ -120,6 +120,32 @@ export interface OpsMessages {
   sitingHeadroom: string;
   sitingDownload: string;
   offlineNotice: string;
+  sitingBadge: string;
+  sitingTitle: string;
+  sitingSubtitle: string;
+  sitingExportBtn: string;
+  sitingStationsLabel: string;
+  sitingFeederCapLabel: string;
+  sitingFeederUnit: string;
+  sitingEquityLabel: string;
+  sitingPatternTitle: string;
+  sitingScoreWord: string;
+  sitingAcrossWord: string;
+  sitingCandidatesWord: string;
+  sitingHubsTitle: string;
+  sitingHubsWord: string;
+  sitingDemandCovered: string;
+  sitingFeederStatusTitle: string;
+  sitingUpgradeNeeded: string;
+  sitingWithinLimits: string;
+  sitingColNode: string;
+  sitingColLocation: string;
+  sitingColFeeder: string;
+  sitingColRating: string;
+  sitingColDemandEquity: string;
+  sitingColStatus: string;
+  sitingStatusSelected: string;
+  sitingStatusDeferred: string;
 }
 
 export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
@@ -211,7 +237,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Deferred Nodes",
     "sitingHeadroom": "Feeder Headroom Verified",
     "sitingDownload": "Download QUBO Siting Plan (.json)",
-    "offlineNotice": "Zero-signal ready: checklist and parts ledger persist locally without internet."
+    "offlineNotice": "Zero-signal ready: checklist and parts ledger persist locally without internet.",
+    "sitingBadge": "Station & Feeder Capacity Planner",
+    "sitingTitle": "Public EV Charging & Swap Hub Siting (Greater Accra)",
+    "sitingSubtitle": "Evaluates candidate charging and battery-swap locations against feeder headroom limits and corridor coverage weights.",
+    "sitingExportBtn": "Export Plan (.json)",
+    "sitingStationsLabel": "Stations to Deploy",
+    "sitingFeederCapLabel": "Feeder Headroom Cap",
+    "sitingFeederUnit": "kW/feeder",
+    "sitingEquityLabel": "Corridor Equity Weight",
+    "sitingPatternTitle": "Selection Pattern",
+    "sitingScoreWord": "Score",
+    "sitingAcrossWord": "across",
+    "sitingCandidatesWord": "candidates",
+    "sitingHubsTitle": "Selected Hubs & Peak Draw",
+    "sitingHubsWord": "Hubs",
+    "sitingDemandCovered": "Demand covered",
+    "sitingFeederStatusTitle": "Feeder Capacity Status",
+    "sitingUpgradeNeeded": "Headroom Upgrade Needed",
+    "sitingWithinLimits": "Within Feeder Limits",
+    "sitingColNode": "Node",
+    "sitingColLocation": "Candidate Location",
+    "sitingColFeeder": "Feeder",
+    "sitingColRating": "Rating & Connectors",
+    "sitingColDemandEquity": "Demand / Equity",
+    "sitingColStatus": "Status",
+    "sitingStatusSelected": "Selected",
+    "sitingStatusDeferred": "Deferred"
   },
   "fr": {
     "hubBadge": "WP1 Operations VE Terrain-Politique",
@@ -301,7 +353,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Sites differes",
     "sitingHeadroom": "Marge transformateur verifiee",
     "sitingDownload": "Telecharger le plan QUBO (.json)",
-    "offlineNotice": "Pret sans reseau : la liste de controle et le registre restent enregistres localement."
+    "offlineNotice": "Pret sans reseau : la liste de controle et le registre restent enregistres localement.",
+    "sitingBadge": "Planificateur Bornes & Capacite Reseau",
+    "sitingTitle": "Implantation de Bornes et Hubs d'Echange VE (Grand Accra)",
+    "sitingSubtitle": "Evalue les sites candidats de recharge et d'echange de batteries selon les limites de marge des departements et la couverture des corridors.",
+    "sitingExportBtn": "Exporter le plan (.json)",
+    "sitingStationsLabel": "Stations a deployer",
+    "sitingFeederCapLabel": "Plafond marge depart",
+    "sitingFeederUnit": "kW/depart",
+    "sitingEquityLabel": "Poids equite corridor",
+    "sitingPatternTitle": "Motif de selection",
+    "sitingScoreWord": "Score",
+    "sitingAcrossWord": "sur",
+    "sitingCandidatesWord": "candidats",
+    "sitingHubsTitle": "Hubs choisis & Appel de pointe",
+    "sitingHubsWord": "Hubs",
+    "sitingDemandCovered": "Demande couverte",
+    "sitingFeederStatusTitle": "Etat capacite reseau",
+    "sitingUpgradeNeeded": "Renforcement requis",
+    "sitingWithinLimits": "Dans les limites",
+    "sitingColNode": "Noeud",
+    "sitingColLocation": "Site candidat",
+    "sitingColFeeder": "Depart",
+    "sitingColRating": "Puissance & Connecteurs",
+    "sitingColDemandEquity": "Demande / Equite",
+    "sitingColStatus": "Statut",
+    "sitingStatusSelected": "Selectionne",
+    "sitingStatusDeferred": "Differe"
   },
   "es": {
     "hubBadge": "WP1 Operaciones VE Campo-Politica",
@@ -391,7 +469,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Nodos diferidos",
     "sitingHeadroom": "Margen de alimentador verificado",
     "sitingDownload": "Descargar plan QUBO (.json)",
-    "offlineNotice": "Listo sin senal: la lista de seguridad y el registro se guardan localmente."
+    "offlineNotice": "Listo sin senal: la lista de seguridad y el registro se guardan localmente.",
+    "sitingBadge": "Planificador de Estaciones y Capacidad",
+    "sitingTitle": "Ubicacion de Carga Publica e Intercambio VE (Gran Accra)",
+    "sitingSubtitle": "Evalua ubicaciones candidatas de carga e intercambio de baterias frente a los limites de margen del alimentador y pesos de cobertura.",
+    "sitingExportBtn": "Exportar plan (.json)",
+    "sitingStationsLabel": "Estaciones a desplegar",
+    "sitingFeederCapLabel": "Tope de margen alimentador",
+    "sitingFeederUnit": "kW/alimentador",
+    "sitingEquityLabel": "Peso de equidad del corredor",
+    "sitingPatternTitle": "Patron de seleccion",
+    "sitingScoreWord": "Puntaje",
+    "sitingAcrossWord": "entre",
+    "sitingCandidatesWord": "candidatos",
+    "sitingHubsTitle": "Hubs elegidos y Demanda pico",
+    "sitingHubsWord": "Hubs",
+    "sitingDemandCovered": "Demanda cubierta",
+    "sitingFeederStatusTitle": "Estado de capacidad del alimentador",
+    "sitingUpgradeNeeded": "Requiere ampliacion",
+    "sitingWithinLimits": "Dentro de los limites",
+    "sitingColNode": "Nodo",
+    "sitingColLocation": "Ubicacion candidata",
+    "sitingColFeeder": "Alimentador",
+    "sitingColRating": "Potencia y Conectores",
+    "sitingColDemandEquity": "Demanda / Equidad",
+    "sitingColStatus": "Estado",
+    "sitingStatusSelected": "Seleccionado",
+    "sitingStatusDeferred": "Diferido"
   },
   "ar": {
     "hubBadge": "WP1 \u0639\u0645\u0644\u064a\u0627\u062a \u0627\u0644\u0645\u0631\u0643\u0628\u0627\u062a \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064a\u0629 \u0641\u064a \u0623\u0643\u0631\u0627",
@@ -481,7 +585,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "\u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u0645\u0624\u062c\u0644\u0629",
     "sitingHeadroom": "\u0627\u0644\u062a\u062d\u0642\u0642 \u0645\u0646 \u0647\u0627\u0645\u0634 \u0633\u0639\u0629 \u0627\u0644\u0645\u063a\u0630\u064a",
     "sitingDownload": "\u062a\u0646\u0632\u064a\u0644 \u062e\u0637\u0629 QUBO (.json)",
-    "offlineNotice": "\u062c\u0627\u0647\u0632 \u062f\u0648\u0646 \u0625\u0634\u0627\u0631\u0629: \u062a\u064f\u062d\u0641\u0638 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0633\u0644\u0627\u0645\u0629 \u0648\u0633\u062c\u0644 \u0627\u0644\u0642\u0637\u0639 \u0645\u062d\u0644\u064a\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632."
+    "offlineNotice": "\u062c\u0627\u0647\u0632 \u062f\u0648\u0646 \u0625\u0634\u0627\u0631\u0629: \u062a\u064f\u062d\u0641\u0638 \u0642\u0627\u0626\u0645\u0629 \u0627\u0644\u0633\u0644\u0627\u0645\u0629 \u0648\u0633\u062c\u0644 \u0627\u0644\u0642\u0637\u0639 \u0645\u062d\u0644\u064a\u0627\u064b \u0639\u0644\u0649 \u0627\u0644\u062c\u0647\u0627\u0632.",
+    "sitingBadge": "\u0645\u062e\u0637\u0637 \u0627\u0644\u0645\u062d\u0637\u0627\u062a \u0648\u0633\u0639\u0629 \u0627\u0644\u0645\u063a\u0630\u064a\u0627\u062a",
+    "sitingTitle": "\u062a\u062d\u062f\u064a\u062f \u0645\u0648\u0627\u0642\u0639 \u0634\u062d\u0646 \u0648\u062a\u0628\u062f\u064a\u0644 \u0628\u0637\u0627\u0631\u064a\u0627\u062a \u0627\u0644\u0645\u0631\u0643\u0628\u0627\u062a \u0627\u0644\u0643\u0647\u0631\u0628\u0627\u0626\u064a\u0629 (Greater Accra)",
+    "sitingSubtitle": "\u064a\u0642\u064a\u0651\u0645 \u0627\u0644\u0645\u0648\u0627\u0642\u0639 \u0627\u0644\u0645\u0631\u0634\u062d\u0629 \u0644\u0644\u0634\u062d\u0646 \u0648\u062a\u0628\u062f\u064a\u0644 \u0627\u0644\u0628\u0637\u0627\u0631\u064a\u0627\u062a \u0648\u0641\u0642 \u062d\u062f\u0648\u062f \u0647\u0627\u0645\u0634 \u0633\u0639\u0629 \u0627\u0644\u0645\u063a\u0630\u064a\u0627\u062a \u0648\u0623\u0648\u0632\u0627\u0646 \u062a\u063a\u0637\u064a\u0629 \u0627\u0644\u0645\u0645\u0631\u0627\u062a.",
+    "sitingExportBtn": "\u062a\u0635\u062f\u064a\u0631 \u0627\u0644\u062e\u0637\u0629 (.json)",
+    "sitingStationsLabel": "\u0627\u0644\u0645\u062d\u0637\u0627\u062a \u0627\u0644\u0645\u0637\u0644\u0648\u0628 \u0646\u0634\u0631\u0647\u0627",
+    "sitingFeederCapLabel": "\u062d\u062f \u0647\u0627\u0645\u0634 \u0627\u0644\u0645\u063a\u0630\u064a",
+    "sitingFeederUnit": "kW/\u0645\u063a\u0630\u064a",
+    "sitingEquityLabel": "\u0648\u0632\u0646 \u0639\u062f\u0627\u0644\u0629 \u0627\u0644\u0645\u0645\u0631",
+    "sitingPatternTitle": "\u0646\u0645\u0637 \u0627\u0644\u0627\u062e\u062a\u064a\u0627\u0631",
+    "sitingScoreWord": "\u0627\u0644\u0646\u062a\u064a\u062c\u0629",
+    "sitingAcrossWord": "\u0639\u0628\u0631",
+    "sitingCandidatesWord": "\u0645\u0631\u0634\u062d\u064a\u0646",
+    "sitingHubsTitle": "\u0627\u0644\u0645\u062d\u0627\u0648\u0631 \u0627\u0644\u0645\u062e\u062a\u0627\u0631\u0629 \u0648\u062d\u0645\u0644 \u0627\u0644\u0630\u0631\u0648\u0629",
+    "sitingHubsWord": "\u0645\u062d\u0627\u0648\u0631",
+    "sitingDemandCovered": "\u0627\u0644\u0637\u0644\u0628 \u0627\u0644\u0645\u063a\u0637\u0649",
+    "sitingFeederStatusTitle": "\u062d\u0627\u0644\u0629 \u0633\u0639\u0629 \u0627\u0644\u0645\u063a\u0630\u064a",
+    "sitingUpgradeNeeded": "\u064a\u0644\u0632\u0645 \u062a\u0631\u0642\u064a\u0629 \u0627\u0644\u0633\u0639\u0629",
+    "sitingWithinLimits": "\u0636\u0645\u0646 \u062d\u062f\u0648\u062f \u0627\u0644\u0645\u063a\u0630\u064a",
+    "sitingColNode": "\u0627\u0644\u0639\u0642\u062f\u0629",
+    "sitingColLocation": "\u0627\u0644\u0645\u0648\u0642\u0639 \u0627\u0644\u0645\u0631\u0634\u062d",
+    "sitingColFeeder": "\u0627\u0644\u0645\u063a\u0630\u064a",
+    "sitingColRating": "\u0627\u0644\u0642\u062f\u0631\u0629 \u0648\u0627\u0644\u0645\u0642\u0627\u0628\u0633",
+    "sitingColDemandEquity": "\u0627\u0644\u0637\u0644\u0628 / \u0627\u0644\u0639\u062f\u0627\u0644\u0629",
+    "sitingColStatus": "\u0627\u0644\u062d\u0627\u0644\u0629",
+    "sitingStatusSelected": "\u0645\u062e\u062a\u0627\u0631",
+    "sitingStatusDeferred": "\u0645\u0624\u062c\u0644"
   },
   "tw": {
     "hubBadge": "WP1 EV Adwumay\u025b ne Mmara Nkitahodi",
@@ -571,7 +701,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Bea a W\u0254atu Ahy\u025b Da",
     "sitingHeadroom": "Feeder Aho\u0254den Ho Adanse\u025b",
     "sitingDownload": "Twe QUBO Plan (.json)",
-    "offlineNotice": "\u0190y\u025b adwuma a internet nni h\u0254: ahobamm\u0254 nkrataa ne nne\u025bma nwoma sie w\u0254 fon so."
+    "offlineNotice": "\u0190y\u025b adwuma a internet nni h\u0254: ahobamm\u0254 nkrataa ne nne\u025bma nwoma sie w\u0254 fon so.",
+    "sitingBadge": "EV Bea ne Anyinam Aho\u0254den Nhyehy\u025be",
+    "sitingTitle": "EV Charging ne Swap Bea Nhyehy\u025be (Greater Accra)",
+    "sitingSubtitle": "Hw\u025b charging ne batiri swap bea a w\u0254b\u025btumi apaw w\u0254 feeder aho\u0254den ahye\u025b ne kwan so ky\u025bfaa mu.",
+    "sitingExportBtn": "Yi Nhyehy\u025be (.json)",
+    "sitingStationsLabel": "Bea a W\u0254b\u025bsi",
+    "sitingFeederCapLabel": "Feeder Aho\u0254den Ahye\u025b",
+    "sitingFeederUnit": "kW/feeder",
+    "sitingEquityLabel": "Kwan So P\u025bp\u025b\u025bp\u025b Mu Duru",
+    "sitingPatternTitle": "Mpawee Nhyehy\u025be",
+    "sitingScoreWord": "Nkontaa",
+    "sitingAcrossWord": "w\u0254",
+    "sitingCandidatesWord": "bea",
+    "sitingHubsTitle": "Bea a W\u0254ayi & Peak Draw",
+    "sitingHubsWord": "Bea",
+    "sitingDemandCovered": "Ahiade\u025b a w\u0254aduru so",
+    "sitingFeederStatusTitle": "Feeder Aho\u0254den Tebea",
+    "sitingUpgradeNeeded": "Aho\u0254den Nk\u0254so\u0254 Hia",
+    "sitingWithinLimits": "\u0190w\u0254 Ahye\u025b Mu",
+    "sitingColNode": "Node",
+    "sitingColLocation": "Bea Din",
+    "sitingColFeeder": "Feeder",
+    "sitingColRating": "Aho\u0254den & Pl\u0254g",
+    "sitingColDemandEquity": "Ahiade\u025b / P\u025bp\u025b\u025bp\u025b",
+    "sitingColStatus": "Tebea",
+    "sitingStatusSelected": "W\u0254ayi",
+    "sitingStatusDeferred": "W\u0254atu Ahy\u025b Da"
   },
   "yo": {
     "hubBadge": "WP1 Is\u1eb9 EV ni Accra",
@@ -661,7 +817,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Aw\u1ecdn Aaye Ti A Sun Siwaju",
     "sitingHeadroom": "Aaye Agbara Ti Daju",
     "sitingDownload": "Gba Eto QUBO (.json)",
-    "offlineNotice": "\u1e62etan laisi ifihan agbara: atok\u1ecd aabo ati iwe \u1eb9ya wa ni fipam\u1ecd lori \u1eb9r\u1ecd."
+    "offlineNotice": "\u1e62etan laisi ifihan agbara: atok\u1ecd aabo ati iwe \u1eb9ya wa ni fipam\u1ecd lori \u1eb9r\u1ecd.",
+    "sitingBadge": "Olu\u1e63eto Ibudo Gbigba ati Agbara",
+    "sitingTitle": "Yiyan Ibudo Gbigba ati Paar\u1ecd Batiri EV (Greater Accra)",
+    "sitingSubtitle": "\u1e62ay\u1eb9wo aw\u1ecdn ibi gbigba agbara ti a daba lodi si opin agbara feeder ati iw\u1ecdn ibora opopona.",
+    "sitingExportBtn": "Gbe Eto Jade (.json)",
+    "sitingStationsLabel": "Aw\u1ecdn Ibudo Lati \u1e62eto",
+    "sitingFeederCapLabel": "Opin Agbara Feeder",
+    "sitingFeederUnit": "kW/feeder",
+    "sitingEquityLabel": "Iw\u1ecdn Idogba Opopona",
+    "sitingPatternTitle": "Ilana Yiyan",
+    "sitingScoreWord": "Dimegilio",
+    "sitingAcrossWord": "laarin",
+    "sitingCandidatesWord": "aw\u1ecdn yiyan",
+    "sitingHubsTitle": "Aw\u1ecdn Ibudo Ti A Yan & Agbara Giga",
+    "sitingHubsWord": "Ibudo",
+    "sitingDemandCovered": "Ibeere ti a bo",
+    "sitingFeederStatusTitle": "Ipo Agbara Feeder",
+    "sitingUpgradeNeeded": "Igbesoke Agbara Nilo",
+    "sitingWithinLimits": "Laarin Opin Feeder",
+    "sitingColNode": "Node",
+    "sitingColLocation": "Ibi Ti A Daba",
+    "sitingColFeeder": "Feeder",
+    "sitingColRating": "Agbara & Asop\u1ecd",
+    "sitingColDemandEquity": "Ibeere / Idogba",
+    "sitingColStatus": "Ipo",
+    "sitingStatusSelected": "Ti Yan",
+    "sitingStatusDeferred": "Ti Sun Siwaju"
   },
   "ha": {
     "hubBadge": "WP1 Ayyukan Motocin Lantarki na Accra",
@@ -751,7 +933,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Wuraren da Aka Dage",
     "sitingHeadroom": "An Tabbatar da Karfin Wuta",
     "sitingDownload": "Sauke Tsarin QUBO (.json)",
-    "offlineNotice": "Aiki ba tare da sigina ba: jerin tsaro da littafin kaya suna ajiyewa a na'ura."
+    "offlineNotice": "Aiki ba tare da sigina ba: jerin tsaro da littafin kaya suna ajiyewa a na'ura.",
+    "sitingBadge": "Mai Tsara Tashoshin Caji da Karfin Wuta",
+    "sitingTitle": "Zaben Wuraren Caji da Canjin Batirin EV (Greater Accra)",
+    "sitingSubtitle": "Yana tantance wuraren caji da canjin batiri bisa iyakar karfin feeder da ma'aunin rarraba hanya.",
+    "sitingExportBtn": "Fitar da Tsari (.json)",
+    "sitingStationsLabel": "Tashoshin da Za a Kafa",
+    "sitingFeederCapLabel": "Iyakar Karfin Feeder",
+    "sitingFeederUnit": "kW/feeder",
+    "sitingEquityLabel": "Ma'aunin Adalcin Hanya",
+    "sitingPatternTitle": "Tsarin Zabe",
+    "sitingScoreWord": "Maki",
+    "sitingAcrossWord": "cikin",
+    "sitingCandidatesWord": "wurare",
+    "sitingHubsTitle": "Wuraren da Aka Zaba & Kololuwar Wuta",
+    "sitingHubsWord": "Cibiyoyi",
+    "sitingDemandCovered": "Bukatar da aka cika",
+    "sitingFeederStatusTitle": "Matsayin Karfin Feeder",
+    "sitingUpgradeNeeded": "Ana Bukatar Karin Karfi",
+    "sitingWithinLimits": "Cikin Iyakar Feeder",
+    "sitingColNode": "Node",
+    "sitingColLocation": "Wurin da Aka Duba",
+    "sitingColFeeder": "Feeder",
+    "sitingColRating": "Karfi & Soket",
+    "sitingColDemandEquity": "Bukata / Adalci",
+    "sitingColStatus": "Matsayi",
+    "sitingStatusSelected": "An Zaba",
+    "sitingStatusDeferred": "An Dage"
   },
   "sw": {
     "hubBadge": "WP1 Uendeshaji wa EV Mtaani hadi Sera",
@@ -841,7 +1049,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Maeneo Yaliyoahirishwa",
     "sitingHeadroom": "Uwezo wa Feeder Umethibitishwa",
     "sitingDownload": "Pakua Mpango wa QUBO (.json)",
-    "offlineNotice": "Tayari bila mtandao: orodha ya usalama na daftari la vipuri huhifadhiwa kwenye kifaa."
+    "offlineNotice": "Tayari bila mtandao: orodha ya usalama na daftari la vipuri huhifadhiwa kwenye kifaa.",
+    "sitingBadge": "Mpangaji wa Vituo na Uwezo wa Feeder",
+    "sitingTitle": "Uchaguzi wa Vituo vya Chaji na Kubadili Betri EV (Greater Accra)",
+    "sitingSubtitle": "Hutathmini maeneo yanayopendekezwa ya chaji dhidi ya mipaka ya uwezo wa feeder na uzito wa usawa wa barabara.",
+    "sitingExportBtn": "Hamisha Mpango (.json)",
+    "sitingStationsLabel": "Vituo vya Kuanzisha",
+    "sitingFeederCapLabel": "Kikomo cha Uwezo wa Feeder",
+    "sitingFeederUnit": "kW/feeder",
+    "sitingEquityLabel": "Uzito wa Usawa wa Njia",
+    "sitingPatternTitle": "Mfumo wa Uchaguzi",
+    "sitingScoreWord": "Alama",
+    "sitingAcrossWord": "kati ya",
+    "sitingCandidatesWord": "maeneo",
+    "sitingHubsTitle": "Vituo Vilivyochaguliwa & Matumizi ya Kilele",
+    "sitingHubsWord": "Vituo",
+    "sitingDemandCovered": "Mahitaji yaliyofikiwa",
+    "sitingFeederStatusTitle": "Hali ya Uwezo wa Feeder",
+    "sitingUpgradeNeeded": "Uboreshaji wa Uwezo Unahitajika",
+    "sitingWithinLimits": "Ndani ya Mipaka ya Feeder",
+    "sitingColNode": "Node",
+    "sitingColLocation": "Eneo Lililopendekezwa",
+    "sitingColFeeder": "Feeder",
+    "sitingColRating": "Nguvu & Viunganishi",
+    "sitingColDemandEquity": "Mahitaji / Usawa",
+    "sitingColStatus": "Hali",
+    "sitingStatusSelected": "Imechaguliwa",
+    "sitingStatusDeferred": "Imeahirishwa"
   },
   "hi": {
     "hubBadge": "WP1 EV \u0938\u0921\u093c\u0915-\u0938\u0947-\u0928\u0940\u0924\u093f \u0938\u0902\u091a\u093e\u0932\u0928",
@@ -931,7 +1165,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "\u0938\u094d\u0925\u0917\u093f\u0924 \u0928\u094b\u0921\u094d\u0938",
     "sitingHeadroom": "\u092b\u0940\u0921\u0930 \u0939\u0947\u0921\u0930\u0942\u092e \u0938\u0924\u094d\u092f\u093e\u092a\u093f\u0924",
     "sitingDownload": "QUBO \u092f\u094b\u091c\u0928\u093e \u0921\u093e\u0909\u0928\u0932\u094b\u0921 \u0915\u0930\u0947\u0902 (.json)",
-    "offlineNotice": "\u092c\u093f\u0928\u093e \u0938\u093f\u0917\u094d\u0928\u0932 \u0924\u0948\u092f\u093e\u0930: \u091c\u093e\u0902\u091a \u0938\u0942\u091a\u0940 \u0914\u0930 \u092a\u0941\u0930\u094d\u091c\u0947 \u0916\u093e\u0924\u093e \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902\u0964"
+    "offlineNotice": "\u092c\u093f\u0928\u093e \u0938\u093f\u0917\u094d\u0928\u0932 \u0924\u0948\u092f\u093e\u0930: \u091c\u093e\u0902\u091a \u0938\u0942\u091a\u0940 \u0914\u0930 \u092a\u0941\u0930\u094d\u091c\u0947 \u0916\u093e\u0924\u093e \u0921\u093f\u0935\u093e\u0907\u0938 \u092a\u0930 \u0938\u0941\u0930\u0915\u094d\u0937\u093f\u0924 \u0930\u0939\u0924\u0947 \u0939\u0948\u0902\u0964",
+    "sitingBadge": "\u0938\u094d\u091f\u0947\u0936\u0928 \u0914\u0930 \u092b\u0940\u0921\u0930 \u0915\u094d\u0937\u092e\u0924\u093e \u092f\u094b\u091c\u0928\u093e\u0915\u093e\u0930",
+    "sitingTitle": "\u0938\u093e\u0930\u094d\u0935\u091c\u0928\u093f\u0915 EV \u091a\u093e\u0930\u094d\u091c\u093f\u0902\u0917 \u0914\u0930 \u0938\u094d\u0935\u0948\u092a \u0939\u092c \u091a\u092f\u0928 (Greater Accra)",
+    "sitingSubtitle": "\u092b\u0940\u0921\u0930 \u0939\u0947\u0921\u0930\u0942\u092e \u0938\u0940\u092e\u093e\u0913\u0902 \u0914\u0930 \u0915\u0949\u0930\u093f\u0921\u094b\u0930 \u0915\u0935\u0930\u0947\u091c \u092d\u093e\u0930 \u0915\u0947 \u0905\u0928\u0941\u0938\u093e\u0930 \u0938\u0902\u092d\u093e\u0935\u093f\u0924 \u0938\u094d\u0925\u093e\u0928\u094b\u0902 \u0915\u093e \u092e\u0942\u0932\u094d\u092f\u093e\u0902\u0915\u0928 \u0915\u0930\u0924\u093e \u0939\u0948\u0964",
+    "sitingExportBtn": "\u092f\u094b\u091c\u0928\u093e \u0928\u093f\u0930\u094d\u092f\u093e\u0924 (.json)",
+    "sitingStationsLabel": "\u0938\u094d\u0925\u093e\u092a\u093f\u0924 \u0915\u093f\u090f \u091c\u093e\u0928\u0947 \u0935\u093e\u0932\u0947 \u0938\u094d\u091f\u0947\u0936\u0928",
+    "sitingFeederCapLabel": "\u092b\u0940\u0921\u0930 \u0939\u0947\u0921\u0930\u0942\u092e \u0938\u0940\u092e\u093e",
+    "sitingFeederUnit": "kW/\u092b\u0940\u0921\u0930",
+    "sitingEquityLabel": "\u0915\u0949\u0930\u093f\u0921\u094b\u0930 \u0938\u092e\u0924\u093e \u092d\u093e\u0930",
+    "sitingPatternTitle": "\u091a\u092f\u0928 \u092a\u0948\u091f\u0930\u094d\u0928",
+    "sitingScoreWord": "\u0938\u094d\u0915\u094b\u0930",
+    "sitingAcrossWord": "\u0915\u0941\u0932",
+    "sitingCandidatesWord": "\u0935\u093f\u0915\u0932\u094d\u092a\u094b\u0902 \u092e\u0947\u0902",
+    "sitingHubsTitle": "\u091a\u092f\u0928\u093f\u0924 \u0939\u092c \u0914\u0930 \u092a\u0940\u0915 \u0932\u094b\u0921",
+    "sitingHubsWord": "\u0939\u092c",
+    "sitingDemandCovered": "\u092e\u093e\u0902\u0917 \u0915\u0935\u0930",
+    "sitingFeederStatusTitle": "\u092b\u0940\u0921\u0930 \u0915\u094d\u0937\u092e\u0924\u093e \u0938\u094d\u0925\u093f\u0924\u093f",
+    "sitingUpgradeNeeded": "\u0939\u0947\u0921\u0930\u0942\u092e \u0905\u092a\u0917\u094d\u0930\u0947\u0921 \u0906\u0935\u0936\u094d\u092f\u0915",
+    "sitingWithinLimits": "\u092b\u0940\u0921\u0930 \u0938\u0940\u092e\u093e \u0915\u0947 \u092d\u0940\u0924\u0930",
+    "sitingColNode": "\u0928\u094b\u0921",
+    "sitingColLocation": "\u0938\u0902\u092d\u093e\u0935\u093f\u0924 \u0938\u094d\u0925\u093e\u0928",
+    "sitingColFeeder": "\u092b\u0940\u0921\u0930",
+    "sitingColRating": "\u0930\u0947\u091f\u093f\u0902\u0917 \u0914\u0930 \u0915\u0928\u0947\u0915\u094d\u091f\u0930",
+    "sitingColDemandEquity": "\u092e\u093e\u0902\u0917 / \u0938\u092e\u0924\u093e",
+    "sitingColStatus": "\u0938\u094d\u0925\u093f\u0924\u093f",
+    "sitingStatusSelected": "\u091a\u092f\u0928\u093f\u0924",
+    "sitingStatusDeferred": "\u0938\u094d\u0925\u0917\u093f\u0924"
   },
   "pt": {
     "hubBadge": "WP1 Operacoes VE Rua-a-Politica",
@@ -1021,7 +1281,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Nos adiados",
     "sitingHeadroom": "Margem do alimentador verificada",
     "sitingDownload": "Baixar plano QUBO (.json)",
-    "offlineNotice": "Pronto sem sinal: o checklist e o registro de pecas ficam salvos localmente."
+    "offlineNotice": "Pronto sem sinal: o checklist e o registro de pecas ficam salvos localmente.",
+    "sitingBadge": "Planejador de Estacoes e Capacidade",
+    "sitingTitle": "Localizacao de Recarga Publica e Troca VE (Grande Accra)",
+    "sitingSubtitle": "Avalia locais candidatos de recarga e troca de baterias frente aos limites de margem do alimentador e pesos de cobertura.",
+    "sitingExportBtn": "Exportar plano (.json)",
+    "sitingStationsLabel": "Estacoes a implantar",
+    "sitingFeederCapLabel": "Limite margem alimentador",
+    "sitingFeederUnit": "kW/alimentador",
+    "sitingEquityLabel": "Peso de equidade do corredor",
+    "sitingPatternTitle": "Padrao de selecao",
+    "sitingScoreWord": "Pontuacao",
+    "sitingAcrossWord": "em",
+    "sitingCandidatesWord": "candidatos",
+    "sitingHubsTitle": "Hubs selecionados e Pico",
+    "sitingHubsWord": "Hubs",
+    "sitingDemandCovered": "Demanda atendida",
+    "sitingFeederStatusTitle": "Status de capacidade do alimentador",
+    "sitingUpgradeNeeded": "Reforco necessario",
+    "sitingWithinLimits": "Dentro dos limites",
+    "sitingColNode": "No",
+    "sitingColLocation": "Local candidato",
+    "sitingColFeeder": "Alimentador",
+    "sitingColRating": "Potencia e Conectores",
+    "sitingColDemandEquity": "Demanda / Equidade",
+    "sitingColStatus": "Status",
+    "sitingStatusSelected": "Selecionado",
+    "sitingStatusDeferred": "Adiado"
   },
   "id": {
     "hubBadge": "WP1 Operasi EV Jalanan ke Kebijakan",
@@ -1111,7 +1397,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "Node Ditunda",
     "sitingHeadroom": "Kapasitas Feeder Terverifikasi",
     "sitingDownload": "Unduh Rencana QUBO (.json)",
-    "offlineNotice": "Siap tanpa sinyal: daftar periksa dan buku suku cadang tersimpan lokal."
+    "offlineNotice": "Siap tanpa sinyal: daftar periksa dan buku suku cadang tersimpan lokal.",
+    "sitingBadge": "Perencana Stasiun & Kapasitas Feeder",
+    "sitingTitle": "Penentuan Lokasi SPKLU & Tukar Baterai EV (Greater Accra)",
+    "sitingSubtitle": "Mengevaluasi kandidat lokasi pengisian dan tukar baterai terhadap batas headroom feeder dan bobot cakupan koridor.",
+    "sitingExportBtn": "Ekspor Rencana (.json)",
+    "sitingStationsLabel": "Stasiun yang Dibangun",
+    "sitingFeederCapLabel": "Batas Headroom Feeder",
+    "sitingFeederUnit": "kW/feeder",
+    "sitingEquityLabel": "Bobot Pemerataan Koridor",
+    "sitingPatternTitle": "Pola Pemilihan",
+    "sitingScoreWord": "Skor",
+    "sitingAcrossWord": "dari",
+    "sitingCandidatesWord": "kandidat",
+    "sitingHubsTitle": "Hub Terpilih & Beban Puncak",
+    "sitingHubsWord": "Hub",
+    "sitingDemandCovered": "Permintaan tercakup",
+    "sitingFeederStatusTitle": "Status Kapasitas Feeder",
+    "sitingUpgradeNeeded": "Perlu Peningkatan Headroom",
+    "sitingWithinLimits": "Dalam Batas Feeder",
+    "sitingColNode": "Node",
+    "sitingColLocation": "Lokasi Kandidat",
+    "sitingColFeeder": "Feeder",
+    "sitingColRating": "Daya & Konektor",
+    "sitingColDemandEquity": "Permintaan / Pemerataan",
+    "sitingColStatus": "Status",
+    "sitingStatusSelected": "Terpilih",
+    "sitingStatusDeferred": "Ditunda"
   },
   "zh": {
     "hubBadge": "WP1 \u7535\u52a8\u8f66\u8857\u9762\u4e0e\u653f\u7b56\u8fd0\u8425",
@@ -1201,7 +1513,33 @@ export const OPS_DICTIONARY: Record<OpsLocaleCode, OpsMessages> = {
     "sitingDeferred": "\u6682\u7f13\u8282\u70b9",
     "sitingHeadroom": "\u9988\u7ebf\u88d5\u5ea6\u5df2\u9a8c\u8bc1",
     "sitingDownload": "\u4e0b\u8f7d QUBO \u9009\u5740\u65b9\u6848 (.json)",
-    "offlineNotice": "\u65e0\u7f51\u53ef\u7528\uff1a\u5b89\u5168\u6e05\u5355\u4e0e\u914d\u4ef6\u53f0\u8d26\u6301\u4e45\u4fdd\u5b58\u5728\u672c\u5730\u8bbe\u5907\u4e2d\u3002"
+    "offlineNotice": "\u65e0\u7f51\u53ef\u7528\uff1a\u5b89\u5168\u6e05\u5355\u4e0e\u914d\u4ef6\u53f0\u8d26\u6301\u4e45\u4fdd\u5b58\u5728\u672c\u5730\u8bbe\u5907\u4e2d\u3002",
+    "sitingBadge": "\u5145\u7535\u7ad9\u4e0e\u9988\u7ebf\u5bb9\u91cf\u89c4\u5212\u5668",
+    "sitingTitle": "\u516c\u5171\u7535\u52a8\u8f66\u5145\u6362\u7535\u67a2\u7ebd\u9009\u5740 (Greater Accra)",
+    "sitingSubtitle": "\u6839\u636e\u9988\u7ebf\u88d5\u5ea6\u4e0a\u9650\u4e0e\u8d70\u5eca\u8986\u76d6\u6743\u91cd\u8bc4\u4f30\u5019\u9009\u5145\u7535\u4e0e\u6362\u7535\u7ad9\u70b9\u3002",
+    "sitingExportBtn": "\u5bfc\u51fa\u65b9\u6848 (.json)",
+    "sitingStationsLabel": "\u90e8\u7f72\u7ad9\u70b9\u6570",
+    "sitingFeederCapLabel": "\u9988\u7ebf\u88d5\u5ea6\u4e0a\u9650",
+    "sitingFeederUnit": "kW/\u9988\u7ebf",
+    "sitingEquityLabel": "\u8d70\u5eca\u5747\u8861\u6743\u91cd",
+    "sitingPatternTitle": "\u9009\u5740\u6a21\u5f0f",
+    "sitingScoreWord": "\u5f97\u5206",
+    "sitingAcrossWord": "\u5171\u8bc4\u4f30",
+    "sitingCandidatesWord": "\u4e2a\u5019\u9009\u72b6\u6001",
+    "sitingHubsTitle": "\u5df2\u9009\u67a2\u7ebd\u4e0e\u5cf0\u503c\u8d1f\u8377",
+    "sitingHubsWord": "\u4e2a\u67a2\u7ebd",
+    "sitingDemandCovered": "\u8986\u76d6\u9700\u6c42",
+    "sitingFeederStatusTitle": "\u9988\u7ebf\u5bb9\u91cf\u72b6\u6001",
+    "sitingUpgradeNeeded": "\u9700\u8981\u589e\u5bb9\u5347\u7ea7",
+    "sitingWithinLimits": "\u5904\u4e8e\u9988\u7ebf\u9650\u503c\u5185",
+    "sitingColNode": "\u8282\u70b9",
+    "sitingColLocation": "\u5019\u9009\u5730\u70b9",
+    "sitingColFeeder": "\u9988\u7ebf",
+    "sitingColRating": "\u529f\u7387\u4e0e\u63a5\u53e3",
+    "sitingColDemandEquity": "\u9700\u6c42 / \u5747\u8861",
+    "sitingColStatus": "\u72b6\u6001",
+    "sitingStatusSelected": "\u5df2\u9009",
+    "sitingStatusDeferred": "\u6682\u7f13"
   }
 };
 
@@ -1261,9 +1599,18 @@ export function useOpsI18n(): {
       }
     };
 
+    const langObserver = new MutationObserver(() => {
+      sync(document.documentElement.lang);
+    });
+    langObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["lang"],
+    });
+
     window.addEventListener("ciq:locale-change", onLocaleEvent);
     window.addEventListener("storage", onStorage);
     return () => {
+      langObserver.disconnect();
       window.removeEventListener("ciq:locale-change", onLocaleEvent);
       window.removeEventListener("storage", onStorage);
     };
